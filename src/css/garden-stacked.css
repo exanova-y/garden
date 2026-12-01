@@ -26,5 +26,6 @@
 }
 .paper:hover, .slip:hover { translate: none; scale: none; }
 .intro, .slip { order: -1; }
-.slip { font-size: 1em; }
+/* Positioned so the stretched link stays inside the slip. */
+.slip { position: relative; inset: auto; font-size: 1em; }
 .prose { font-size: 1em; }

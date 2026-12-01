@@ -5,6 +5,10 @@
 - Desk: a paper slip under the intro card, "grokking the continents", offers a
   consultation session and opens an email with that subject and a three-question
   template (`.slip` in `src/css/garden.css`). It also appears in the stacked layout, after the intro.
+- The slip's text and email link moved from `src/index.html` to
+  `src/sections/service.md`.
+- Desk: the intro sheet and the dark feather sit lower; the blog roll moved to the
+  lower left, over the torn pages and kites.
 
 ## 2026-11-23
 

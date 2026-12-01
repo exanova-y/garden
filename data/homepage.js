@@ -12,6 +12,7 @@ const sources = {
   friends: "src/sections/blog-roll.md",
   technologies: "src/sections/technologies.md",
   places: "src/sections/places.md",
+  service: "src/sections/service.md",
 };
 
 // Each passage in quotes.md, separated by blank lines, is a sheet of its own.

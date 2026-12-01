@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 }
 /* Some objects belong to a sheet: the quill to Writing, the compass and the
    spyglass to Places traversed. Hovering any member lifts the whole group. */
-.paper:hover, .paper:focus-visible, .slip:hover, .slip:focus-visible,
+.paper:hover, .paper:focus-visible, .slip:hover, .slip:has(a:focus-visible),
 .table:has(:is(.writing, .quill):is(:hover, :focus-visible)) :is(.writing, .quill),
 .table:has(:is(.places, .compass, .spyglass):is(:hover, :focus-visible)) :is(.places, .compass, .spyglass) {
   translate: 0 -0.4em;
@@ -80,7 +80,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
   filter: drop-shadow(-0.7em 1em 0.9em rgba(0, 0, 0, 0.45));
 }
 .print:hover { translate: 0 -0.12em; rotate: calc(var(--tilt, 0deg) + 0.6deg); }
-.paper:focus-visible, .slip:focus-visible { outline: 0.15em solid #14606f; outline-offset: 0.3em; }
+.paper:focus-visible, .slip:has(a:focus-visible) { outline: 0.15em solid #14606f; outline-offset: 0.3em; }
 .object { height: auto; }
 
 .print { z-index: 1; padding: 0.6em 0.6em 1.6em; background: #f1ead6; }
@@ -119,25 +119,29 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 }
 /* The intro is a calling card, not a note: it is as tall as its few lines and
    nothing fades out. Opening it reads the whole About page instead. */
-.intro { --tilt: -2deg; left: 28.3%; top: 5%; width: 36em; padding-bottom: 3em; z-index: 3; }
+.intro { --tilt: -2deg; left: 28.3%; top: 13%; width: 36em; padding-bottom: 3em; z-index: 3; }
 .desk-ready .intro::after { display: none; }
 .intro .prose > :last-child { margin-bottom: 0; }
 .writing { --tilt: -6deg; left: 13%; top: 33%; width: 19em; height: 24em; z-index: 2; }
 .research { --tilt: 4deg; left: 63%; top: 27%; width: 22em; height: 23em; z-index: 2; }
 .places { --tilt: -4deg; left: 61%; top: 70%; width: 22em; height: 15em; z-index: 4; }
 .shelves { --tilt: 3deg; left: 50%; top: 99%; width: 21em; height: 16em; z-index: 5; }
-.friends { --tilt: 6deg; left: 25%; top: 95%; width: 25em; height: 16em; z-index: 4; padding: 1.4em 1.6em; }
+/* The blog roll lies over the torn pages and the kites, so its text stays clear. */
+.friends { --tilt: 6deg; left: 16%; top: 101%; width: 25em; height: 16em; z-index: 11; padding: 1.4em 1.6em; }
 /* Quotes lie on the map among the lower prints. There is a place for three. */
 .quote-1 { --tilt: -3deg; left: 34%; top: calc(80vh + 23vw); width: 21em; height: 17em; z-index: 2; }
 .quote-2 { --tilt: 4deg; left: 70%; top: calc(80vh + 41vw); width: 18em; height: 14em; z-index: 3; }
 .quote-3 { --tilt: -5deg; right: 3%; top: calc(80vh + 26vw); width: 22em; height: 18em; z-index: 2; }
 
-/* A slip under the intro card that writes an email. It is a link of its own,
-   not a loose object, so it stays in the stacked layout. */
-.slip { --tilt: 2deg; left: 35.5%; top: 82.5%; width: 28em; z-index: 5; padding: 0.7em 1.2em; background: #f1ead6; color: inherit; font-size: 0.85em; text-decoration: none; }
-.slip strong { display: block; margin-bottom: 0.3em; font-size: 1.2em; font-weight: 500; }
-.slip span { display: block; margin-top: 0.3em; text-decoration: underline; text-underline-offset: 0.25em; }
-.slip:hover span { color: #14606f; }
+/* A slip under the intro card whose one link writes an email; the link is
+   stretched over the whole slip. It stays in the stacked layout. */
+.slip { --tilt: 2deg; left: 35.5%; top: 82.5%; width: 28em; z-index: 5; padding: 0.7em 1.2em; background: #f1ead6; font-size: 0.85em; }
+.slip p { margin: 0 0 0.3em; }
+.slip p:last-child { margin: 0; }
+.slip strong { font-size: 1.2em; font-weight: 500; }
+.slip a { color: inherit; outline: none; text-underline-offset: 0.25em; }
+.slip a::after { content: ""; position: absolute; inset: 0; }
+.slip:hover a { color: #14606f; }
 
 /* Engravings have white fills; multiply prints them into the paper. */
 .engraving { mix-blend-mode: multiply; opacity: 0.7; }
@@ -165,7 +169,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 /* Its motto, on a strip of paper tucked beside it. */
 .crow-label { --tilt: 5deg; left: 76%; top: calc(80vh + 16.2vw); z-index: 6; margin: 0; padding: 0.25em 0.7em; background: #f1ead6; font-size: 0.85em; font-style: italic; white-space: nowrap; filter: drop-shadow(-0.2em 0.3em 0.3em rgba(0, 0, 0, 0.4)); }
 .feather-light { --tilt: -18deg; --phase: 0.33; left: 23.5%; top: 52%; width: 9em; z-index: 6; }
-.feather-dark { --tilt: 26deg; --phase: 0.67; left: 60%; top: 33%; width: 4.2em; z-index: 6; }
+.feather-dark { --tilt: 26deg; --phase: 0.67; left: 60%; top: 41%; width: 4.2em; z-index: 6; }
 /* The red feather has blown down onto the map, by the windmill. */
 .feather-red { --tilt: 24deg; --phase: 0; left: 72%; top: calc(80vh + 30vw); width: 7em; z-index: 6; }
 /* Fallen leaves: the yellow one on the train print, the rainbow one between it

@@ -5,6 +5,6 @@ I grew up between Shenzhen hackerspaces and UWaterloo libraries. My fondest memo
 - There's no theorist-experimentalist divide. Run your own experiments!
 - studying at Minerva
 
-Let's have ~~a debate tournament~~ coffee! Discord: adiabaticgarden or yoyoyuan1729@gmail.com
+Let's have ~~a debate tournament~~ coffee! 
 
 [about →](about/)

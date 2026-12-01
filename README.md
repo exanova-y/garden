@@ -42,7 +42,7 @@ Feed:
 Homepage:
 The active homepage is `src/index.html`, built with the original 11ty pipeline
 from `homepage-map`. Homepage-only notes (intro, writing,
-technologies, places, quotes, blog roll, bookshelf) live in `src/sections/`;
+technologies, places, quotes, blog roll, bookshelf, service) live in `src/sections/`;
 About is `src/about.md`. Every sheet is Markdown; the one template,
 `templates/writing-index.njk`, generates the list of notes under Writing.
 The homepage is a desk: six sheets of paper (one per section) scattered among
@@ -57,8 +57,8 @@ list is pictures: any Markdown list whose items are images lies as a grid of
 small tilted prints (the `.prose` rules in `src/css/garden.css`). The tiles are
 400px square WebPs in `src/assets/images/technologies/`; `examples/technologies-grid.jpg`
 shows the opened sheet.
-A paper slip under the intro card (`.slip` in `src/index.html`), "grokking the
-continents", opens a templated email requesting a consultation session.
+A paper slip under the intro card (`.slip`), "grokking the continents", opens a templated
+email; its text and email link are in `src/sections/service.md`.
 Feathers bob in place and gusts of extra ones drift across (`src/js/drift.js`,
 timing constants at the top of that file).
 Positions, tilts and hover effects live in `src/css/garden.css`; images are in
