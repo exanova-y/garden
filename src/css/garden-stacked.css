@@ -15,7 +15,7 @@
   overflow: visible;
 }
 .table::after, .print, .object, .kite-strings, .paper::after, .desk-ready .paper::after { display: none; }
-.paper, .desk-ready .paper {
+.paper, .desk-ready .paper, .slip {
   position: static;
   width: auto;
   height: auto;
@@ -24,6 +24,7 @@
   cursor: auto;
   filter: drop-shadow(-0.2em 0.3em 0.4em rgba(0, 0, 0, 0.35));
 }
-.paper:hover { translate: none; scale: none; }
-.intro { order: -1; }
+.paper:hover, .slip:hover { translate: none; scale: none; }
+.intro, .slip { order: -1; }
+.slip { font-size: 1em; }
 .prose { font-size: 1em; }

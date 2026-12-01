@@ -63,7 +63,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 
 /* The light comes from the upper right, so every shadow falls lower left.
    Hover lifts a sheet clearly and stirs a print; loose objects stay put. */
-.paper, .print, .object {
+.paper, .print, .object, .slip {
   position: absolute;
   rotate: var(--tilt, 0deg);
   filter: drop-shadow(-0.5em 0.7em 0.7em rgba(0, 0, 0, 0.5));
@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 }
 /* Some objects belong to a sheet: the quill to Writing, the compass and the
    spyglass to Places traversed. Hovering any member lifts the whole group. */
-.paper:hover, .paper:focus-visible,
+.paper:hover, .paper:focus-visible, .slip:hover, .slip:focus-visible,
 .table:has(:is(.writing, .quill):is(:hover, :focus-visible)) :is(.writing, .quill),
 .table:has(:is(.places, .compass, .spyglass):is(:hover, :focus-visible)) :is(.places, .compass, .spyglass) {
   translate: 0 -0.4em;
@@ -80,7 +80,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
   filter: drop-shadow(-0.7em 1em 0.9em rgba(0, 0, 0, 0.45));
 }
 .print:hover { translate: 0 -0.12em; rotate: calc(var(--tilt, 0deg) + 0.6deg); }
-.paper:focus-visible { outline: 0.15em solid #14606f; outline-offset: 0.3em; }
+.paper:focus-visible, .slip:focus-visible { outline: 0.15em solid #14606f; outline-offset: 0.3em; }
 .object { height: auto; }
 
 .print { z-index: 1; padding: 0.6em 0.6em 1.6em; background: #f1ead6; }
@@ -131,6 +131,13 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .quote-1 { --tilt: -3deg; left: 34%; top: calc(80vh + 23vw); width: 21em; height: 17em; z-index: 2; }
 .quote-2 { --tilt: 4deg; left: 70%; top: calc(80vh + 41vw); width: 18em; height: 14em; z-index: 3; }
 .quote-3 { --tilt: -5deg; right: 3%; top: calc(80vh + 26vw); width: 22em; height: 18em; z-index: 2; }
+
+/* A slip under the intro card that writes an email. It is a link of its own,
+   not a loose object, so it stays in the stacked layout. */
+.slip { --tilt: 2deg; left: 35.5%; top: 82.5%; width: 28em; z-index: 5; padding: 0.7em 1.2em; background: #f1ead6; color: inherit; font-size: 0.85em; text-decoration: none; }
+.slip strong { display: block; margin-bottom: 0.3em; font-size: 1.2em; font-weight: 500; }
+.slip span { display: block; margin-top: 0.3em; text-decoration: underline; text-underline-offset: 0.25em; }
+.slip:hover span { color: #14606f; }
 
 /* Engravings have white fills; multiply prints them into the paper. */
 .engraving { mix-blend-mode: multiply; opacity: 0.7; }
@@ -269,6 +276,6 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .sheet-shader { position: absolute; inset: -5.56%; }
 
 @media (prefers-reduced-motion: reduce) {
-  .paper, .print, .object { transition: none; }
+  .paper, .print, .object, .slip { transition: none; }
   .object { animation: none; }
 }

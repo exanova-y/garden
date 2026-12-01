@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01
+
+- Desk: a paper slip under the intro card, "grokking the continents", offers a
+  consultation session and opens an email with that subject and a three-question
+  template (`.slip` in `src/css/garden.css`). It also appears in the stacked layout, after the intro.
+
 ## 2026-11-23
 
 - `/feed/`: a plain text list of the digest's `reads.xml` items (title, date
