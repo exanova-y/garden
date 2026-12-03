@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03
+
+- `/walk/`: the Huaqiangbei walking street (three.js), built in `../walking-street` and copied to
+  `walk/`; `.eleventy.js` passes the folder through.
+
 ## 2026-12-01
 
 - Desk: a paper slip under the intro card, "grokking the continents", offers a

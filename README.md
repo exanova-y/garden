@@ -33,6 +33,12 @@ Deploy:
 - Files that are missing on Pages come back as the homepage with status 200,
   so a broken image or script does not show up as a 404.
 
+Walk:
+- `/walk/` is the Huaqiangbei walking street, a three.js app built in
+  `../walking-street`. `walk/` here is its built output, copied through as is.
+  To update it: in that repo run `pnpm exec vite build --base=/walk/`, replace
+  `walk/` with its `dist/`, commit and push.
+
 Feed:
 - `/feed/` lists the items of `data/reads.xml` as plain black-on-white text
   (`src/feed.njk`, parsed by `data/reads.js`). `data/reads.xml` is a copy of
