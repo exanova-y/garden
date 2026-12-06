@@ -1,0 +1,11 @@
+{
+  "intro": "src/sections/intro.md",
+  "about": "src/about.md",
+  "writing": "src/sections/writing.md",
+  "shelves": "src/sections/bookshelf.md",
+  "friends": "src/sections/blog-roll.md",
+  "technologies": "src/sections/technologies.md",
+  "places": "src/sections/places.md",
+  "service": "src/sections/service.md",
+  "quotes": "src/sections/quotes.md"
+}
