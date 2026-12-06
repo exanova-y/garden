@@ -9,10 +9,15 @@ personPage: true
 
 This note provides basic information about Yoyo.
 
+- I'm drawn to hard challenges in physics, neuroscience and good engineering.
+- studying at Minerva
+- New: [Huaqiangbei simulator](https://adiabatic.garden/walk) where you can steal Jensen's GPU. 
+- There is nothing more evil, absolutely abhorrent and horrific than bad infrastructure. 
+- The theorist-experimentalist divide is deprecated; Run your own experiments.
 
+More info:
 - I write a blog at feralscholars.substack.com 
 - I have a twitter at @adiabaticgarden for unserious content
-- since I got a Macbook and a Desktop GPU in 2025 for free, and it was high time to become more self-taught.
 
 I enjoy hanging out with people on the international superhighway and who have recalibrated between 5 - 6 subcultures. If you clicked on this note, reach out!
 

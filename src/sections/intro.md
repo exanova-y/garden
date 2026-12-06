@@ -1,10 +1,7 @@
-I grew up between Shenzhen hackerspaces and UWaterloo libraries. My fondest memories include scrapping monitors in MIT tunnels, living in a warehouse, deploying programmed NFCs at a rave and running from earthquakes in Japan.
-
 - I'm drawn to hard challenges in physics, neuroscience and good engineering.
-- There is nothing more evil, absolutely abhorrent and horrific than bad infrastructure. 
-- There's no theorist-experimentalist divide. Run your own experiments!
 - studying at Minerva
+- New: [Huaqiangbei simulator](https://adiabatic.garden/walk) where you can steal Jensen's GPU. 
+- There is nothing more evil, absolutely abhorrent and horrific than bad infrastructure. 
+- The theorist-experimentalist divide is deprecated; Run your own experiments.
 
-Let's have ~~a debate tournament~~ coffee! 
-
-[about →](about/)
+[more information →](about/)

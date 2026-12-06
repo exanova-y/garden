@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05
+
+- Which Markdown file feeds each homepage sheet (and the quotes) is now set in
+  `data/sources.json`; `data/homepage.js` reads it on every build.
+
 ## 2026-12-03
 
 - `/walk/`: the Huaqiangbei walking street (three.js), built in `../walking-street` and copied to

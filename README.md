@@ -49,7 +49,8 @@ Homepage:
 The active homepage is `src/index.html`, built with the original 11ty pipeline
 from `homepage-map`. Homepage-only notes (intro, writing,
 technologies, places, quotes, blog roll, bookshelf, service) live in `src/sections/`;
-About is `src/about.md`. Every sheet is Markdown; the one template,
+About is `src/about.md`. Which file feeds which sheet is set in
+`data/sources.json` (paths from the repo root): edit it to move or swap a note. Every sheet is Markdown; the one template,
 `templates/writing-index.njk`, generates the list of notes under Writing.
 The homepage is a desk: six sheets of paper (one per section) scattered among
 prints and instruments over a frosted `open-world.jpg`. Scrolling down, the frost

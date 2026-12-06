@@ -1,5 +1,6 @@
-Books and texts
-- Glass Bead Game (reading)
+- Welcome, or No Trespassing (Добро пожаловать, или Посторонним вход воспрещён)
+- Sanatorium under the hourglass
+- Glass Bead Game
 - [Where is the cucumber? Object permanence in babies](https://www.youtube.com/watch?v=-gWJrZ7MHpY)
 - [No Boss, No Money: Chinese Gen-Z freelancers](https://www.youtube.com/watch?v=eJZFUEQebbI)
 - Emergent Mind Open Problems
