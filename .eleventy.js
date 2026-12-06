@@ -119,6 +119,7 @@ module.exports = function(eleventyConfig) {
   // The Huaqiangbei walking street, a built Vite app copied in from its own
   // repo. Outside src/ so 11ty copies its index.html instead of templating it.
   eleventyConfig.addPassthroughCopy({"walk": "walk"});
+  eleventyConfig.addPassthroughCopy({"walkv2": "walkv2"});
 
   // YouTube embed shortcode
   eleventyConfig.addShortcode("youtube", function(id) {
