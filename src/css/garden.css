@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .train { --tilt: -5deg; left: 21.5%; top: calc(80vh + 45vw); width: 15em; }
 .friendship { --tilt: 3deg; left: 37%; top: calc(80vh + 48vw); width: 22em; }
 .desk { --tilt: 6deg; right: 6%; top: calc(80vh + 52vw); width: 22em; }
-.meme { --tilt: 5deg; left: 59%; top: calc(80vh + 21vw); width: 13em; }
+.internet { --tilt: 5deg; left: 4%; top: calc(80vh + 30vw); width: 14em; }
 /* The borsch is painted on newspaper, so it lies as a bare sheet with no mount. */
 .borsch { --tilt: -4deg; left: 57%; top: calc(80vh + 22vw); width: 17em; padding: 0; }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10
+
+- Desk: a print of the "product of the internet" meme on the lower left of the map
+  (`.internet` in `src/css/garden.css`, replacing the unused `.meme` rule); full-size
+  source in `originals/product-of-the-internet.jpg`.
+
 ## 2026-12-05
 
 - Which Markdown file feeds each homepage sheet (and the quotes) is now set in
