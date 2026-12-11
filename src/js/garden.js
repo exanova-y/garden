@@ -1,4 +1,5 @@
 import { driftFeathers } from "./drift.js";
+import { flyCranes } from "./cranes.js";
 import { openSheet } from "./reader.js";
 import { shadeSheets } from "./sheet-shader.js";
 
@@ -41,6 +42,11 @@ if (!stacked) {
   table.classList.add("desk-ready");
   sheets.filter(sheet => sheet.dataset.sheet).forEach(makeOpenable);
   for (const object of table.querySelectorAll(".object")) object.addEventListener("click", openSheetBeneath);
-  shadeSheets(sheets);
-  driftFeathers(table);
+  // The "am I a robot?" slip is printed on the same paper, though it opens nothing.
+  shadeSheets([...sheets, ...table.querySelectorAll(".slip")]);
+  // The background painting is shown plain, without the paper texture; the
+  // orrery hall reads better clean. backdrop-shader.js can put it back.
+  // What crosses the desk depends on the edition: cranes in 2027, leaves before.
+  if (document.body.classList.contains("edition-2027")) flyCranes(table);
+  else driftFeathers(table);
 }

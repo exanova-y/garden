@@ -1,5 +1,5 @@
 import { ShaderMount } from "./vendor/paper-shaders/shader-mount.js";
-import { paperTextureFragmentShader } from "./vendor/paper-shaders/shaders/paper-texture.js";
+import { creaseFragmentShader } from "./crease-shader.js";
 import { getShaderColorFromString } from "./vendor/paper-shaders/get-shader-color-from-string.js";
 import { getShaderNoiseTexture } from "./vendor/paper-shaders/get-shader-noise-texture.js";
 
@@ -58,7 +58,7 @@ async function toDataUrl(url) {
 }
 
 // An SVG used as an image may not fetch anything, so the stylesheet is
-// inlined with its font embedded; otherwise the redrawn text loses Fira Code.
+// inlined with its fonts embedded; otherwise the redrawn text loses Fira Code.
 async function inlineStyles() {
   const sheetUrl = new URL("../css/garden.css", import.meta.url);
   let css = await (await fetch(sheetUrl)).text();
@@ -73,12 +73,19 @@ async function inlineStyles() {
 async function rasterize(sheet, styles) {
   const { offsetWidth: width, offsetHeight: height } = sheet;
   const copy = sheet.cloneNode(true);
-  copy.style.cssText = "position:relative;inset:auto;rotate:none;filter:none;margin:0;overflow:hidden";
+  // Sizes come from data/positions.json and edition colours from editions.css,
+  // neither in the inlined stylesheet, so the copy is given the sheet's measured
+  // box and its computed paper instead. The wrapper already carries the sheet's
+  // computed font size, so a relative size in the stylesheet (the slip's 0.85em)
+  // must not apply a second time.
+  const { backgroundColor: paper, backgroundImage: grain } = getComputedStyle(sheet);
+  copy.style.cssText = `position:relative;inset:auto;rotate:none;filter:none;margin:0;overflow:hidden;box-sizing:border-box;font-size:inherit;width:${width}px;height:${height}px;background-color:${paper};--sheet:${paper}`;
+  copy.style.backgroundImage = grain;
   for (const img of copy.querySelectorAll("img")) img.src = await toDataUrl(img.src);
   const wrapper = document.createElement("div");
-  const { fontSize, color } = getComputedStyle(sheet);
+  const { fontSize, fontFamily, color } = getComputedStyle(sheet);
   wrapper.className = "desk-ready";
-  wrapper.style.cssText = `font:400 ${fontSize}/1.7 "Fira Code",monospace;color:${color}`;
+  wrapper.style.cssText = `font:400 ${fontSize}/1.7 ${fontFamily};color:${color}`;
   const style = document.createElement("style");
   style.textContent = styles;
   wrapper.append(style, copy);
@@ -96,20 +103,29 @@ function mount(sheet, image, noise, index) {
     u_noiseTexture: noise,
     u_seed: seed + index * 61,
   };
-  new ShaderMount(host, paperTextureFragmentShader, uniforms, undefined, 0);
+  new ShaderMount(host, creaseFragmentShader, uniforms, undefined, 0);
   sheet.prepend(host);
   sheet.classList.add("shaded");
 }
 
 // Sheets keep their plain CSS paper if anything here fails (no WebGL, a
 // browser that refuses SVG textures), so errors are logged, not thrown.
-export async function shadeSheets(sheets) {
+// Each sheet is drawn on its own: an SVG copy fails to decode if anything in
+// the sheet is not valid XML (an attribute named `""`, from Markdown `![""]`,
+// once was), and that should leave only that sheet flat, not every sheet.
+// Sheets the edition hides have no size to draw, so they are skipped.
+export async function shadeSheets(allSheets) {
   try {
+    const sheets = allSheets.filter(sheet => sheet.offsetWidth > 0);
     const styles = await inlineStyles();
     const noise = getShaderNoiseTexture();
     await Promise.all([noise.decode(), document.fonts.ready]);
-    const images = await Promise.all(sheets.map(sheet => rasterize(sheet, styles)));
-    sheets.forEach((sheet, index) => mount(sheet, images[index], noise, index));
+    const images = await Promise.allSettled(sheets.map(sheet => rasterize(sheet, styles)));
+    images.forEach((result, index) => {
+      const fail = reason => console.error(`Paper shader could not draw the ${sheets[index].dataset.sheet} sheet; keeping it flat`, reason);
+      if (result.status === "rejected") return fail(result.reason);
+      try { mount(sheets[index], result.value, noise, index); } catch (error) { fail(error); }
+    });
   } catch (error) {
     console.error("Paper shader unavailable; keeping flat sheets", error);
   }

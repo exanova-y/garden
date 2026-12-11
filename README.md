@@ -67,8 +67,44 @@ shows the opened sheet.
 A paper slip under the intro card (`.slip`), "grokking the continents", opens a templated
 email; its text and email link are in `src/sections/service.md`.
 Feathers bob in place and gusts of extra ones drift across (`src/js/drift.js`,
-timing constants at the top of that file).
-Positions, tilts and hover effects live in `src/css/garden.css`; images are in
+timing constants at the top of that file). In the 2027 edition cranes fly across
+instead (`src/js/cranes.js`): flocks of five to nine, mirrored to face their heading,
+flying from any height on the page to any other along a sine wave; sizes, speed and wave shape are constants at the top.
+The desk comes in editions (`end-of-2026`, `2027`), each a layout in
+`data/positions.json`; `ACTIVE_EDITION` in `data/desk.js` picks the one built (now
+`end-of-2026`, with void's RE:ERA tower view frosted as its background and the
+rhizome soil band at its foot), and
+anything on the desk the active edition does not list is hidden, so deleting
+an entry removes that graphic. The desk carries an
+`edition-<name>` class; styles for one edition live in `src/css/editions.css`
+(2027: thin white print edges, Cambria, palette colours). An edition's `"ground"`
+key in `data/positions.json` names a picture for the foot of the page (2027: a salt-marsh
+painting, `marsh.webp`, spanning the width); the background fades into it, and `"clouds": true` adds a band of drifting clouds
+(`assets/desk/clouds.svg`, speeds in `editions.css`). `data/reeds.json` plants a reed bed
+along the foot of the page per edition: each entry is a plant (`bulrush`, `reed`,
+`reed-grass`, `reed-plume`, or `heron`), its centre `x` in percent, `height` in vw,
+`flip`, and `still` (stands without swaying). Later entries stand in front.
+Under the marsh is a band of soil (`--underground` in `editions.css`) holding the memes,
+with rhizomes behind them: `data/rhizomes.js` draws meandering roots between plants
+15-60vw apart, in back, middle and front layers (counts, widths, depths and palette
+colours at the top of that file), from the plant positions in `reeds.json`.
+In 2027 the six section sheets sit on a circle around the window of the background
+(`data/positions.json`). An edition can also name a background photo (its `"background"` key in
+`data/positions.json`), shown plain (`src/js/backdrop-shader.js` can draw it through the paper shader, but is not called now), in place of both the
+frosted desk and the map (which stays as an invisible spacer);
+2027 uses void's RE:ERA tower view (`re-era-tower.webp`, the top 1.4:1 band of the
+portrait, above its signature; the earlier `vintage-journey.webp` and Levitan's
+`above-eternal-peace.webp` are kept), shown whole
+at full width; `"backgroundTitle"` names it in a Cambria plaque, placed as `"plaque"`. The quote
+sheets are `quote-1`, `quote-2`, … in the same file, one per passage of
+`src/sections/quotes.md`; a passage without an entry stays hidden until it has one.
+Colours: `data/palette.json` (Ancient Greek) becomes CSS variables such as
+`--sage-green-grey`; 2027 uses it for the ink and the page colour. To start a new edition, copy the last
+one under a new name and point `ACTIVE_EDITION` at it. Per graphic: `x` from the left
+edge (or `right` from the right edge), `y` from the top, `width`, `height` (sheets
+only) as CSS lengths, and `tilt` in degrees (negative turns it counter-clockwise);
+`calc(80vh + …vw)` puts it on the map below the desk, which ends at 71vw. Paper,
+shadows and hover effects live in `src/css/garden.css`; images are in
 `src/assets/desk/`. Below 1100px wide, or in portrait, the sheets become a plain
 scrolling column (`src/css/garden-stacked.css`) with no shader. Earlier layout
 studies are in `examples/desk-sketch*.html`.

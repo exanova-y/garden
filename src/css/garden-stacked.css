@@ -3,8 +3,10 @@
    because the sheet shader inlines garden.css into a small SVG, where these
    width queries would wrongly match. */
 /* No map below the column: the wash goes back to filling the window. */
-.backdrop { position: fixed; inset: -2vw; height: auto; mask: none; }
-.map { display: none; }
+.backdrop, .backdrop[data-paper] { position: fixed; inset: -2vw; height: auto; aspect-ratio: auto; mask: none; }
+.plaque { position: static; order: -2; rotate: none; font-size: 2.2em; white-space: normal; }
+.map, .clouds, .reeds, .rhizomes, .rhizome-label { display: none; }
+body[class] { padding-bottom: 0; }
 .table {
   --unit: 14px;
   height: auto;

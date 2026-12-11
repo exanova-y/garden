@@ -6,13 +6,74 @@
     <meta name="description" content="Yoyo's field notes: engineering, research, novels, and places traversed.">
     <title>adiabatic.garden — Yoyo</title>
     <link rel="stylesheet" href="css/garden.css">
+    {#- Where each graphic lies on the desk, how big it is and how far it is
+        turned, from the active edition in data/positions.json (chosen in
+        data/desk.js). Things on the lower half of the map, which starts 80vh
+        down and is sized by width, are placed in vw so they follow the map
+        rather than the desk's height. This comes before garden-stacked.css so
+        the stacked column can still reset it. #}
+    <style>
+      {#- The colour palette, from data/palette.json, as one variable per colour. #}
+      :root { {%- for name, hex in palette.colors %} --{{ name }}: {{ hex }};{% endfor %} }
+      {#- Only what the active edition lists is on the desk: every placeable thing
+          starts hidden, and its entry shows it. :where() keeps the hiding at zero
+          specificity, so the entry below wins and garden-stacked.css still can
+          hide prints. Deleting an entry from positions.json removes the thing. #}
+      :where(.table > :is(.print, .paper, .object, .slip, .plaque)) { display: none; }
+      {%- for name, at in desk.items %}
+      .{{ name }} { display: block; {% if at.right %}right: {{ at.right }}{% else %}left: {{ at.x }}{% endif %}; top: {{ at.y }};
+        {%- if at.width %} width: {{ at.width }};{% endif %}
+        {%- if at.height %} height: {{ at.height }};{% endif %}
+        {%- if at.tilt is defined %} --tilt: {{ at.tilt }}deg;{% endif %} }
+      {%- endfor %}
+    </style>
     <link rel="stylesheet" href="css/reader.css">
+    <link rel="stylesheet" href="css/editions.css">
     <link id="stacked-styles" rel="stylesheet" href="css/garden-stacked.css" media="(max-width: 1099px), (max-aspect-ratio: 1/1)">
     <script src="js/garden.js" type="module"></script>
   </head>
-  <body>
-    <div class="backdrop" aria-hidden="true"></div>
+  <body class="edition-{{ desk.edition }}"{% if desk.ground %} style="--ground: url(/{{ desk.ground }})"{% endif %}>
+    <div class="backdrop" aria-hidden="true"{% if desk.backdrop %} data-paper="{{ desk.backdrop }}" style="background-image: url({{ desk.backdrop }})"{% endif %}></div>
+    {%- if desk.clouds %}
+    <div class="clouds" aria-hidden="true"></div>
+    {%- endif %}
+    {#- A reed bed along the foot of the page, one plant per entry of the
+        edition in data/reeds.json: x is its centre in percent of the width,
+        height is in vw. Each sways at its own pace, set from its place in the row;
+        an entry marked still (the heron) stands without swaying. Later entries
+        are drawn in front of earlier ones. #}
+    {#- Rhizomes join the plants under the soil (data/rhizomes.js); the viewBox
+        is in vw, so the roots line up with the reeds above at any width, and
+        each layer's stroke width is in vw too. #}
+    {%- if rhizomes[desk.edition] %}
+    <svg class="rhizomes" viewBox="0 0 100 24" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      {%- for layer in rhizomes[desk.edition] %}
+      <g class="{{ layer.name }}" stroke-width="{{ layer.width }}">
+        {%- for root in layer.roots %}
+        <path d="{{ root.d }}" stroke="var(--{{ root.colour }})"/>
+        {%- endfor %}
+      </g>
+      {%- endfor %}
+    </svg>
+    <p class="rhizome-label">rhizome</p>
+    {%- endif %}
+    {%- if reeds[desk.edition] %}
+    <div class="reeds" aria-hidden="true">
+      {%- for reed in reeds[desk.edition] %}
+      <img class="reed{% if reed.still %} still{% endif %}" src="assets/desk/{{ reed.plant }}.webp" alt="" style="left: {{ reed.x }}%; height: {{ reed.height }}vw; --flip: {{ -1 if reed.flip else 1 }}; --period: {{ 5 + (loop.index * 37 % 30) / 10 }}s; --phase: {{ (loop.index * 53 % 100) / 100 }}">
+      {%- endfor %}
+    </div>
+    {%- endif %}
     <main class="table" aria-label="Yoyo's desk">
+      {%- if desk.backgroundTitle %}
+      <p class="plaque">{{ desk.backgroundTitle }}</p>
+      {%- endif %}
+      <figure class="print lem"><img src="assets/desk/lem.webp" alt="A red planet beside a bright star, with a small ship crossing it."></figure>
+      <figure class="print absurd"><img src="assets/desk/absurd.webp" alt="A comic of thought experiments colliding: two buttons, a trolley, Omega the alien, and a box offering two pills."></figure>
+      <figure class="print pc"><img src="assets/desk/pc.webp" alt="A Windows dialog: remember to pet your personal computer every now and then, they're so hardworking."></figure>
+      <figure class="print solder"><img src="assets/desk/solder.webp" alt="An email from Jack Gallant: he hasn't soldered in a long time but will pass this on to the students. His signature quotes Edwin Land: don't undertake a project unless it is manifestly important and nearly impossible."></figure>
+      <figure class="print kind"><img src="assets/desk/kind.webp" alt="Please try to stay kind, even when the world feels difficult. Remember that this paper is only a small part of your long and meaningful career. The community judges us also by who we are as people."></figure>
+      <figure class="print sisyphus"><img src="assets/desk/sisyphus.webp" alt="Trolley problem meme: Sisyphus rolls his boulder toward the full Grand Hilbert Hotel; diverting him destroys the Ship of Theseus. Is Sisyphus happy?"></figure>
       <figure class="print streets"><img src="assets/desk/streets.webp" alt=""></figure>
       <figure class="print balloons"><img src="assets/desk/balloons.webp" alt=""></figure>
       <figure class="print bedroom"><img src="assets/desk/bedroom.webp" alt=""></figure>
@@ -21,8 +82,9 @@
       <figure class="print desk"><img src="assets/desk/desk.webp" alt=""></figure>
       <figure class="print borsch"><img src="assets/desk/borsch.webp" alt=""></figure>
       <figure class="print internet"><img src="assets/desk/internet.webp" alt="Cables in the shape of a person: Im just a product of the internet."></figure>
+      <figure class="print trolley-overgrown"><img src="assets/desk/trolley-overgrown.webp" alt="Trolley problem meme: years later, you still return to the overgrown tracks and the lever."></figure>
       <article class="paper writing" data-sheet="Writing">
-        <div class="sheet-body prose"><h2>Writing</h2>{{ homepage.writing | safe }}{% include "writing-index.njk" %}</div>
+        <div class="sheet-body prose"><h2>Blogs</h2>{{ homepage.writing | safe }}{% include "writing-index.njk" %}</div>
       </article>
       <article class="paper research" data-sheet="Technologies">
         <img class="engraving" src="assets/desk/galvanometer.webp" alt="">
@@ -38,7 +100,7 @@
       <aside class="slip">{{ homepage.service | safe }}</aside>
       <article class="paper places" data-sheet="Places traversed">
         <img class="engraving" src="assets/desk/geissler-tube.webp" alt="">
-        <div class="sheet-body prose"><h2>Places traversed</h2>{{ homepage.places | safe }}</div>
+        <div class="sheet-body prose"><h2>Places I call home</h2>{{ homepage.places | safe }}</div>
       </article>
       <article class="paper friends" data-sheet="Friends">
         <div class="sheet-body prose"><h2>Blog roll</h2>{{ homepage.friends | safe }}</div>
@@ -66,7 +128,6 @@
       <img class="object ginkgo-rainbow" src="assets/desk/ginkgo-rainbow.webp" alt="">
       <img class="object quill" data-opens="writing" src="assets/desk/quill.webp" alt="">
       <img class="object compass" data-opens="places" src="assets/desk/compass.webp" alt="">
-      <img class="object spyglass" data-opens="places" src="assets/desk/spyglass.webp" alt="">
       <a class="object feed-label" href="/feed/">site feed</a>
       <img class="object crow" src="assets/desk/crow.webp" alt="">
       <p class="object crow-label">Proud pirate of academia</p>

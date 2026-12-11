@@ -30,6 +30,18 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
   filter: blur(0.6vw) saturate(0.85);
   mask: url("../assets/desk/wash-edge.svg") center / 100% 100% no-repeat;
 }
+/* An edition's own picture replaces the frosted desk and the map. It spans the
+   full width at its own proportions (backdrop-shader.js sets the exact ratio
+   once the image loads), so all of it shows. Only its last eighth fades into
+   the page colour: the watercolour edge starts at 60% of the height and would
+   take a painting's foreground with it. It is shown sharp, as a print,
+   and the paper shader draws over it once ready. The map stays as an invisible
+   spacer, so the page keeps its length and positions in vw stay put. */
+.backdrop[data-paper] { height: auto; aspect-ratio: 1.4; background: top / 100% auto no-repeat; filter: none; mask: linear-gradient(#000 88%, transparent); }
+.backdrop[data-paper] ~ .map { visibility: hidden; }
+/* The picture's title, set in positions.json beside it. */
+.plaque { position: absolute; z-index: 2; margin: 0; rotate: var(--tilt, 0deg); font: 400 3.2em/1 Cambria, "Cambria Math", Georgia, serif; color: var(--vanilla-bean-brown, var(--ink)); white-space: nowrap; }
+.backdrop-shader { position: absolute; inset: 0; }
 /* The map starts behind the last fifth of the desk, hidden by the wash, and
    fades in so its top edge never shows through a gap in the bleed. A mask
    makes a stacking layer, which would paint over the wash without z-index. */
@@ -82,30 +94,22 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .print:hover { translate: 0 -0.12em; rotate: calc(var(--tilt, 0deg) + 0.6deg); }
 .paper:focus-visible, .slip:has(a:focus-visible) { outline: 0.15em solid #14606f; outline-offset: 0.3em; }
 .object { height: auto; }
+/* Each graphic's position, size and tilt are in data/positions.json and land
+   in a <style> in index.html. */
 
 .print { z-index: 1; padding: 0.6em 0.6em 1.6em; background: #f1ead6; }
 .print img { display: block; width: 100%; }
-.streets { --tilt: -8deg; left: -1%; top: -6%; width: 15em; }
-.balloons { --tilt: 4deg; right: -1%; top: -5%; width: 30em; }
-.bedroom { --tilt: -6deg; right: -1%; top: 75%; width: 21em; }
-/* These lie on the lower half of the map, which starts 80vh down and is sized
-   by width, so their offsets follow it rather than the desk's height. */
-.train { --tilt: -5deg; left: 21.5%; top: calc(80vh + 45vw); width: 15em; }
-.friendship { --tilt: 3deg; left: 37%; top: calc(80vh + 48vw); width: 22em; }
-.desk { --tilt: 6deg; right: 6%; top: calc(80vh + 52vw); width: 22em; }
-.internet { --tilt: 5deg; left: 4%; top: calc(80vh + 30vw); width: 14em; }
 /* The borsch is painted on newspaper, so it lies as a bare sheet with no mount. */
-.borsch { --tilt: -4deg; left: 57%; top: calc(80vh + 22vw); width: 17em; padding: 0; }
+.borsch { padding: 0; }
 
 .paper {
+  --sheet: #e6d9b8;
   padding: 2em 2.2em;
   overflow: auto;
   cursor: pointer;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.1 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 85% 10%, rgba(255, 244, 214, 0.9), transparent 60%),
-    radial-gradient(ellipse at 10% 95%, rgba(150, 110, 60, 0.35), transparent 55%),
-    #e6d9b8;
+    var(--sheet);
 }
 /* A sheet on the desk shows only its first page; the rest fades out and is
    read by opening the sheet. */
@@ -115,27 +119,28 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
   position: absolute;
   inset: auto 0 0;
   height: 4.5em;
-  background: linear-gradient(transparent, #dccda8);
+  background: linear-gradient(transparent, var(--sheet));
 }
 /* The intro is a calling card, not a note: it is as tall as its few lines and
    nothing fades out. Opening it reads the whole About page instead. */
-.intro { --tilt: -2deg; left: 28.3%; top: 13%; width: 36em; padding-bottom: 3em; z-index: 3; }
+.intro { padding-bottom: 3em; z-index: 3; }
 .desk-ready .intro::after { display: none; }
 .intro .prose > :last-child { margin-bottom: 0; }
-.writing { --tilt: -6deg; left: 13%; top: 33%; width: 19em; height: 24em; z-index: 2; }
-.research { --tilt: 4deg; left: 63%; top: 27%; width: 22em; height: 23em; z-index: 2; }
-.places { --tilt: -4deg; left: 61%; top: 70%; width: 22em; height: 15em; z-index: 4; }
-.shelves { --tilt: 3deg; left: 50%; top: 99%; width: 21em; height: 16em; z-index: 5; }
+.writing { z-index: 2; }
+.research { z-index: 2; }
+.places { z-index: 4; }
+.shelves { z-index: 5; }
 /* The blog roll lies over the torn pages and the kites, so its text stays clear. */
-.friends { --tilt: 6deg; left: 16%; top: 101%; width: 25em; height: 16em; z-index: 11; padding: 1.4em 1.6em; }
-/* Quotes lie on the map among the lower prints. There is a place for three. */
-.quote-1 { --tilt: -3deg; left: 34%; top: calc(80vh + 23vw); width: 21em; height: 17em; z-index: 2; }
-.quote-2 { --tilt: 4deg; left: 70%; top: calc(80vh + 41vw); width: 18em; height: 14em; z-index: 3; }
-.quote-3 { --tilt: -5deg; right: 3%; top: calc(80vh + 26vw); width: 22em; height: 18em; z-index: 2; }
+.friends { z-index: 11; padding: 1.4em 1.6em; }
+/* Quotes lie on the map among the lower prints. Each passage of quotes.md is
+   a sheet, quote-1 onward, placed in data/positions.json like any graphic. */
+.quote-1 { z-index: 2; }
+.quote-2 { z-index: 3; }
+.quote-3 { z-index: 2; }
 
 /* A slip under the intro card whose one link writes an email; the link is
    stretched over the whole slip. It stays in the stacked layout. */
-.slip { --tilt: 2deg; left: 35.5%; top: 82.5%; width: 28em; z-index: 5; padding: 0.7em 1.2em; background: #f1ead6; font-size: 0.85em; }
+.slip { z-index: 5; padding: 0.7em 1.2em; background: #f1ead6; font-size: 0.85em; }
 .slip p { margin: 0 0 0.3em; }
 .slip p:last-child { margin: 0; }
 .slip strong { font-size: 1.2em; font-weight: 500; }
@@ -154,28 +159,28 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 /* Places is too narrow to wrap text around a figure; it sits by the heading. */
 .places .engraving { position: absolute; float: none; right: 1.6em; top: 1.6em; width: 6em; margin: 0; opacity: 0.55; }
 
-.globe { left: 1%; top: 27%; width: 11em; z-index: 6; }
-.armillary { left: 67%; top: calc(80vh + 57vw); width: 8em; z-index: 6; }
-.butterfly-case { --tilt: -5deg; left: 15%; top: 1%; width: 11em; z-index: 6; }
-.bottle { --tilt: 3deg; left: 26%; top: 60%; width: 4.4em; z-index: 6; }
-.nadia { --tilt: 4deg; right: 4%; top: 46%; width: 11em; z-index: 6; }
-.quill { left: 0; top: 62%; width: 27em; z-index: 7; }
-.compass { --tilt: 12deg; left: 79%; top: 64%; width: 8em; z-index: 7; }
-.spyglass { --tilt: -14deg; left: 61%; top: 90%; width: 24em; z-index: 8; }
+.globe { z-index: 6; }
+.armillary { z-index: 6; }
+.butterfly-case { z-index: 6; }
+.bottle { z-index: 6; }
+.nadia { z-index: 6; }
+.quill { z-index: 7; }
+.compass { z-index: 7; }
+.spyglass { z-index: 8; }
 /* A strip of paper by the spyglass's eyepiece, pointing to /feed/. */
-.feed-label { --tilt: -6deg; left: 60%; top: 97%; z-index: 9; padding: 0.25em 0.7em; background: #f1ead6; color: inherit; font-size: 0.85em; text-decoration: none; white-space: nowrap; filter: drop-shadow(-0.2em 0.3em 0.3em rgba(0, 0, 0, 0.4)); }
+.feed-label { z-index: 9; padding: 0.25em 0.7em; background: #f1ead6; color: inherit; font-size: 0.85em; text-decoration: none; white-space: nowrap; filter: drop-shadow(-0.2em 0.3em 0.3em rgba(0, 0, 0, 0.4)); }
 /* The crow perches on the top right corner of the borsch. */
-.crow { left: 71.5%; top: calc(80vh + 17vw); width: 6em; z-index: 6; }
+.crow { z-index: 6; }
 /* Its motto, on a strip of paper tucked beside it. */
-.crow-label { --tilt: 5deg; left: 76%; top: calc(80vh + 16.2vw); z-index: 6; margin: 0; padding: 0.25em 0.7em; background: #f1ead6; font-size: 0.85em; font-style: italic; white-space: nowrap; filter: drop-shadow(-0.2em 0.3em 0.3em rgba(0, 0, 0, 0.4)); }
-.feather-light { --tilt: -18deg; --phase: 0.33; left: 23.5%; top: 52%; width: 9em; z-index: 6; }
-.feather-dark { --tilt: 26deg; --phase: 0.67; left: 60%; top: 41%; width: 4.2em; z-index: 6; }
+.crow-label { z-index: 6; margin: 0; padding: 0.25em 0.7em; background: #f1ead6; font-size: 0.85em; font-style: italic; white-space: nowrap; filter: drop-shadow(-0.2em 0.3em 0.3em rgba(0, 0, 0, 0.4)); }
+.feather-light { --phase: 0.33; z-index: 6; }
+.feather-dark { --phase: 0.67; z-index: 6; }
 /* The red feather has blown down onto the map, by the windmill. */
-.feather-red { --tilt: 24deg; --phase: 0; left: 72%; top: calc(80vh + 30vw); width: 7em; z-index: 6; }
+.feather-red { --phase: 0; z-index: 6; }
 /* Fallen leaves: the yellow one on the train print, the rainbow one between it
    and the friendship print. They bob with the feathers. */
-.ginkgo-yellow { --tilt: -19deg; --phase: 0.5; left: 18%; top: calc(80vh + 42vw); width: 10em; z-index: 6; }
-.ginkgo-rainbow { --tilt: 18deg; --phase: 0.15; left: 32.5%; top: calc(80vh + 58vw); width: 7.5em; z-index: 6; }
+.ginkgo-yellow { --phase: 0.5; z-index: 6; }
+.ginkgo-rainbow { --phase: 0.15; z-index: 6; }
 
 /* Feathers bob on a slow cycle. Easing each half-cycle with a sine curve makes
    the whole motion sinusoidal. --phase is each feather's offset into the cycle
@@ -202,8 +207,8 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 /* Two kites fly at the left of the map below the desk, the phoenix above the
    girl's head. They rise and fall further and more slowly than a feather,
    leaning as they go, and fly above the leaves that drift across. */
-.kite-phoenix { --tilt: -10deg; --phase: 0; left: 21%; top: calc(80vh + 18vw); width: 12.5em; z-index: 10; }
-.kite-swallow { --tilt: -8deg; --phase: 0.4; left: 5%; top: calc(80vh + 15vw); width: 16em; z-index: 10; }
+.kite-phoenix { --phase: 0; z-index: 10; }
+.kite-swallow { --phase: 0.4; z-index: 10; }
 /* Each string is its own small drawing, starting under the kite's body, which
    hides that end as the kite moves. Both sag down to one unseen hand on
    the left edge. A string ends at its box's bottom, top + height: the phoenix's

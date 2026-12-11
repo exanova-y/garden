@@ -6,7 +6,7 @@
 - [![](/assets/images/technologies/quantum-simulators.webp) Reviewing the state of ultracold atom simulators and quantum photonics](/long/simulators/)
 - [![](/assets/images/technologies/laser-cutter.webp) Assembling a laser cutter](/long/laser-cutter/)
 - [![](/assets/images/technologies/neuromatch.webp) Working memory has no correlation with big-5 personality in the HCP dataset (Neuromatch)](/pages/distractability/)
-- ![""](/assets/images/technologies/nfc.webp) low-level NFC programming
+- ![](/assets/images/technologies/nfc.webp) low-level NFC programming
 - Full waveform inversion for focused ultrasound
 
 Resist corporification! Run your own experiments today! [The rwx loops](/pages/rwx/).

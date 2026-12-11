@@ -1,4 +1,6 @@
 - Welcome, or No Trespassing (Добро пожаловать, или Посторонним вход воспрещён)
+- Ontology of Childhood, Viktor Pelevin
+- One minute stories, Orkeny
 - Sanatorium under the hourglass
 - Glass Bead Game
 - [Where is the cucumber? Object permanence in babies](https://www.youtube.com/watch?v=-gWJrZ7MHpY)
@@ -35,7 +37,6 @@
 - Summa Technologiae
 - Temporary Autonomous Zones
 - Cute accelerationism
-- Ontology of Childhood, Viktor Pelevin
 - Giovanni's Room
 - Journal of my other self ⭐
 - Signs and Symbols

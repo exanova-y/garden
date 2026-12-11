@@ -8,10 +8,6 @@ people who make me think the theorist-experimentalist divide is no longer releva
 - [guillefix](https://guillefix.me/) - friendly transhumanist
 - paul erdos (does not have a blog)
 
-inspirations for the longest time:
-- xkcd
-- Nicky Case
-
 grad students roaming the streets of california
 - https://neuroscience.stanford.edu/people/max-kanwal
 - https://aman-bhargava.com/ ruler of the roman empire
