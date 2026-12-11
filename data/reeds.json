@@ -1,0 +1,31 @@
+{
+  "2027": [
+    {"plant": "reed-grass", "x": 90, "height": 32, "flip": true},
+    {"plant": "reed-grass", "x": 2, "height": 26},
+    {"plant": "reed", "x": 52, "height": 30, "flip": true},
+    {"plant": "reed", "x": 29, "height": 26},
+    {"plant": "reed-plume", "x": 66, "height": 25},
+    {"plant": "reed", "x": 82, "height": 25, "flip": true},
+    {"plant": "bulrush", "x": 45, "height": 24, "flip": true},
+    {"plant": "reed", "x": 73, "height": 24},
+    {"plant": "reed-grass", "x": 31, "height": 24, "flip": true},
+    {"plant": "reed-plume", "x": 48, "height": 23},
+    {"plant": "reed", "x": 98, "height": 23},
+    {"plant": "reed-plume", "x": 35, "height": 22, "flip": true},
+    {"plant": "bulrush", "x": 79, "height": 22, "flip": true},
+    {"plant": "reed", "x": 13, "height": 22, "flip": true},
+    {"plant": "reed", "x": 56, "height": 21},
+    {"plant": "bulrush", "x": 22, "height": 20},
+    {"plant": "reed-plume", "x": 19, "height": 20},
+    {"plant": "bulrush", "x": 64, "height": 20, "flip": true},
+    {"plant": "bulrush", "x": 26, "height": 19, "flip": true},
+    {"plant": "bulrush", "x": 58, "height": 18},
+    {"plant": "reed-plume", "x": 84, "height": 18, "flip": true},
+    {"plant": "bulrush", "x": 95, "height": 18, "flip": true},
+    {"plant": "reed", "x": 62, "height": 17},
+    {"plant": "bulrush", "x": 5, "height": 17, "flip": true},
+    {"plant": "bulrush", "x": 41, "height": 16},
+    {"plant": "bulrush", "x": 16, "height": 15, "flip": true}
+  ],
+  "end-of-2026": []
+}

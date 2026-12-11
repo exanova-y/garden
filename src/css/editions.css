@@ -1,0 +1,92 @@
+/* Styles that belong to one edition of the desk. The body carries
+   edition-<name> for the edition chosen in data/desk.js; the layout itself is
+   in data/positions.json. Kept apart from garden.css, which the sheet shader
+   inlines, because nothing here changes how a sheet is drawn. */
+
+/* 2027 takes its colours from the Ancient Greek palette (data/palette.json). */
+html:has(.edition-2027) { background: var(--sage-green-grey); }
+/* The foot of the page is the edition's "ground" picture (--ground, from
+   positions.json): it spans the page width and stands on the bottom edge, its
+   height following from its own proportions (the marsh is 32.8vw). A strip of
+   page colour softens its top edge; it starts 1vw above the picture, solid,
+   because rounding otherwise leaves a 1px line of the picture's pale sky
+   showing above it. */
+/* The page runs --underground past the map: a band of soil under the marsh
+   where the memes are buried. The ground picture and the reeds stand on top of
+   that band, close under the top painting so little page colour shows between. */
+body.edition-2027 {
+  --underground: 24vw;
+  padding-bottom: var(--underground);
+  background:
+    linear-gradient(var(--sage-green-grey) 1vw, transparent) center bottom calc(26.8vw + var(--underground)) / 100% 7vw no-repeat,
+    linear-gradient(var(--west-coast), var(--vanilla-bean-brown)) center bottom / 100% var(--underground) no-repeat,
+    var(--ground, none) center bottom var(--underground) / 100% auto no-repeat;
+}
+.edition-2027 .backdrop[data-paper] { mask: linear-gradient(#000 78%, transparent); }
+/* Clouds drift along the top edge of the ground picture, hiding the seam. The
+   map ends at 80vh + 71.1vw, so the 32.8vw ground begins at 80vh + 38.3vw.
+   Each layer is two tiles wide and slides by one tile, so the loop is seamless;
+   the layers differ in speed, direction and height so they never line up. */
+.clouds { position: absolute; left: 0; top: calc(80vh + 26.3vw); width: 100%; height: 22vw; overflow: hidden; pointer-events: none; }
+.clouds::before, .clouds::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -100%;
+  width: 200%;
+  background: url("../assets/desk/clouds.svg") 0 0 / 50% 100% repeat-x;
+  animation: cloud-drift 90s linear infinite;
+}
+.clouds::after { top: 18%; scale: 1 -1; opacity: 0.8; animation-duration: 140s; animation-direction: reverse; }
+@keyframes cloud-drift { to { translate: 50% 0; } }
+@media (prefers-reduced-motion: reduce) { .clouds::before, .clouds::after { animation: none; } }
+.edition-2027 .table { --ink: var(--vanilla-bean-brown); }
+/* 2027 is set in Cambria, on the desk and in an opened sheet alike; Georgia
+   stands in where Cambria is not installed. */
+.edition-2027 :is(.table, .reader) { font-family: Cambria, "Cambria Math", Georgia, serif; }
+/* In 2027 the pictures lie bare, with no mount; only the red sun and the
+   product of the internet keep a thin white edge. */
+.edition-2027 .print { padding: 0; background: none; }
+.edition-2027 .print:is(.lem, .internet) { padding: 0.25em; background: #fff; }
+/* Reeds and bulrushes grow along the foot of the page, in front of the ground
+   picture and behind everything on the desk. Each is rooted at its base, a
+   little below the edge, and sways about that point like a stem in wind. */
+.reeds { position: absolute; inset: auto 0 var(--underground, 0); height: 40vw; overflow: hidden; pointer-events: none; }
+.reed {
+  position: absolute;
+  bottom: -1vw;
+  translate: -50% 0;
+  scale: var(--flip, 1) 1;
+  transform-origin: 50% 100%;
+  animation: sway var(--period, 6s) ease-in-out infinite alternate;
+  animation-delay: calc(var(--phase, 0) * var(--period, 6s) * -2);
+}
+.reed.still { bottom: 0.5vw; animation: none; }
+@keyframes sway { from { rotate: -1.6deg; } to { rotate: 1.8deg; } }
+@media (prefers-reduced-motion: reduce) { .reed { animation: none; } }
+/* Rhizomes fill the soil band under the reeds, behind the buried memes, in
+   three layers (data/rhizomes.js). The two back layers are dimmed so the
+   front roots stand out against them. */
+.rhizomes { position: absolute; inset: auto 0 0; width: 100%; height: var(--underground); pointer-events: none; }
+.rhizomes path { fill: none; stroke-linecap: round; }
+.rhizomes .back { opacity: 0.55; }
+.rhizomes .middle { opacity: 0.8; }
+/* The kites and their strings are put away for now; their places stay in
+   positions.json, so deleting this rule brings them back. */
+.edition-2027 :is(.kite-phoenix, .kite-swallow, .kite-strings) { display: none; }
+/* The soil is labelled like a specimen drawer, in typewriter type. American
+   Typewriter ships with macOS; Courier stands in elsewhere. */
+.rhizome-label { position: absolute; right: 2vw; bottom: 1.6vw; margin: 0; font: 1.6vw "American Typewriter", "Courier Prime", "Courier New", monospace; letter-spacing: 0.08em; color: var(--honey-haven); pointer-events: none; }
+
+/* End of 2026 keeps its frosted desk over an edition background: the picture is
+   blurred and desaturated under a pale wash, as the original desk photo was
+   (garden.css), since sheets read poorly on a sharp, busy picture. */
+.edition-end-of-2026 .backdrop[data-paper] { filter: blur(0.6vw) saturate(0.85); }
+.edition-end-of-2026 .backdrop[data-paper]::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(236, 232, 214, 0.3) 62%, rgba(236, 232, 214, 0.85) 82%); }
+/* The same band of soil as 2027 lies at the foot of this edition, with the
+   rhizomes and the buried memes. No reeds stand on it here, so its top edge
+   fades into the page colour instead. */
+body.edition-end-of-2026 {
+  --underground: 24vw;
+  padding-bottom: var(--underground);
+  background: linear-gradient(transparent, var(--west-coast) 3vw, var(--vanilla-bean-brown)) center bottom / 100% calc(var(--underground) + 3vw) no-repeat;
+}

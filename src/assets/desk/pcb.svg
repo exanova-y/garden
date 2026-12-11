@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="49400 33100 21700 16000" stroke-linecap="round" stroke-linejoin="round">
+<!-- Copper layer of an FM transmitter board drawn in KiCad: "TransmitterFM-Copper.svg",
+     Wikimedia Commons, public domain. Page frame removed, cropped to the board,
+     recoloured from the Ancient Greek palette. -->
+<style>svg { --trace: #979e88; --pad: #b99260; --hole: #687965; }</style>
+<g stroke="var(--trace)" stroke-width="170" fill="none"><path d="M59000 47500 L62000 47500" /><path d="M53000 45500 L57000 45500" /><path d="M57000 45500 L57500 46000" /><path d="M57500 46000 L59000 47500" /><path d="M53000 45500 L53000 43000" /><path d="M51500 41500 L53000 43000" /><path d="M51500 41500 L51500 39500" /><path d="M51500 39500 L53000 38000" /><path d="M53000 38000 L53000 36500" /><path d="M62000 47500 L65500 47500" /><path d="M65500 47500 L67500 45500" /><path d="M53000 40500 L56000 40500" /><path d="M67500 37000 L67500 40500" /><path d="M62000 40000 L64000 40000" /><path d="M62000 40000 L62000 37500" /><path d="M62000 37500 L65000 37500" /><path d="M65000 37500 L66000 37500" /><path d="M66000 37500 L67500 36000" /><path d="M62000 41000 L62000 43500" /><path d="M62000 41000 L64000 41000" /><path d="M60000 40500 L61500 40500" /><path d="M59000 38000 L59000 39500" /><path d="M59000 39500 L60000 40500" /><path d="M59000 43500 L59000 41500" /><path d="M59000 41500 L60000 40500" /><path d="M57500 45000 L59000 43500" /><path d="M57500 36500 L59000 38000" /><path d="M57500 35500 L62000 35500" /><path d="M53000 35500 L57500 35500" /><path d="M58500 34000 L59000 34000" /><path d="M57500 35000 L58500 34000" /><path d="M57500 35000 L57500 35500" /><path d="M62000 35500 L65000 35500" /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="53000" cy="45500" rx="3000" ry="3000"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="53000" cy="45500" rx="1900" ry="1900"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="53000" cy="40500" rx="1000" ry="1000"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="53000" cy="40500" rx="500" ry="500"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="67500" cy="45500" rx="3000" ry="3000"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="67500" cy="45500" rx="1900" ry="1900"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="67500" cy="40500" rx="1000" ry="1000"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="67500" cy="40500" rx="500" ry="500"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="64000" cy="40000" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="64000" cy="40000" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="64000" cy="41000" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="64000" cy="41000" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="67500" cy="37000" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="67500" cy="37000" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="67500" cy="36000" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="67500" cy="36000" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="57500" cy="45000" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="57500" cy="45000" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="57500" cy="46000" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="57500" cy="46000" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="57500" cy="35500" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="57500" cy="35500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="57500" cy="36500" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="57500" cy="36500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><polygon style="fill-rule:evenodd; " 
+points="60275,40225
+60275,40775
+59725,40775
+59725,40225
+" /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="60000" cy="40500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="56000" cy="40500" rx="275" ry="275"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="56000" cy="40500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="65000" cy="35500" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="65000" cy="35500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="65000" cy="37500" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="65000" cy="37500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><polygon style="fill-rule:evenodd; " 
+points="61625,35125
+62375,35125
+62375,35875
+61625,35875
+" /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="62000" cy="35500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="62000" cy="37500" rx="375" ry="375"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="62000" cy="37500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><polygon style="fill-rule:evenodd; " 
+points="52700,35200
+53300,35200
+53300,35800
+52700,35800
+" /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="53000" cy="35500" rx="200" ry="200"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="53000" cy="36500" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="53000" cy="36500" rx="200" ry="200"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="59000" cy="34000" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="59000" cy="34000" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="59000" cy="38000" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="59000" cy="38000" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="59000" cy="43500" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="59000" cy="43500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="59000" cy="47500" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="59000" cy="47500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="62000" cy="43500" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="62000" cy="43500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="62000" cy="47500" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="62000" cy="47500" rx="160" ry="160"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="61500" cy="40500" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="61500" cy="40500" rx="155" ry="155"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="62000" cy="41000" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="62000" cy="41000" rx="155" ry="155"  /></g>
+<g stroke="var(--pad)" stroke-width="1" fill="var(--pad)"><ellipse cx="62000" cy="40000" rx="300" ry="300"  /></g>
+<g stroke="var(--hole)" stroke-width="1" fill="var(--hole)"><ellipse cx="62000" cy="40000" rx="155" ry="155"  /></g>
+</svg>
