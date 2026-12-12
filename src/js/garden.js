@@ -1,12 +1,14 @@
 import { driftFeathers } from "./drift.js";
 import { flyCranes } from "./cranes.js";
 import { openSheet } from "./reader.js";
+import { shadeRhizomeTransition } from "./rhizome-transition.js";
 import { shadeSheets } from "./sheet-shader.js";
 
 const table = document.querySelector(".table");
 const sheets = [...table.querySelectorAll(".paper")];
 // Read from the stylesheet link so the breakpoint is defined in one place.
 const stacked = matchMedia(document.querySelector("#stacked-styles").media).matches;
+shadeRhizomeTransition(document.querySelector(".rhizome-transition"));
 
 for (const link of table.querySelectorAll('a[href^="en.wikipedia.org/"]')) {
   link.href = `https://${link.getAttribute("href")}`;

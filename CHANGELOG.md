@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-12
+
+- The soil now dissolves into the frosted picture: its mask fades over the outer
+  30% instead of 12%, and in end-of-2026 (no reeds) the roots' ends curl up
+  out of the band into that fade (`RISE` in `data/rhizomes.js`, `overflow:
+  visible` in `editions.css`), so they thin out with the soil.
+- Pictures go on the desk from `positions.json` alone: an entry with
+  `"image": "<file in originals/>"` is drawn by `index.html`, and the build
+  (`lib/desk-images.js`) makes its WebP. First use: the "Fourier in your heart"
+  poster (`fourier`), on the desk under the intro card.
+- Nine hexagons cut from a collage (`originals/hex-*.png`, transparent outside
+  the hexagon) bob in the top of the rhizome band, each on its own sine curve
+  (an edition's `"wave"` in `positions.json`, `lib/desk-wave.js`,
+  `css/wave.css`). The 2027 clouds now also drift in end-of-2026, down among
+  the hexagons; a graphic's new `"z"` key puts it in front of them (3) or
+  behind (1).
+- An Antikythera mechanism fragment (`antikythera`), cut from its museum photo
+  (dark backdrop and acrylic mount removed), lies as a cut-out in the rhizome
+  soil band between the buried memes.
+- `"z"` on a positions.json entry sets its layer; the ladder is documented in
+  `data/desk.js`. Added a Volta engraving (`volta`, a print on the left of the
+  map) and the Lycurgus Cup (`lycurgus-cup`, a cut-out in the soil, `z` 3).
+
 ## 2026-12-10
 
 - End of 2026: the tower background is frosted again, blurred and desaturated

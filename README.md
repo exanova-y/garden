@@ -72,8 +72,9 @@ instead (`src/js/cranes.js`): flocks of five to nine, mirrored to face their hea
 flying from any height on the page to any other along a sine wave; sizes, speed and wave shape are constants at the top.
 The desk comes in editions (`end-of-2026`, `2027`), each a layout in
 `data/positions.json`; `ACTIVE_EDITION` in `data/desk.js` picks the one built (now
-`end-of-2026`, with void's RE:ERA tower view frosted as its background and the
-rhizome soil band at its foot), and
+`end-of-2026`, with a light wash over void's RE:ERA tower view covering the desk and
+fading along a soft curve into the rhizome soil, where a flowing brown grain shader
+runs beneath the roots on desktop (`src/js/rhizome-transition.js`), and
 anything on the desk the active edition does not list is hidden, so deleting
 an entry removes that graphic. The desk carries an
 `edition-<name>` class; styles for one edition live in `src/css/editions.css`
@@ -105,7 +106,16 @@ edge (or `right` from the right edge), `y` from the top, `width`, `height` (shee
 only) as CSS lengths, and `tilt` in degrees (negative turns it counter-clockwise);
 `calc(80vh + …vw)` puts it on the map below the desk, which ends at 71vw. Paper,
 shadows and hover effects live in `src/css/garden.css`; images are in
-`src/assets/desk/`. Below 1100px wide, or in portrait, the sheets become a plain
+`src/assets/desk/`.
+To add a picture: drop the file into `originals/` and give the edition an entry naming it,
+`"<name>": {"image": "<file>", "alt": "…", "x": "40%", "y": "40%", "width": "18em", "tilt": 0}`
+(add `"kind": "object"` for a cut-out without a paper edge). The build
+(`lib/desk-images.js`, with ImageMagick) writes `src/assets/desk/<name>.webp` when it is missing
+or older than the original; commit that WebP too, since Cloudflare cannot make it.
+An optional `"z"` sets a graphic's z-index. An edition's `"wave"`
+(`{"amplitude": "1.2vw", "seconds": 10, "members": […]}`) bobs the listed graphics up and
+down on sine curves, each with its own period and phase (`lib/desk-wave.js`, `src/css/wave.css`).
+Below 1100px wide, or in portrait, the sheets become a plain
 scrolling column (`src/css/garden-stacked.css`) with no shader. Earlier layout
 studies are in `examples/desk-sketch*.html`.
 All Markdown articles, Forester layouts, stable note addresses, the archive graph,

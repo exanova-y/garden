@@ -13,6 +13,12 @@ const LAYERS = [
   { name: "front", count: 6, width: 0.9, depth: [1.5, 16], colours: ["honey-haven", "herbalist"] },
 ];
 const SPAN = [15, 60];
+// Without plants a root has no base to surface at, so its ends reach up out of
+// the soil band into the fade above it (negative y), each by its own amount;
+// the soil's mask (editions.css) thins them out there with the soil itself, so
+// the roots dissolve into the frosted picture instead of stopping in a row of
+// tips along y = 0.
+const RISE = [2, 9];
 
 // A fixed hash in place of randomness, so every build draws the same roots.
 const hash = n => ((Math.sin(n * 12.9898 + 4.1414) * 43758.5453) % 1 + 1) % 1;
@@ -37,7 +43,7 @@ function smooth(points) {
 // and runs mostly sideways, drifting a few vw up or down at each turn, as roots
 // in soil do; then it either surfaces at a plant 15-60vw away or trails off in
 // the soil. Its waypoints may step back a little, so roots cross and loop.
-function root(xs, layer, seed) {
+function root(xs, layer, seed, rise) {
   const from = xs[Math.floor(hash(seed) * xs.length)];
   const reach = between(seed + 1, SPAN) * (hash(seed + 2) < 0.5 ? -1 : 1);
   const far = xs.filter(x => Math.abs(x - from) >= SPAN[0] && Math.abs(x - from) <= SPAN[1] && Math.sign(x - from) === Math.sign(reach));
@@ -46,13 +52,19 @@ function root(xs, layer, seed) {
   const turns = 2 + Math.floor(Math.abs(to - from) / 12);
   const [top, bottom] = layer.depth;
   let y = between(seed + 30, layer.depth);
-  const points = [[from, 0]];
+  const surface = n => (rise ? -between(seed + n, RISE) : 0);
+  const points = [[from, surface(50)]];
+  // A rising end leans sideways on its way up, so it curls out of the soil
+  // rather than shooting straight up from its first turn.
+  const lean = (n, x, toward) => [x + Math.sign(toward - x) * between(seed + n, [2, 6]), between(seed + n + 1, [0.5, 3])];
+  if (rise) points.push(lean(60, from, to));
   for (let t = 1; t <= turns; t++) {
     const x = from + ((to - from) * t) / (turns + 1) + (hash(seed + 10 + t) - 0.5) * (Math.abs(to - from) / turns) * 0.9;
     points.push([x, y]);
     y = Math.min(bottom, Math.max(top, y + (hash(seed + 40 + t) - 0.5) * 7));
   }
-  points.push(surfaces ? [to, 0] : [to, y]);
+  if (surfaces && rise) points.push(lean(62, to, from));
+  points.push(surfaces ? [to, surface(51)] : [to, y]);
   return smooth(points);
 }
 
@@ -68,7 +80,7 @@ function rhizomes(plants) {
     width: layer.width,
     roots: Array.from({ length: layer.count }, (_, k) => {
       const seed = l * 1000 + k * 97;
-      return { d: root(xs, layer, seed), colour: layer.colours[k % layer.colours.length] };
+      return { d: root(xs, layer, seed, !planted.length), colour: layer.colours[k % layer.colours.length] };
     }),
   }));
 }

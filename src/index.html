@@ -24,11 +24,16 @@
       .{{ name }} { display: block; {% if at.right %}right: {{ at.right }}{% else %}left: {{ at.x }}{% endif %}; top: {{ at.y }};
         {%- if at.width %} width: {{ at.width }};{% endif %}
         {%- if at.height %} height: {{ at.height }};{% endif %}
-        {%- if at.tilt is defined %} --tilt: {{ at.tilt }}deg;{% endif %} }
+        {%- if at.tilt is defined %} --tilt: {{ at.tilt }}deg;{% endif %}
+        {%- if at.z is defined %} z-index: {{ at.z }};{% endif %} }
+      {%- endfor %}
+      {%- for w in desk.wave %}
+      .{{ w.name }} { --amplitude: {{ w.amplitude }}; --start: {{ w.start }}deg; --period: {{ w.seconds }}s; }
       {%- endfor %}
     </style>
     <link rel="stylesheet" href="css/reader.css">
     <link rel="stylesheet" href="css/editions.css">
+    <link rel="stylesheet" href="css/wave.css">
     <link id="stacked-styles" rel="stylesheet" href="css/garden-stacked.css" media="(max-width: 1099px), (max-aspect-ratio: 1/1)">
     <script src="js/garden.js" type="module"></script>
   </head>
@@ -46,16 +51,21 @@
         is in vw, so the roots line up with the reeds above at any width, and
         each layer's stroke width is in vw too. #}
     {%- if rhizomes[desk.edition] %}
-    <svg class="rhizomes" viewBox="0 0 100 24" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      {%- for layer in rhizomes[desk.edition] %}
-      <g class="{{ layer.name }}" stroke-width="{{ layer.width }}">
-        {%- for root in layer.roots %}
-        <path d="{{ root.d }}" stroke="var(--{{ root.colour }})"/>
+    <div class="rhizome-soil">
+      {%- if desk.edition == "end-of-2026" %}
+      <div class="rhizome-transition" aria-hidden="true"></div>
+      {%- endif %}
+      <svg class="rhizomes" viewBox="0 0 100 24" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {%- for layer in rhizomes[desk.edition] %}
+        <g class="{{ layer.name }}" stroke-width="{{ layer.width }}">
+          {%- for root in layer.roots %}
+          <path d="{{ root.d }}" stroke="var(--{{ root.colour }})"/>
+          {%- endfor %}
+        </g>
         {%- endfor %}
-      </g>
-      {%- endfor %}
-    </svg>
-    <p class="rhizome-label">rhizome</p>
+      </svg>
+      <p class="rhizome-label">the garden in the machine</p>
+    </div>
     {%- endif %}
     {%- if reeds[desk.edition] %}
     <div class="reeds" aria-hidden="true">
@@ -82,6 +92,14 @@
       <figure class="print desk"><img src="assets/desk/desk.webp" alt=""></figure>
       <figure class="print borsch"><img src="assets/desk/borsch.webp" alt=""></figure>
       <figure class="print internet"><img src="assets/desk/internet.webp" alt="Cables in the shape of a person: Im just a product of the internet."></figure>
+      {#- Pictures placed from originals/: an entry in positions.json with an
+          "image" (lib/desk-images.js gives it a "src") is drawn here, as a print or, with "kind": "object", a cut-out. #}
+      {%- for name, at in desk.items %}{% if at.src %}
+      {%- if at.kind == "object" %}
+      <img class="object {{ name }}{% if at.waves %} waver{% endif %}" src="{{ at.src }}" alt="{{ at.alt }}">
+      {%- else %}
+      <figure class="print {{ name }}"><img src="{{ at.src }}" alt="{{ at.alt }}"></figure>
+      {%- endif %}{% endif %}{% endfor %}
       <figure class="print trolley-overgrown"><img src="assets/desk/trolley-overgrown.webp" alt="Trolley problem meme: years later, you still return to the overgrown tracks and the lever."></figure>
       <article class="paper writing" data-sheet="Writing">
         <div class="sheet-body prose"><h2>Blogs</h2>{{ homepage.writing | safe }}{% include "writing-index.njk" %}</div>
@@ -128,9 +146,8 @@
       <img class="object ginkgo-rainbow" src="assets/desk/ginkgo-rainbow.webp" alt="">
       <img class="object quill" data-opens="writing" src="assets/desk/quill.webp" alt="">
       <img class="object compass" data-opens="places" src="assets/desk/compass.webp" alt="">
-      <a class="object feed-label" href="/feed/">site feed</a>
+
       <img class="object crow" src="assets/desk/crow.webp" alt="">
-      <p class="object crow-label">Proud pirate of academia</p>
       <svg class="kite-strings phoenix-string" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M 100 0 C 82 58, 38 92, 0 100"/>
       </svg>

@@ -5,7 +5,7 @@
 /* No map below the column: the wash goes back to filling the window. */
 .backdrop, .backdrop[data-paper] { position: fixed; inset: -2vw; height: auto; aspect-ratio: auto; mask: none; }
 .plaque { position: static; order: -2; rotate: none; font-size: 2.2em; white-space: normal; }
-.map, .clouds, .reeds, .rhizomes, .rhizome-label { display: none; }
+.map, .clouds, .reeds, .rhizome-soil { display: none; }
 body[class] { padding-bottom: 0; }
 .table {
   --unit: 14px;

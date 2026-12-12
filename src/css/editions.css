@@ -39,6 +39,10 @@ body.edition-2027 {
 .clouds::after { top: 18%; scale: 1 -1; opacity: 0.8; animation-duration: 140s; animation-direction: reverse; }
 @keyframes cloud-drift { to { translate: 50% 0; } }
 @media (prefers-reduced-motion: reduce) { .clouds::before, .clouds::after { animation: none; } }
+/* End of 2026 has no marsh: its clouds drift through the top of the soil,
+   among the bobbing hexagons. At z-index 2 they pass in front of the
+   hexagons set to "z": 1 in positions.json and behind those set to 3. */
+.edition-end-of-2026 .clouds { top: calc(80vh + 59vw); height: 14vw; z-index: 2; opacity: 0.7; }
 .edition-2027 .table { --ink: var(--vanilla-bean-brown); }
 /* 2027 is set in Cambria, on the desk and in an opened sheet alike; Georgia
    stands in where Cambria is not installed. */
@@ -66,7 +70,8 @@ body.edition-2027 {
 /* Rhizomes fill the soil band under the reeds, behind the buried memes, in
    three layers (data/rhizomes.js). The two back layers are dimmed so the
    front roots stand out against them. */
-.rhizomes { position: absolute; inset: auto 0 0; width: 100%; height: var(--underground); pointer-events: none; }
+.rhizome-soil { position: absolute; inset: auto 0 0; height: var(--underground); pointer-events: none; }
+.rhizomes { position: absolute; inset: auto 0 0; width: 100%; height: var(--underground); }
 .rhizomes path { fill: none; stroke-linecap: round; }
 .rhizomes .back { opacity: 0.55; }
 .rhizomes .middle { opacity: 0.8; }
@@ -80,13 +85,53 @@ body.edition-2027 {
 /* End of 2026 keeps its frosted desk over an edition background: the picture is
    blurred and desaturated under a pale wash, as the original desk photo was
    (garden.css), since sheets read poorly on a sharp, busy picture. */
-.edition-end-of-2026 .backdrop[data-paper] { filter: blur(0.6vw) saturate(0.85); }
-.edition-end-of-2026 .backdrop[data-paper]::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(236, 232, 214, 0.3) 62%, rgba(236, 232, 214, 0.85) 82%); }
-/* The same band of soil as 2027 lies at the foot of this edition, with the
-   rhizomes and the buried memes. No reeds stand on it here, so its top edge
-   fades into the page colour instead. */
+html:has(.edition-end-of-2026) { background: transparent; }
+.edition-end-of-2026 .backdrop[data-paper] {
+  aspect-ratio: auto;
+  background-size: cover;
+  filter: blur(0.5vw) saturate(0.85);
+}
+@media (width > 1099px) and (aspect-ratio > 1/1) {
+  .edition-end-of-2026 .backdrop[data-paper] {
+    bottom: calc(var(--underground) - 3vw);
+    mask: none;
+  }
+  /* The isolated soil sits above the tower and below the desk. Its texture
+     paints over the soil gradient and the roots and label paint over it. */
+  .edition-end-of-2026 .rhizome-soil {
+    isolation: isolate;
+    height: calc(var(--underground) + 10vw);
+    background: linear-gradient(var(--west-coast) 10vw, var(--vanilla-bean-brown));
+    /* Solid soil only from 70% out; the outer 30% (about 10vw at the centre)
+       fades into the frost, wide enough that no rim shows. */
+    mask-image: radial-gradient(ellipse 100% 100% at 50% 100%, #000 70%, transparent);
+  }
+  .rhizome-transition {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 35%, #9b70458c, transparent 58%),
+                radial-gradient(ellipse at 76% 45%, #80573580, transparent 62%);
+    mask-image: linear-gradient(#000 65%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rhizome-transition:not([data-paper-shader]) {
+      background-size: 135% 120%;
+      animation: soil-flow 8s ease-in-out infinite alternate;
+    }
+  }
+  .rhizome-transition canvas { z-index: 0; }
+  .edition-end-of-2026 :is(.rhizomes, .rhizome-label) { z-index: 1; }
+  /* Roots climb above the band into the fade (data/rhizomes.js, RISE). */
+  .edition-end-of-2026 .rhizomes { overflow: visible; }
+}
+.edition-end-of-2026 .backdrop[data-paper]::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(236, 232, 214, 0.2) 32%, rgba(236, 232, 214, 0.55) 62%); }
+@keyframes soil-flow {
+  from { background-position: 0% 0%, 100% 100%; }
+  to { background-position: 100% 100%, 0% 0%; }
+}
+/* The extra height of the curved fade overlaps the tower so the roots
+   stay anchored to the same 24vw band as the buried prints. */
 body.edition-end-of-2026 {
   --underground: 24vw;
   padding-bottom: var(--underground);
-  background: linear-gradient(transparent, var(--west-coast) 3vw, var(--vanilla-bean-brown)) center bottom / 100% calc(var(--underground) + 3vw) no-repeat;
 }
