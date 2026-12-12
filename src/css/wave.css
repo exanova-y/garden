@@ -1,0 +1,19 @@
+/* Graphics in an edition's "wave" (data/positions.json, lib/desk-wave.js)
+   bob in y on a true sine curve: one angle turns steadily and the offset is
+   sin(angle) × amplitude. An ease-in-out alternate animation only
+   approximates that. index.html sets each one's --amplitude, --period and
+   starting --start angle. */
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.waver {
+  --angle: var(--start);
+  translate: 0 calc(sin(var(--angle)) * var(--amplitude));
+  animation: wave var(--period) linear infinite;
+}
+@keyframes wave {
+  from { --angle: var(--start); }
+  to { --angle: calc(var(--start) + 360deg); }
+}
