@@ -22,3 +22,4 @@ Tile is the real-world edge length one texture repeat covers.
 | barkPale | Bark001 | https://ambientcg.com/view?id=Bark001 | CC0 | 1 m (estimate) | 2026-12-06 |
 | barkSmooth | Bark015 | https://ambientcg.com/view?id=Bark015 | CC0 | 1 m (estimate) | 2026-12-06 |
 | barkPalm | Bark014 | https://ambientcg.com/view?id=Bark014 | CC0 | 1.2 m (source metadata) | 2026-12-06 |
+| rust | Rust009 | https://ambientcg.com/view?id=Rust009 | CC0 | 1 m (estimate) | 2026-12-12 |
