@@ -1,7 +1,7 @@
 - Welcome, or No Trespassing (Добро пожаловать, или Посторонним вход воспрещён)
-- Sanatorium under the hourglass
+- Sanatorium Under the Sign of the Hourglass
 - Ontology of Childhood, Viktor Pelevin
-- One minute stories, Orkeny
+- One Minute Stories, Orkeny - Hungarian earnest-absurd humour
 - Glass Bead Game, Indiscrete thoughts by Rota (to be read later)
 - [Where is the cucumber? Object permanence in babies](https://www.youtube.com/watch?v=-gWJrZ7MHpY)
 - [No Boss, No Money: Chinese Gen-Z freelancers](https://www.youtube.com/watch?v=eJZFUEQebbI)
@@ -16,7 +16,8 @@
 - Accelerando (stopped reading)
 - Lawrence of Arabia ⭐
 - Terror in Resonance ⭐
-- Eric S Raymond Cathedral and the Bazaar (paused)
+- The confusions of Young Torless - psychohorror
+- Eric S Raymond Cathedral and the Bazaar 
 - Coasean Bargaining at Scale, Cosmos Institute
 - Coming out simulator, Nicky Case ⭐
 - Hormone Hunters, the Discovery of Adrenaline
