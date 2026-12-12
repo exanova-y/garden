@@ -1,8 +1,8 @@
 - Welcome, or No Trespassing (Добро пожаловать, или Посторонним вход воспрещён)
+- Sanatorium under the hourglass
 - Ontology of Childhood, Viktor Pelevin
 - One minute stories, Orkeny
-- Sanatorium under the hourglass
-- Glass Bead Game
+- Glass Bead Game, Indiscrete thoughts by Rota (to be read later)
 - [Where is the cucumber? Object permanence in babies](https://www.youtube.com/watch?v=-gWJrZ7MHpY)
 - [No Boss, No Money: Chinese Gen-Z freelancers](https://www.youtube.com/watch?v=eJZFUEQebbI)
 - Emergent Mind Open Problems
@@ -10,10 +10,10 @@
 - Living Proof: Stories of Resilience in mathematics ⭐
 - Jiabin Huang's Awesome Tips ⭐
 - Metamorphoses by Ovid
-- Gormenghast (reading)
+- Gormenghast (to be read later)
 - Shape of a Life by Shing-Tung Yau
 - Permutation City ⭐
-- Accelerando (reading)
+- Accelerando (stopped reading)
 - Lawrence of Arabia ⭐
 - Terror in Resonance ⭐
 - Eric S Raymond Cathedral and the Bazaar (paused)
