@@ -16,7 +16,8 @@
 - Accelerando (stopped reading)
 - Lawrence of Arabia ⭐
 - Terror in Resonance ⭐
-- The confusions of Young Torless - psychohorror
+- The confusions of Young Torless (psychohorror) by Robert Musil
+- Cute accelerationism, Amy Ireland
 - Eric S Raymond Cathedral and the Bazaar 
 - Coasean Bargaining at Scale, Cosmos Institute
 - Coming out simulator, Nicky Case ⭐
@@ -37,7 +38,6 @@
 - The Savage Mind
 - Summa Technologiae
 - Temporary Autonomous Zones
-- Cute accelerationism
 - Giovanni's Room
 - Journal of my other self ⭐
 - Signs and Symbols
