@@ -11,9 +11,10 @@
   the mountains; the diagram no longer runs off the page and quote-3 sits a
   little lower to make room.
 - The 1959–1965 integrated-circuit dies (`integrated-circuits`), last seen on
-  the unmerged `19th-century-wip` branch, are back: restored from b68946d and
-  placed under the crow. Quote-3 left that spot and joins quotes 4–6 in an even
-  row of four 17em sheets at the foot of the desk.
+  the unmerged `19th-century-wip` branch, are back: restored from b68946d.
+  Quote-3 (“sometimes worries me”) sits under the crow beside Belikov and the
+  BitTorrent diagram; the dies lie just below it, over the desk print's corner.
+  Quotes 4–6 form an even row of 17em sheets at the foot of the desk.
 - Prince Andrei with the standard at Austerlitz (`andrei-banner`) and an xkcd
   panel, âWatching mountains drift byâ (`mountains-drift`), join the
   end-of-2026 desk, with a BitTorrent swarm diagram (`bittorrent-swarm`)
