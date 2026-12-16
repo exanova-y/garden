@@ -1,0 +1,44 @@
+/* A quote set to "bubble" in positions.json is said by the picture beside it:
+   no paper, only a dashed white ellipse with a tail and white text. The outline is an SVG
+   stretched over the sheet; non-scaling-stroke keeps the line 1.5px however
+   the box is sized. The bubble lies under the portrait, so the tail points up, out of
+   the box, toward it, so the SVG may draw past its edges.
+   Only on the desk: in the stacked layout a bubble is an ordinary sheet. */
+@media (width > 1099px) and (aspect-ratio > 1/1) {
+  .paper.bubble,
+  .paper.bubble:is(:hover, :focus-visible) {
+    background: none;
+    filter: drop-shadow(0 0 0.4em rgba(255, 255, 255, 0.35));
+  }
+  /* An ellipse loses its corners, so the text sits further in than on a sheet. */
+  .paper.bubble { padding: 3.6em 3.4em 2.4em; overflow: visible; }
+  .desk-ready .paper.bubble { overflow: visible; }
+  /* The paper fades its overflow into the sheet colour; a bubble has none, so
+     its text fades out to transparent instead. */
+  .desk-ready .paper.bubble::after { display: none; }
+  .bubble .sheet-body {
+    height: 100%;
+    color: #fff;
+    text-shadow: 0 0 0.3em rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .bubble-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .bubble-line path {
+    fill: rgba(255, 255, 255, 0.12);
+    stroke: #fff;
+    stroke-width: 1.5;
+    stroke-dasharray: 6 5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+.bubble-line { display: none; }
+@media (width > 1099px) and (aspect-ratio > 1/1) { .bubble-line { display: block; } }

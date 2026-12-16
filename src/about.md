@@ -11,7 +11,7 @@ This note provides basic information about Yoyo.
 
 - I'm drawn to hard challenges in physics, neuroscience and good engineering.
 - studying at Minerva
-- New: [Huaqiangbei simulator](https://adiabatic.garden/walk) where you can steal Jensen's GPU. 
+- New: [Huaqiangbei reimagined](https://adiabatic.garden/walk), simulation based on OpenStreetMaps that also features SpeedTree and water height map rendering
 - There is nothing more evil, absolutely abhorrent and horrific than bad infrastructure. 
 - The theorist-experimentalist divide is deprecated; Run your own experiments.
 

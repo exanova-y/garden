@@ -1,5 +1,7 @@
 New index page sketch:
+When you commit, git add both originals/tolstoy.png and src/assets/desk/tolstoy.webp. Cloudflare's build can't make the WebP itself, so without the committed copy the image will be missing on the live site. I added a CHANGELOG line, and nothing is committed.
 
+  
 Yoyo. explorer! drawn by exceptional engineering and novels.
 
 Writing (underline)

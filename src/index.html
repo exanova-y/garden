@@ -19,7 +19,7 @@
           starts hidden, and its entry shows it. :where() keeps the hiding at zero
           specificity, so the entry below wins and garden-stacked.css still can
           hide prints. Deleting an entry from positions.json removes the thing. #}
-      :where(.table > :is(.print, .paper, .object, .slip, .plaque)) { display: none; }
+      :where(.table > :is(.print, .paper, .object, .slip, .plaque, .kite-strings)) { display: none; }
       {%- for name, at in desk.items %}
       .{{ name }} { display: block; {% if at.right %}right: {{ at.right }}{% else %}left: {{ at.x }}{% endif %}; top: {{ at.y }};
         {%- if at.width %} width: {{ at.width }};{% endif %}
@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="css/reader.css">
     <link rel="stylesheet" href="css/editions.css">
     <link rel="stylesheet" href="css/wave.css">
+    <link rel="stylesheet" href="css/bubble.css">
     <link id="stacked-styles" rel="stylesheet" href="css/garden-stacked.css" media="(max-width: 1099px), (max-aspect-ratio: 1/1)">
     <script src="js/garden.js" type="module"></script>
   </head>
@@ -128,8 +129,16 @@
         <div class="sheet-body prose"><h2>Shelves</h2>{{ homepage.shelves | safe }}</div>
       </article>
 
+      {#- A quote whose positions.json entry has "bubble": true is said by the
+          picture beside it: a speech bubble outlined in white (css/bubble.css). #}
       {% for quote in homepage.quotes %}
-      <article class="paper quote-{{ loop.index }}" data-sheet="Quote">
+      {%- set bubble = (desk.items["quote-" + loop.index] or {}).bubble %}
+      <article class="paper quote-{{ loop.index }}{% if bubble %} bubble{% endif %}" data-sheet="Quote">
+        {%- if bubble %}
+        <svg class="bubble-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M37.6 14.4 L42 -12 L58.3 13.6 A48 42 0 1 1 37.6 14.4 Z"/>
+        </svg>
+        {%- endif %}
         <div class="sheet-body prose">{{ quote | safe }}</div>
       </article>
       {% endfor %}

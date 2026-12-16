@@ -71,7 +71,7 @@ body.edition-2027 {
    three layers (data/rhizomes.js). The two back layers are dimmed so the
    front roots stand out against them. */
 .rhizome-soil { position: absolute; inset: auto 0 0; height: var(--underground); pointer-events: none; }
-.rhizomes { position: absolute; inset: auto 0 0; width: 100%; height: var(--underground); }
+.rhizomes { position: absolute; inset: auto 0 0; width: 100%; height: var(--roots, var(--underground)); }
 .rhizomes path { fill: none; stroke-linecap: round; }
 .rhizomes .back { opacity: 0.55; }
 .rhizomes .middle { opacity: 0.8; }
@@ -129,9 +129,11 @@ html:has(.edition-end-of-2026) { background: transparent; }
   from { background-position: 0% 0%, 100% 100%; }
   to { background-position: 100% 100%, 0% 0%; }
 }
-/* The extra height of the curved fade overlaps the tower so the roots
-   stay anchored to the same 24vw band as the buried prints. */
+/* The extra height of the curved fade overlaps the tower. The soil runs 50vw,
+   deep enough to hold the quotes laid under the buried prints; the roots keep
+   their 24vw drawing (--roots) at the bottom of it, so they are not stretched. */
 body.edition-end-of-2026 {
-  --underground: 24vw;
+  --underground: 50vw;
+  --roots: 24vw;
   padding-bottom: var(--underground);
 }

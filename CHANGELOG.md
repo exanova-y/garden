@@ -1,5 +1,46 @@
 # Changelog
 
+## 2026-12-15
+
+- `data/positions.json` accepts `//` and `/* */` comments and trailing commas
+  (`lib/jsonc.js`), so a graphic can be commented out. `doorway` is back on
+  the end-of-2026 desk at its old spot.
+- Belikov from Chekhov's *The Man in a Case* (`man-in-a-case`) joins the
+  end-of-2026 desk.
+- Belikov, the BitTorrent diagram and the crow are grouped on the right, below
+  the mountains; the diagram no longer runs off the page and quote-3 sits a
+  little lower to make room.
+- The 1959–1965 integrated-circuit dies (`integrated-circuits`), last seen on
+  the unmerged `19th-century-wip` branch, are back: restored from b68946d and
+  placed under the crow. Quote-3 left that spot and joins quotes 4–6 in an even
+  row of four 17em sheets at the foot of the desk.
+- Prince Andrei with the standard at Austerlitz (`andrei-banner`) and an xkcd
+  panel, âWatching mountains drift byâ (`mountains-drift`), join the
+  end-of-2026 desk, with a BitTorrent swarm diagram (`bittorrent-swarm`)
+  captioned `get it on appstorrent.ru` in its original.
+- The Tolstoy speech bubble (`quote-1`) is now an ellipse with a dashed white
+  outline and white text, padded further in to clear the curved edge.
+  It now hangs under the portrait with its tail pointing up; the butterfly
+  case moved left to make room.
+- Quotes 4Ã¢ÂÂ7 were built but hidden: `quotes.md` has seven passages and the
+  end-of-2026 edition placed only `quote-1`Ã¢ÂÂ`quote-3`, and a graphic without a
+  `positions.json` entry is hidden. They now lie in a row under the prints.
+  A new passage needs its own `quote-N` entry.
+- Links on desk sheets are underlined. The sheets are drawn as SVG images,
+  where a link is not `:link`, so the browser's default underline was lost;
+  `.prose a` and `.slip a` now set it explicitly.
+- Nikolai Ge's portrait of Tolstoy writing (`originals/tolstoy.png`, entry
+  `tolstoy`) is on the desk. The top quote, from his diary, lies beside it
+  (`quote-1`) as a speech bubble: a thin white outline with a tail to the
+  portrait, no paper and no paper shader. Any quote becomes one with
+  `"bubble": true` in its `positions.json` entry (`src/css/bubble.css`).
+- Dementy Shmarinov's 1953 illustration of Pierre with Natasha
+  (`originals/pierre.jpg`, entry `pierre`, cropped to the picture) lies beside
+  Shelves. Shmarinov died in 1999, so it is probably still in copyright.
+- The end-of-2026 soil is 50vw deep instead of 24vw, so the quotes under the
+  prints lie on it rather than past the end of the page. The roots keep their
+  24vw drawing at the bottom of the band (`--roots` in `editions.css`).
+
 ## 2026-12-12
 
 - The soil now dissolves into the frosted picture: its mask fades over the outer
@@ -113,7 +154,7 @@
   `data-shade` removed). In 2027 prints have no mount; only the red sun (`lem`)
   and `internet` keep the thin white edge.
 - 2027 ground: `src/assets/desk/marsh.webp` re-cut from `originals/marsh.png`
-  with the top 172px of painted cloud trimmed (1553×510, so 32.8vw tall instead
+  with the top 172px of painted cloud trimmed (1553ÃÂ510, so 32.8vw tall instead
   of 44vw); the seam gradient and `.clouds` band in `src/css/editions.css`
   moved down to the new top edge.
 - Desk positions moved out of `src/css/garden.css` into `data/positions.json`
@@ -121,7 +162,7 @@
   before `garden-stacked.css`. Values unchanged. Width, height and tilt moved
   there too; `src/js/sheet-shader.js` now gives its copy of a sheet the
   measured size, since the sizes are no longer in the CSS it inlines.
-- Desk: a Nicky Case print turned 15° counter-clockwise with a "Nicky Case fan"
+- Desk: a Nicky Case print turned 15ÃÂ° counter-clockwise with a "Nicky Case fan"
   strip, and two trolley problem memes at the bottom of the map
   (`nicky`, `trolley-overgrown`, `trolley-professor`);
   full-size sources in `originals/`.
@@ -134,7 +175,7 @@
   `end-of-2026`; every mounted print in 2027 has a thin white edge
   (`.edition-2027 .print` in `src/css/garden.css`).
 - 2027 collage: five more prints (`sunglasses`, `emerald-wires`, `absurd`, `beep`,
-  `pc`); 2027 prints now sit nearly straight (tilt within ±2°) in mixed sizes,
+  `pc`); 2027 prints now sit nearly straight (tilt within ÃÂ±2ÃÂ°) in mixed sizes,
   stacked down the top corners and clustered at the lower right of the map.
 - 2027: two text prints, `solder` (an email, its row of reply buttons cropped
   off) at the top edge of the desk and `kind` at the left edge of the map.
@@ -155,7 +196,7 @@
   `yeah` save-dialog print, and the `awa` painting.
 - 2027: background is now Levitan's Above Eternal Peace. The Ancient Greek palette
   is stored in `data/palette.json` and written as CSS variables (`--herbalist`,
-  `--sage-green-grey`, …); 2027 uses it for the ink and the page colour.
+  `--sage-green-grey`, Ã¢ÂÂ¦); 2027 uses it for the ink and the page colour.
 - 2027: the painting is shown whole at full width (its own proportions, a short
   fade at the foot) instead of cropped to fill the page; a plaque reads "over
   eternal peace" in Cambria (`"backgroundTitle"` and `"plaque"` in

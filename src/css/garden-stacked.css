@@ -28,6 +28,13 @@ body[class] { padding-bottom: 0; }
 }
 .paper:hover, .slip:hover { translate: none; scale: none; }
 .intro, .slip { order: -1; }
+.edition-end-of-2026 .crocodile-street,
+.edition-end-of-2026 .ballroom-toast, .edition-end-of-2026 .doorway {
+  display: block;
+  position: static;
+  align-self: center;
+  width: min(90%, 24em);
+}
 /* Positioned so the stretched link stays inside the slip. */
 .slip { position: relative; inset: auto; font-size: 1em; }
 .prose { font-size: 1em; }

@@ -66,6 +66,9 @@ small tilted prints (the `.prose` rules in `src/css/garden.css`). The tiles are
 shows the opened sheet.
 A paper slip under the intro card (`.slip`), "grokking the continents", opens a templated
 email; its text and email link are in `src/sections/service.md`.
+The `end-of-2026` desk places `crocodile-street` below “request proof of humanity” at 30% of the desk width.
+Run `pnpm start` to preview its position in `data/positions.json` and the centred
+illustration in the narrow layout.
 Feathers bob in place and gusts of extra ones drift across (`src/js/drift.js`,
 timing constants at the top of that file). In the 2027 edition cranes fly across
 instead (`src/js/cranes.js`): flocks of five to nine, mirrored to face their heading,
@@ -112,9 +115,16 @@ To add a picture: drop the file into `originals/` and give the edition an entry 
 (add `"kind": "object"` for a cut-out without a paper edge). The build
 (`lib/desk-images.js`, with ImageMagick) writes `src/assets/desk/<name>.webp` when it is missing
 or older than the original; commit that WebP too, since Cloudflare cannot make it.
+To take a graphic off the desk without losing its entry, comment out its line with `//`:
+`positions.json` is read as JSON with comments and trailing commas (`lib/jsonc.js`).
+The `phoenix-string` and `swallow-string` entries follow their kites. Each
+`anchor` gives the distance right and down from the bird’s top left in fractions
+of its width. Set `x` and `y` for the lower end. Preview with `pnpm start`.
 An optional `"z"` sets a graphic's z-index. An edition's `"wave"`
 (`{"amplitude": "1.2vw", "seconds": 10, "members": […]}`) bobs the listed graphics up and
 down on sine curves, each with its own period and phase (`lib/desk-wave.js`, `src/css/wave.css`).
+A quote entry with `"bubble": true` is drawn as a white-outlined speech bubble instead of a
+sheet (`src/css/bubble.css`).
 Below 1100px wide, or in portrait, the sheets become a plain
 scrolling column (`src/css/garden-stacked.css`) with no shader. Earlier layout
 studies are in `examples/desk-sketch*.html`.

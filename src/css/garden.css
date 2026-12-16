@@ -99,8 +99,8 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 
 .print { z-index: 1; padding: 0.6em 0.6em 1.6em; background: #f1ead6; }
 .print img { display: block; width: 100%; }
-/* The borsch is painted on newspaper, so it lies as a bare sheet with no mount. */
-.borsch { padding: 0; }
+/* These paintings already have paper edges. */
+.borsch, .ballroom-toast { padding: 0; }
 
 .paper {
   --sheet: #e6d9b8;
@@ -134,7 +134,9 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .friends { z-index: 11; padding: 1.4em 1.6em; }
 /* Quotes lie on the map among the lower prints. Each passage of quotes.md is
    a sheet, quote-1 onward, placed in data/positions.json like any graphic. */
-.quote-1 { z-index: 2; }
+/* The quote from Tolstoy's diary, beside his portrait, is on paler sage paper
+   so it reads as a page apart from the tan sheets. */
+.quote-1 { z-index: 2; --sheet: #dde2d2; }
 .quote-2 { z-index: 3; }
 .quote-3 { z-index: 2; }
 
@@ -144,7 +146,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .slip p { margin: 0 0 0.3em; }
 .slip p:last-child { margin: 0; }
 .slip strong { font-size: 1.2em; font-weight: 500; }
-.slip a { color: inherit; outline: none; text-underline-offset: 0.25em; }
+.slip a { color: inherit; outline: none; text-decoration: underline; text-underline-offset: 0.25em; }
 .slip a::after { content: ""; position: absolute; inset: 0; }
 .slip:hover a { color: #14606f; }
 
@@ -169,7 +171,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .spyglass { z-index: 8; }
 /* A strip of paper by the spyglass's eyepiece, pointing to /feed/. */
 .feed-label { z-index: 9; padding: 0.25em 0.7em; background: #f1ead6; color: inherit; font-size: 0.85em; text-decoration: none; white-space: nowrap; filter: drop-shadow(-0.2em 0.3em 0.3em rgba(0, 0, 0, 0.4)); }
-/* The crow perches on the top right corner of the borsch. */
+/* The crow perches under the BitTorrent diagram, beside Belikov (man-in-a-case). */
 .crow { z-index: 6; }
 /* Its motto, on a strip of paper tucked beside it. */
 .crow-label { z-index: 6; margin: 0; padding: 0.25em 0.7em; background: #f1ead6; font-size: 0.85em; font-style: italic; white-space: nowrap; filter: drop-shadow(-0.2em 0.3em 0.3em rgba(0, 0, 0, 0.4)); }
@@ -211,8 +213,7 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .kite-swallow { --phase: 0.4; z-index: 10; }
 /* Each string is its own small drawing, starting under the kite's body, which
    hides that end as the kite moves. Both sag down to one unseen hand on
-   the left edge. A string ends at its box's bottom, top + height: the phoenix's
-   at 16vw + 22em below the map's start, the swallow's 0.5em lower than that. */
+   the left edge. The anchors and hand are set in positions.json. */
 .kite-strings { position: absolute; z-index: 5; pointer-events: none; }
 .kite-strings path {
   fill: none;
@@ -221,8 +222,6 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
   stroke-dasharray: 7 6;
   vector-effect: non-scaling-stroke;
 }
-.phoenix-string { left: 0; top: calc(80vh + 15.5vw + 7em); width: calc(21% + 6.25em); height: calc(0.5vw + 15em); }
-.swallow-string { inset: calc(80vh + 10vw + 9em) auto auto 0; width: 11%; height: calc(6vw + 17em); }
 .kite-phoenix, .kite-swallow {
   --period: 7s;
   animation: soar var(--period) cubic-bezier(0.37, 0, 0.63, 1) infinite;
@@ -260,7 +259,9 @@ button { font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
 .prose p, .prose ul, .prose details { margin: 0 0 0.8em; }
 .prose ul { padding-left: 1.4em; list-style-type: "– "; }
 .prose li { margin: 0.2em 0; }
-.prose a { color: inherit; text-underline-offset: 0.25em; }
+/* Explicit, because the sheets are drawn as SVG images, where a link is not
+   :link and so loses the browser's default underline. */
+.prose a { color: inherit; text-decoration: underline; text-underline-offset: 0.25em; }
 .prose a:hover { color: #14606f; }
 .prose small, .prose blockquote, .prose .letterhead { font-size: 0.85em; opacity: 0.7; }
 .prose .letterhead { margin: 0 0 0.3em; letter-spacing: 0.08em; }
