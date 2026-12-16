@@ -10,7 +10,7 @@ personPage: true
 This note provides basic information about Yoyo.
 
 - I'm drawn to hard challenges in physics, neuroscience and good engineering.
-- studying at Minerva
+- studying at Minerva, currently in SF.
 - New: [Huaqiangbei reimagined](https://adiabatic.garden/walk), simulation based on OpenStreetMaps that also features SpeedTree and water height map rendering
 - There is nothing more evil, absolutely abhorrent and horrific than bad infrastructure. 
 - The theorist-experimentalist divide is deprecated; Run your own experiments.
@@ -25,8 +25,7 @@ I enjoy hanging out with people on the international superhighway and who have r
 
 ### research topics 
 - focused ultrasound
-- applied physics
-- microelectrode arrays
+- graphics and GPU programming
 
 ### stuff
 - microeconomics of day to day coordination problems. exit, voice and loyalty.

@@ -1,9 +1,9 @@
-
 people who make me think the theorist-experimentalist divide is no longer relevant:
+
 - [jade wang](en.wikipedia.org/wiki/Jade_Wang) - 17 years of classical music, then cs, neuro phd, hacker hostels, science fiction memoirs
 - carver mead
 - [nicole yunger halpern](https://quantumfrontiers.com/author/nyungerhalpern/) check out the blog quantum frontiers
-- tim roughgarden - too bad he doesn't own a `.garden` domain like this site!
+- tim roughgarden - too bad he doesn't own a `.garden` domain like this site
 - [eigenlucy](https://eigenlucy.com/) - very underrated. electrical engineering, continental philosophy, activism. use voice, not exit.
 - [guillefix](https://guillefix.me/) - friendly transhumanist
 - paul erdos (does not have a blog)
@@ -27,7 +27,9 @@ interesting:
 - sharena rice
 - science.xyz
 
-peer websites (most recent goes to top of list)
+peer websites (most recent goes to top of list) 
+- [hudson](https://hudsonmp.me/)
+- [sachit](https://sachitrame.sh/)
 - [moonfern](https://www.moonfern.dev/)
 - [tan](https://tangemicioglu.com/) 
 - [jenny](https://x.com/GuanniQu)
