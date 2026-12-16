@@ -9,7 +9,7 @@ personPage: true
 
 This note provides basic information about Yoyo.
 
-- I'm drawn to hard challenges in physics, neuroscience and good engineering.
+- primary motivations: hard challenges, to build elegant infrastructure, to manifest what is beautiful, to be a philosopher-builder
 - studying at Minerva, currently in SF.
 - New: [Huaqiangbei reimagined](https://adiabatic.garden/walk), simulation based on OpenStreetMaps that also features SpeedTree and water height map rendering
 - There is nothing more evil, absolutely abhorrent and horrific than bad infrastructure. 
