@@ -102,6 +102,9 @@ portrait, above its signature; the earlier `vintage-journey.webp` and Levitan's
 at full width; `"backgroundTitle"` names it in a Cambria plaque, placed as `"plaque"`. The quote
 sheets are `quote-1`, `quote-2`, … in the same file, one per passage of
 `src/sections/quotes.md`; a passage without an entry stays hidden until it has one.
+Clicking a quote opens its own page, `/quotes/<source>/` (`src/quote.njk`, `src/css/quote.css`).
+The address is made from the passage's last line, its source in *italics* (`lib/quotes.js`), so
+changing that line changes the link; reordering passages from different sources does not.
 Colours: `data/palette.json` (Ancient Greek) becomes CSS variables such as
 `--sage-green-grey`; 2027 uses it for the ink and the page colour. To start a new edition, copy the last
 one under a new name and point `ACTIVE_EDITION` at it. Per graphic: `x` from the left

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-19
+
+- Every quote on the homepage links to its own page, `/quotes/<source>/`, instead
+  of opening in the reader (`lib/quotes.js`, `src/quote.njk`, `src/css/quote.css`).
+
+## 2026-12-16
+
+- `walkv2/`, a second built copy of `../walking-street` (~39 MB), is gone
+  with its passthrough line in `.eleventy.js`. `/walk/` stays.
+
 ## 2026-12-15
 
 - `data/positions.json` accepts `//` and `/* */` comments and trailing commas

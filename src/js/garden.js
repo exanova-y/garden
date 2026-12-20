@@ -37,12 +37,15 @@ function openSheetBeneath(event) {
   const sheet = paired
     ? table.querySelector(`.paper.${paired}`)
     : document.elementsFromPoint(event.clientX, event.clientY).find(element => element.matches(".paper[data-sheet]"));
-  if (sheet) openSheet(sheet);
+  const page = sheet?.querySelector(".quote-link");
+  if (page) page.click();
+  else if (sheet) openSheet(sheet);
 }
 
 if (!stacked) {
   table.classList.add("desk-ready");
-  sheets.filter(sheet => sheet.dataset.sheet).forEach(makeOpenable);
+  // A quote is a plain link to its own page, so it does not open the reader.
+  sheets.filter(sheet => sheet.dataset.sheet && !sheet.querySelector(".quote-link")).forEach(makeOpenable);
   for (const object of table.querySelectorAll(".object")) object.addEventListener("click", openSheetBeneath);
   // The "am I a robot?" slip is printed on the same paper, though it opens nothing.
   // A speech bubble is not paper, so it is left out.

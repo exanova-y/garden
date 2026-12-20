@@ -1,3 +1,5 @@
+email me to join the blog roll!
+
 people who make me think the theorist-experimentalist divide is no longer relevant:
 
 - [jade wang](en.wikipedia.org/wiki/Jade_Wang) - 17 years of classical music, then cs, neuro phd, hacker hostels, science fiction memoirs

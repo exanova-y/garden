@@ -1,0 +1,27 @@
+---
+pagination:
+  data: homepage.quotes
+  size: 1
+  alias: quote
+permalink: "{{ quote.url }}index.html"
+eleventyExcludeFromCollections: true
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ quote.title }} · adiabatic.garden</title>
+    <meta name="description" content="{{ quote.summary }}">
+    <meta property="og:title" content="{{ quote.title }}">
+    <meta property="og:description" content="{{ quote.summary }}">
+    <meta property="og:url" content="https://adiabatic.garden{{ quote.url }}">
+    <link rel="canonical" href="https://adiabatic.garden{{ quote.url }}">
+    <link rel="stylesheet" href="{{ '/css/garden.css' | assetUrl }}">
+    <link rel="stylesheet" href="{{ '/css/quote.css' | assetUrl }}">
+  </head>
+  <body class="quote-page">
+    <main class="quote-sheet prose">{{ quote.html | safe }}</main>
+    <a class="quote-home" href="/">← adiabatic.garden</a>
+  </body>
+</html>

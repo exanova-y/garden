@@ -1,0 +1,33 @@
+/* On the homepage a quote is one link to its own page, stretched over the
+   whole sheet so it can be opened in a new tab or copied like any link. */
+.quote-link { position: absolute; inset: 0; z-index: 1; outline: none; }
+.paper:has(> .quote-link:focus-visible) { outline: 0.15em solid #14606f; outline-offset: 0.3em; }
+/* The stacked layout makes sheets static; the link needs its sheet as anchor. */
+@media (max-width: 1099px), (max-aspect-ratio: 1/1) {
+  .paper:has(> .quote-link) { position: relative; inset: auto; cursor: pointer; }
+}
+
+/* The quote's own page: one sheet, coloured like an opened one (reader.css). */
+.quote-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem 1.2rem;
+  font: 400 15px / 1.75 "Fira Code", monospace;
+  color: #2c2418;
+}
+.quote-sheet {
+  width: min(46rem, 100%);
+  padding: clamp(1.5rem, 6vw, 3.2rem);
+  background:
+    radial-gradient(ellipse at 85% 10%, rgba(255, 244, 214, 0.9), transparent 60%),
+    radial-gradient(ellipse at 10% 95%, rgba(150, 110, 60, 0.3), transparent 55%),
+    #e6d9b8;
+  box-shadow: -14px 20px 40px rgba(0, 0, 0, 0.45);
+  overflow-wrap: break-word;
+}
+.quote-sheet > :last-child { margin-bottom: 0; }
+.quote-home { color: inherit; text-underline-offset: 0.25em; }

@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="css/wave.css">
     <link rel="stylesheet" href="css/bubble.css">
     <link id="stacked-styles" rel="stylesheet" href="css/garden-stacked.css" media="(max-width: 1099px), (max-aspect-ratio: 1/1)">
+    <link rel="stylesheet" href="css/quote.css">
     <script src="js/garden.js" type="module"></script>
   </head>
   <body class="edition-{{ desk.edition }}"{% if desk.ground %} style="--ground: url(/{{ desk.ground }})"{% endif %}>
@@ -139,7 +140,8 @@
           <path d="M37.6 14.4 L42 -12 L58.3 13.6 A48 42 0 1 1 37.6 14.4 Z"/>
         </svg>
         {%- endif %}
-        <div class="sheet-body prose">{{ quote | safe }}</div>
+        <div class="sheet-body prose">{{ quote.html | safe }}</div>
+        <a class="quote-link" href="{{ quote.url }}" aria-label="Quote: {{ quote.title }}"></a>
       </article>
       {% endfor %}
 
