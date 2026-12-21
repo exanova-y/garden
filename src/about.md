@@ -57,12 +57,6 @@ I enjoy hanging out with people on the international superhighway and who have r
 - NixOS ecosystem
 - Daylight computer
 
-
-### Tools
-- Emergent mind
-- [Curius for bookmarking](https://curius.app/yoyo-yuan)
-- Goodreads
-
 ### basic information
 - Alignment: chaotic neutral with prosocial tendencies
 - Temperament: sanguine-melancholic
@@ -74,5 +68,4 @@ I enjoy hanging out with people on the international superhighway and who have r
 - San Francisco
 - Japan
 
-### About this site
-This site uses raw HTML, CSS and JS. Posts are written in markdown and displayed using 11ty. Append `.md` at the end of each post to expose the markdown for machine readability. A tree structure borrowed from forester for the woodland skeptic is re-implemented in JS. Each page shows related bookmarks fetched from curius in text-embedding-3-small by cosine similarity, keeping matches > 0.6. The homepage uses colours from a Zed Nu Disco theme. The site is hosted on cloudflare.
+[Tool recommendations and how this site works →](/tools/)
