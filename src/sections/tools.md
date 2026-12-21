@@ -1,10 +1,5 @@
----
-layout: layouts/post.njk
-title: Tools
-permalink: /tools/index.html
----
 
-## The site recommends
+## Links
 
 - [Emergent Mind open problems](https://www.emergentmind.com/open-problems)
 - [LibraryThing](https://www.librarything.com/), Rate Your Music
@@ -12,8 +7,6 @@ permalink: /tools/index.html
 - [WebTorrent](https://webtorrent.io/)
 - [Curius](https://curius.app/escapefromtheallocations)
 
-
-<img src="/assets/billions-must-transistorize.png" alt="Billions must transistorize" width="405" height="432">
 
 ## About this site
 
