@@ -33,6 +33,47 @@ src/
 └── js/            dusk.js, dusk-shader.js
 ```
 
+### Dusk video tests
+
+On the NVIDIA GB10, run `bash scripts/dusk.sh`. First launch installs ComfyUI
+and downloads about 18 GB of Wan 2.2 weights. It uses the site's field image
+unless you put a full-size JPEG at `.dusk/field.jpg` before setup.
+Open [ComfyUI](http://127.0.0.1:8188) and select
+`dusk` in Workflows. The launcher copies [the graph](scripts/dusk.json) once
+and preserves edits saved in ComfyUI. Keep the server running.
+
+In another terminal, queue two silent 1024 × 640 drafts with the same seed.
+The first uses the saved prompt. The second asks for a meadow reveal. Once both
+finish, compare six frames from each five-second clip.
+
+```sh
+uv run scripts/dusk.py both --seed 413
+uv run scripts/dusk-review.py .dusk/output/tests/*.mp4
+```
+
+Use `reeds` or `meadow` instead of `both` for one render, optionally with
+`--prompt "…"`. The runner reads the saved graph's settings. Run structural
+changes directly in ComfyUI. Clips and `.dusk/review.jpg` stay local.
+
+```text
+scripts/
+├── dusk.sh          Install and start ComfyUI
+├── dusk.json        Editable Wan workflow
+├── dusk.py          Queue shots through the local API
+├── dusk-review.py   Check duration and compare frames
+├── dusk-scenes.py   Queue the four scenes after Meadow
+└── dusk-cut.py      Assemble the sequence and music preview
+```
+
+For the 15-second cut, place the four PNGs in `.dusk/ComfyUI/input/` as
+`dusk-grass.png`, `dusk-rainbow.png`, `dusk-surf.png` and `dusk-river.png`.
+Run `uv run scripts/dusk-scenes.py` once for all four or append a scene name
+to rerender its saved graph. When the queue finishes, run
+`uv run scripts/dusk-cut.py`. It uses `examples/dusk-meadow.mp4` and the
+latest render of each scene. Find the silent sequence, listening copy and
+three-second shots in `examples/`. Use `--start` to change the music cue
+in seconds and `--out` to save another cut separately.
+
 Build:
 - `pnpm run build` writes the static site to `_site/`
 - to look at exactly what was built, `npx serve _site`
@@ -67,10 +108,10 @@ Homepage:
 The active homepage is `src/index.html`, built with the original 11ty pipeline
 from `homepage-map`. Homepage-only notes (intro, writing,
 technologies, places, quotes, blog roll, bookshelf, service) live in `src/sections/`;
-About is `src/about.md`. Which file feeds which sheet is set in
+About is `src/about.md`. The Tools sheet shares `src/sections/tools.md` with `/tools/`. Which file feeds which sheet is set in
 `data/sources.json` (paths from the repo root): edit it to move or swap a note. Every sheet is Markdown; the one template,
 `templates/writing-index.njk`, generates the list of notes under Writing.
-The homepage is a desk: six sheets of paper (one per section) scattered among
+The homepage is a desk: seven sheets of paper (one per section) scattered among
 prints and instruments over a frosted `open-world.jpg`. Scrolling down, the frost
 breaks up along a watercolour edge and the map itself appears. 11ty renders the Markdown
 straight into each sheet in `src/index.html`. A sheet on the desk shows only its

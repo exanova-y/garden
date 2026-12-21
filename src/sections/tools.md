@@ -4,15 +4,14 @@ title: Tools
 permalink: /tools/index.html
 ---
 
-## The site is powered by
+## The site recommends
 
 - [Emergent Mind open problems](https://www.emergentmind.com/open-problems)
-- RIP Anna's Archive (2022 - 2026). Forever in our hearts.
+- [LibraryThing](https://www.librarything.com/), Rate Your Music
+- RIP Anna's Archive (2022 - 2026). Forever in our hearts
 - [WebTorrent](https://webtorrent.io/)
-- Goodreads
-- Rate Your Music
-- [LibraryThing](https://www.librarything.com/)
-- [Curius](https://curius.app/escapefromtheallocations) and are.na (not currently using)
+- [Curius](https://curius.app/escapefromtheallocations)
+
 
 <img src="/assets/billions-must-transistorize.png" alt="Billions must transistorize" width="405" height="432">
 

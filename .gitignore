@@ -5,4 +5,5 @@ archive/legacy-root/assets/fonts
 node_modules
 _site/
 data/.embed-cache.json
+.dusk/
 __pycache__/

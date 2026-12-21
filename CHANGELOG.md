@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20
+
+- Added a local ComfyUI workflow and scripts for five-second Wan 2.2 studies
+  of the Dusk photograph. The 512 × 320 tests produced bright blocks, so the
+  workflow uses 1024 × 640. The site and its music player are unchanged.
+
 ## 2026-12-19
 
 - Every quote on the homepage links to its own page, `/quotes/<source>/`, instead

@@ -4,6 +4,7 @@
   "writing": "src/sections/writing.md",
   "shelves": "src/sections/bookshelf.md",
   "friends": "src/sections/blog-roll.md",
+  "tools": "src/sections/tools.md",
   "technologies": "src/sections/technologies.md",
   "places": "src/sections/places.md",
   "service": "src/sections/service.md",
