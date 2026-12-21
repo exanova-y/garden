@@ -14,6 +14,24 @@ Run:
   browsers show as broken images
 - `pnpm install` once, to fetch dependencies
 - `pnpm start` serves the site at http://localhost:3000 and rebuilds on save
+- To check background music, open the homepage and click a sheet if autoplay
+  is blocked. The lower-left speaker pauses or resumes the loop. The player
+  (`templates/ambient.njk`, `src/js/ambient.js`, `src/css/ambient.css`) uses
+  `src/assets/ambient.mp3` and saves position and pause state in the tab.
+
+### Dusk preview
+
+After `pnpm start`, open [Dusk](http://localhost:3000/dusk/). Drag the slider
+to hold a blend or press play for a 36-second loop. Moving the pointer or
+tapping reveals the controls. Reduced motion starts paused.
+
+```
+src/
+├── dusk.njk
+├── assets/dusk/   field.png, light.png
+├── css/dusk.css
+└── js/            dusk.js, dusk-shader.js
+```
 
 Build:
 - `pnpm run build` writes the static site to `_site/`
