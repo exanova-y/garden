@@ -4,7 +4,8 @@ Yoyo
 - [curius.app/escapefromtheallocations](https://curius.app/escapefromtheallocations)
 - [librarything & goodreads](https://goodreads.com/escapefromtheallocations)
 - [appstorrent - игры и программы для macOS](https://appstorrent.ru/)
-- [WebTorrent](https://webtorrent.io/)
-- [open slum](https://open-slum.org/)
+- [webtorrent](https://webtorrent.io/)
+- [open slum - shadow library uptime monitor](https://open-slum.org/)
+- [github.com/jbhuang0604/awesome-tips](https://github.com/jbhuang0604/awesome-tips)
 
 This site uses raw HTML, CSS and JS. Posts are written in markdown and displayed using 11ty. Append `.md` at the end of each post to expose the markdown for machine readability. A tree structure borrowed from forester for the woodland skeptic is re-implemented in JS. Each page shows related bookmarks fetched from curius in text-embedding-3-small by cosine similarity, keeping matches > 0.6. The site is hosted on ...

@@ -1,0 +1,21 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  /* The forest's haze, shown until the first frame is drawn. */
+  background: #e8dcc6;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Dragging with one finger looks around. Two fingers can enlarge the print. */
+  touch-action: pinch-zoom;
+  cursor: grab;
+}
+
+canvas:active {
+  cursor: grabbing;
+}

@@ -2,6 +2,194 @@
 
 ## 2026-12-24
 
+- The bookshelf and Tools sheets moved from the spawn pine to an aspen at
+  (now at −8.27, −9.04), high on its trunk and half again as large, for the view up through the pine's
+  needles; the pine keeps the other five section pages.
+
+- Meadow grass from photographs: near blades wear ambientCG scans; further off, turf is a
+  picture of many blades on three crossed cards (GPU Gems, chapter 7); tall grass (a Quixel
+  Megascan), dry tussocks (Poly Haven) and seed heads stand where the canopy is open.
+
+- Grove pages are written on the desk's shaded paper: the paper-texture
+  shader is drawn once at load and laid under each sheet (`src/js/grove/paper.js`).
+
+- The landing frames both Tools and Bookshelf. Their curved sheets share
+  one mesh and use the desk's red and blue feathers. Wrapped links respond
+  on every visible line. Phones can pinch to zoom.
+
+- On the spawn pine the bookshelf and Tools swapped places: bookshelf at eye
+  level, Tools above it.
+
+- Wind (`wind.js`, after GPU Gems 3, chapter 6): it comes and goes by itself, in light
+  winds of half a minute with calms between. Branches swing by how they face it, leaves
+  shake, plants bend. Trunks and the boughs the hexagons hang from stay still.
+- Mossy rocks lie in patches on the forest floor (Poly Haven "rock_moss_set_01", `sward.js`).
+
+- Grove pages are a quarter larger in the forest and their text is outlined,
+  so it reads from the spawn; on a stout trunk the side pages sit on the
+  flanks. A pile whose tree has gone no longer takes the other piles down.
+  The first quote pile follows its maple to (1.1, −25).
+
+- Grove pages on a slender trunk stack front and back instead of round the
+  sides; a slice of trunk that takes in low boughs no longer pushes a sheet
+  into the air; hexagons keep clear of the quote pinned to their tree; darker ink.
+
+- Taller hills: the ground rises and falls by up to 1.5 m, from 0.4 m (`TALL` in
+  `relief.js`), still level under the front page's sheets.
+
+- The forest floor is a geometry clipmap (GPU Gems 2, chapter 2): three nested grids with
+  points 1, 2 and 4 m apart round the eye (`terrain.js`, `rings.js`), heights read from a
+  texture in the vertex shader and blended between levels. It replaces the cached 384 m
+  tiles with points 3 m apart. The dirt's bumps fade out by 60 m (`falloff.js`). The ground has finer unevenness (`ROUGH` in `relief.js`).
+  Dissolving plants now dissolve in the occlusion's depth picture too.
+
+- The Tools sheet in the forest shows the whole list of links however long it
+  grows (`list: true`), and on slender trunks a pile's columns stand side by
+  side facing the visitor instead of wrapping onto the flanks.
+
+- Cached the repeating terrain and the clearing in `/garden/`. The two shadow maps
+  refresh independently, offscreen motion pauses and the renderer sleeps after two
+  seconds of stillness.
+
+- Added silhouette clipping to nearby bark in `/garden/`. The shader traces the bark
+  colour texture along the view direction. Shadow maps still use the original trees.
+
+- On the spawn maple the bookshelf is now in front, just above Tools, and
+  Writing is on the far side of the trunk.
+
+- Grove pages show their Markdown only: the headings added above them
+  ("Tools", "Writing", …) are gone.
+
+- Fallen leaves through the whole forest (`litter.js`): thick under maples, in the colour
+  of the tree that shed them, dried brown in drifts, dissolving like the grass. The floor's
+  plants are now sown one kind a frame, so walking does not hitch.
+
+- The sticky note on the spawn maple is replaced by the Tools sheet itself, at
+  eye level, showing the name and seven links of `src/sections/tools.md`;
+  links written on any sheet are underlined and open on a tap. The quote about
+  hexagons is pinned to the hexagon tree.
+
+- Grass after GPU Gems 2, chapter 1: each tuft is tinted by noise from green to straw
+  over a grey blade texture (`tint.js`), and ground plants dissolve through Perlin noise
+  toward a vanishing distance of their own instead of popping (`dissolve.js`). Dandelion
+  and fern leaves are lit from above, so their undersides are no longer black.
+
+- The visitor arrives facing the maple at (−3.80, −14.48): a sticky note with
+  the Curius and Are.na links from `src/sections/tools.md`, and the seven
+  section pages round its trunk at different heights (`around` and `sticky` in
+  `data/positions-3d.js`). The hexagons follow their tree to (−11.5, −20.5).
+
+- Ground plants: far more grass and dandelions (`SETTINGS` in `sward.js`). The meadow
+  pack's grass photographs showed as pale stalks, so the grass is now made tufts of solid
+  blades (`examples/scripts/woodland-understory-grass.mjs`), with a lighter turf out to
+  60 m. Dandelions went from 0.3 to 2 a square metre, at half the triangles each.
+
+- The ten hexagons hang from a maple's branches on threads (`src/js/grove/hang.js`,
+  `hang: true` on their pile in `data/positions-3d.js`); the other six piles
+  stay pinned to bark. The page pile that was on that maple moved to the one
+  at (−18.87, 10.59).
+
+- Ground: the relief is now a height map (`originals/heightmap.png`, built into
+  `src/js/grove/heightmap.js` by `examples/scripts/woodland-ground.mjs`), read along
+  the floor mesh's own triangles so nothing floats or sinks. The floor is Poly Haven
+  dirt (`forest_ground_06`) in place of leaf litter, and the scattered ginkgo leaves
+  are scanned maple leaves (ambientCG LeafSet027).
+
+- Grove piles moved from the ground to tree bark, for now: seven piles, one
+  tree each, in ruled columns (`src/js/grove/bark.js`). `data/positions-3d.js`
+  stores each pile's start coordinate and keeps the ground places; `lay`
+  switches between `"bark"` and `"ground"`.
+
+- Walking in `/garden/` hitches less: after the trees are recounted, the contact shadows
+  and the shadow maps are each redrawn on a frame of their own (`scene.js`). The shine
+  on ferns and dandelions is a quarter of what it was (`GLOSS.dull` in `foliage.js`).
+
+- Colour map over the woodland, "Kodachrome, open shade" (`MAP` in
+  `src/js/woodland/grade.js`), with the tools of GPU Gems 1, chapter 22. Chosen from
+  [six candidates](examples/20-colour-maps.jpg); [before and after](examples/21-kodachrome.jpg)
+
+- The woodland's sun moved from azimuth 232, elevation 46 to azimuth 150, elevation 34
+  (`src/js/woodland/sunlight.js`), so it lights the trunk and notes the visitor lands
+  facing. [Before and after](examples/15-morning-sun.jpg)
+
+- Bark outlines follow the silhouette falloff function of GPU Gems 3, figure 4-8
+  (`src/js/woodland/falloff.js`): full width to 55% of their reach, then a straight
+  line to nothing at 7 m.
+
+- Woodland lighting, step 5, haze and grade (`src/js/woodland/haze.js`, `grade.js`): the
+  sky has a sun and a glow round it, and distance fades to the sky behind each thing
+  instead of one flat colour. The grade follows the Shenzhen simulator's, more gently.
+
+- Woodland lighting, step 4, leaves (`src/js/woodland/foliage.js`), after GPU Gems 3,
+  chapter 4: sunlight comes through leaves, a soft highlight fades out between 12 and
+  36 m, and alpha to coverage smooths their edges. The canvas is now opaque, which
+  the smoothed edges need. The chapter's V-shaped leaf normal map is not done.
+
+- Woodland lighting, step 3, ambient occlusion (`src/js/woodland/occlusion.js`,
+  `horizon.glsl.js`): ground-truth occlusion at half resolution from a depth picture
+  with leaves cut out, applied to the fill light only, with the Shenzhen simulator's
+  radius and strength. Pages on bark no longer get a painted contact shadow.
+
+- Woodland lighting, step 2, the sun (`src/js/woodland/sunlight.js`, moved out of
+  `ground.js`): warmer and stronger, with a warm fill so shade is readable, a sharp
+  shadow map near the eye and a wide one to 130 m, redrawn when trees are recounted.
+  This removes the line at 45 m where tree shade stopped.
+
+- Woodland lighting, step 1, contact shadows (`src/js/woodland/umbra.js`), after the
+  Shenzhen simulator's `Umbra.tsx`: soft shades at the foot of trunks, sized from
+  each model's trunk and laid along the relief, and under the grove's sheets.
+
+- Relief (`src/js/grove/relief.js`): the ground swells by up to 0.4 m, level
+  under the pages. Grove leaves and piles follow `heightAt`; the woodland
+  floor, trees and camera are wired to it by the forest session.
+
+- Maples are now a purchased SpeedTree sugar maple (CGTrader, royalty free, not
+  CC; source files kept out of the repo): each leaf its own photographed card,
+  two shapes (the tree and its mirror image). Spruce needles are a photographed
+  fir spray (Poly Haven); all bark has 2048 px colour and a relief map. Around
+  the landing, three aspens and a young spruce were planted by hand and the
+  maple that grew through the faced pine's crown was moved to (1.1, -25)
+  (`home.js`). `stand.js` remembers trees between counts.
+
+- Maples are now Jagobo's "Maple Trees" (Sketchfab, CC BY) in place of the
+  textureless CGTrader mesh, with no recolouring; quaking aspen (same author)
+  joins as a fifth tree. The visitor lands 1.8 m from a pine at (-3.80, -14.48)
+  that carries the links note; three trees toward the sun were felled and one
+  shortened for light (`home.js`). A tap on a link opens it (`walk.js`).
+
+- The trees around the landing are fixed in `src/js/woodland/home.js` (22
+  trees, a 64 m square), so things hung on them keep their trees. `stem.js`
+  also gives points on a tree's boughs. Ground plants (`sward.js`,
+  `understory.glb`) and the floor passed to the ground session.
+
+- Woodland trees are now realistic models built from downloads
+  (`examples/scripts/woodland-source.mjs`): sugar maple (CGTrader OBJ with
+  ambientCG LeafSet027 leaves and Poly Haven bark), white pine and spruce
+  (CGTrader), northern white cedar (Sketchfab, CC BY). The floor follows a
+  gentle relief (`src/js/grove/relief.js`), and `stem.js` reports where a
+  trunk's bark is. New dev dependencies: `node-unrar-js`, `assimpjs`.
+
+- Woodland controls now follow the Shenzhen walking simulator (`walk.js`): W/S
+  walk at 6 m/s, A/D sidestep, arrows turn the head, Shift or double-tapped W
+  runs, Space jumps 0.9 m. Lighting is left to another session.
+
+- Woodland (`/garden/`, `src/garden.njk`, `src/js/woodland/`): an endless fall
+  forest of sugar maples and eastern white pines (the two most-observed of the
+  trees asked for in iNaturalist's Waterloo Region list) at three levels of
+  detail, over Poly Haven leaf litter with the Shenzhen simulator's meadow plants.
+  The tree models are stylised CC0 stand-ins; realistic ones are still to come.
+  three.js 0.187 is checked in under `src/js/vendor/three/`. New dev
+  dependencies (three, gltf-transform, meshoptimizer, sharp) serve
+  `examples/scripts/woodland-models.mjs`. `node_modules` was reinstalled with
+  the pinned pnpm 10 (it had been linked by pnpm 11).
+
+- Grove (`src/js/grove/`, `data/grove.js`, `/grove.json`): the front page's prints,
+  sheets and cut-outs lie in heaps on the forest floor of `/garden/`, among
+  scattered ginkgo leaves. Each thing's place (x, z, turn) is in
+  `data/positions-3d.js`; pages are spread out and turned at most 45° so they
+  can be read. The woodland scene calls `layGround`; nothing else
+  of the forest is touched here.
+
 - Restored the desk at `/` and moved the magpies directory to `/desk/`.
   The active desk has a captioned Hydra print and Beliefs in place of About,
   and the WebTorrent heart joins the hexagons.

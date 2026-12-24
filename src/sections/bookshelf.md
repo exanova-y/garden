@@ -1,13 +1,19 @@
-- Indiscrete thoughts by Rota
-- One Minute Stories, Orkeny - Hungarian earnest-absurd humour
+tree of links
+- [Cathedral and the Bazaar](http://www.catb.org/~esr/writings/cathedral-bazaar/)
+- Reading: A time of gifts
 - Welcome, or No Trespassing (Добро пожаловать, или Посторонним вход воспрещён)
-- Ontology of Childhood, Viktor Pelevin
-- Street of Crocodiles
-- Sanatorium Under the Sign of the Hourglass
+- Fantastique four: Sanatorium Under the Sign of the Hourglass. One Minute Stories (Hungarian). Ontology of Childhood. Signs and Symbols
+- [Audrey Tang - Lessons learned from Contributing to Open Source Communities](https://medium.com/@audrey.tang/lessons-i-ve-learned-32f5d8107e34)
+- [Cosmos institute: the philosopher builder](https://blog.cosmos-institute.org/p/the-philosopher-builder)
+- Indiscrete thoughts by Rota
+- [Lu, Reshaping](https://www.newyorker.com/magazine/2021/12/20/lu-reshaping)
+
+
 - Probably not read unless you want to kill time: In search of lost time
+- Street of Crocodiles
 - [Where is the cucumber? Object permanence in babies](https://www.youtube.com/watch?v=-gWJrZ7MHpY)
 - [No Boss, No Money: Chinese Gen-Z freelancers](https://www.youtube.com/watch?v=eJZFUEQebbI)
-- Emergent Mind Open Problems
+
 - Linus Pauling and the chemistry of life ⭐
 - Living Proof: Stories of Resilience in mathematics ⭐
 - Jiabin Huang's Awesome Tips ⭐
@@ -19,9 +25,6 @@
 - Lawrence of Arabia ⭐
 - Terror in Resonance ⭐
 - The confusions of Young Torless (psychohorror) by Robert Musil
-- Cute accelerationism, Amy Ireland
-- Eric S Raymond Cathedral and the Bazaar 
-- Coasean Bargaining at Scale, Cosmos Institute
 - Coming out simulator, Nicky Case ⭐
 - Hormone Hunters, the Discovery of Adrenaline
 - Quaestio de Centauris by Primo Levi
@@ -36,7 +39,6 @@
 - Meditations in an Emergency
 - Arc of a Scythe series
 - Surely You're Joking, Mr. Feynman ⭐
-- The City Coat of Arms
 - The Savage Mind
 - Summa Technologiae
 - Temporary Autonomous Zones
@@ -46,11 +48,9 @@
 - The Picture of Dorian Gray
 - The Count of Monte Cristo
 Follow me on Goodreads!
-
-Shortform (Befriend me on Curius!)
 - [Audrey Tang - Lessons learned from Contributing to Open Source Communities](https://medium.com/@audrey.tang/lessons-i-ve-learned-32f5d8107e34) ⭐ - I really liked the neural patterns of Audrey but don't have more sources from them
 - Take Your Time, Nicky Case ⭐ - Nicky Case is awesome and has been my primary influence since teenage
-- Notes on Work, Weike Wang ⭐
+- Notes on Work, Weike Wang 
 - Falken Blog - Why Envy Dominates Greed
 - [Doctors Are Not Scientists](https://pmc.ncbi.nlm.nih.gov/articles/PMC428500/)
 - Going Infinite, Book Review by Zvi

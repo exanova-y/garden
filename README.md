@@ -19,6 +19,200 @@ Run:
   (`templates/ambient.njk`, `src/js/ambient.js`, `src/css/ambient.css`) uses
   `src/assets/ambient.mp3` and saves position and pause state in the tab.
 
+### Woodland: the forest at /garden/
+
+Run `pnpm start` and open [the garden](http://localhost:3000/garden/). It is an
+endless fall forest of the Waterloo Region's maples, eastern white pines, white
+spruces, northern white cedars and quaking aspens over
+dirt, with grass, dandelions and ferns, thickest in the glades. No text is drawn.
+Controls follow the Shenzhen walking simulator: W/S walk, A/D sidestep, arrow keys or
+a drag turn the head, Shift or a double-tapped W runs, Space jumps. A tap or click on
+the ground walks there.
+[Preview](examples/05-woodland.jpg)
+
+To check idle rendering, stop walking for two seconds, then turn or tap the ground.
+Offscreen grove animation pauses immediately. The frame loop sleeps once visible
+motion settles and wakes on input, resize, texture loads or tab return.
+
+The trees are built from models downloaded to `~/Downloads` (sources, authors and
+licences in `src/assets/woodland/SOURCES.md`; the cedar is CC BY and needs its credit
+kept, as do the maple and aspen). To rebuild one:
+`node examples/scripts/woodland-source.mjs maple` (or `pine`, `spruce`, `cedar`,
+`aspen`). A new species is an entry in that script's config and in
+`species.js`.
+
+- Trees are a function of position (`stand.js`), so the forest has no edge and no
+  stored map. Density, glades and the share of pines are constants there and in
+  `species.js`.
+- The 22 trees in the 64 m square around the landing are written down in
+  `home.js`, so the pages and hexagons hung on them (`src/js/grove/`) keep their
+  trees when the rest of the forest is retuned. Edit a tree there to change it.
+- Levels of detail (`bands.js`): as downloaded within 45 m, simplified to 130 m,
+  two crossed flat cards to 420 m, where fog closes. The cards are photographed
+  from the simplified model in the browser at load.
+- Sunlight (`sunlight.js`): direction, colour and strength are in `SUN`, the light in the
+  shade in `FILL`, and how much a shadow takes away in `SHADE`. Shadows are sharp within
+  24 m, softer to 130 m, then fade to an even shade. [Before and after](examples/08-sunlight.jpg)
+  Following [SpeedTree §4.3.2](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering),
+  the two maps refresh independently. The near map follows every 2 m and tracks
+  swinging paper at up to 8 Hz. A tree census every 4 m refreshes both maps.
+- Sky, haze and colour: sky colours, the sun's glow and how thick the air is are at the
+  top of `haze.js`; exposure, contrast, saturation and warmth at the top of `grade.js`.
+  `MAP` there is the colour map over the finished picture. [Before and after](examples/21-kodachrome.jpg)
+  [Before and after](examples/13-haze.jpg)
+- Leaves (`foliage.js`): `THROUGH` is the sun coming through a leaf, `GLOSS` its shine
+  near by, `REGAIN` how much far foliage is thickened. [Before and after](examples/11-leaf-light.jpg)
+- [Bark outlines](examples/12-bark-silhouette.png) use a WebGL 2 adaptation of
+  [GPU Gems 3 §4.2](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering).
+  The shader estimates height from bark brightness. Detail fades from 2 to 7 m and
+  receives shadows. The original trees cast them. With `pnpm start` running, open
+  [the close maple view](http://localhost:3000/garden/?x=-3.77&z=-24.65&yaw=0&pitch=0.03).
+- Ambient occlusion (`occlusion.js`): darkens the fill light, never the sun, in creases,
+  crowns and tufts within 38 m. `SPREAD` is how far things shade each other, `STRENGTH`
+  how much. [Without, with, and alone](examples/09-ambient-occlusion.jpg)
+- Contact shadows (`umbra.js`): a soft shade at each trunk's foot within 130 m and
+  under each sheet, print and cut-out lying on the ground. Darkness and width are `depth`, `reach` and `spread` in
+  `TREE` and `SHEET` at the top. [Without and with](examples/06-contact-shadows.jpg)
+- Wind (`wind.js`): follows [GPU Gems 3, chapter 6](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees),
+  without its branch skeletons or trunk sway. It comes and goes by itself (`SPELL` in `scene.js`).
+  `FORCE` sets how hard; `/garden/?wind=0` is still, `?wind=2` twice as hard.
+- [Rocks](examples/16-rocks.jpg): `rock` in `SETTINGS` in `sward.js`.
+- To frame a picture: `/garden/?x=20&z=-60&yaw=2.2&pitch=0.12`.
+
+```
+src/
+├── garden.njk             The page: one canvas
+├── css/woodland.css
+├── assets/woodland/       maple, pine, spruce, cedar, understory (.glb), dirt*.webp, leaves/, SOURCES.md
+└── js/
+    ├── vendor/three/      three.js 0.187 and its glTF loader (MIT)
+    └── woodland/
+        ├── scene.js       Entry: renderer, loading, frame loop
+        ├── species.js     The trees: file, heights, leaf colours, shares
+        ├── stand.js       Where trees stand (no three.js)
+        ├── home.js        The fixed trees around the landing
+        ├── bands.js       Distances of the three levels of detail
+        ├── detail.js      Photographs trees onto far cards
+        ├── census.js      Draws every tree in sight at its level
+        ├── stem.js        A trunk's foot, centre and radius at any height
+        ├── sward.js       Grass, dandelions, ferns, logs, rocks: density and reach of each ([preview](examples/19-meadow.jpg))
+        ├── litter.js      Fallen leaves: where they lie and their colours (SHED, FALL, BLOWN)
+        ├── wind.js        Branches, leaves and plants in the wind (FORCE, LONG, BRANCH, SHAKE)
+        ├── tint.js        Grass colour: patches from green to straw (AGES, JITTER)
+        ├── dissolve.js    Plants fade through noise with distance (ONSET, PATCH)
+        ├── ground.js      Floor, sky and fog
+        ├── terrain.js     The floor: a geometry clipmap of levels 0, 1, 2 (LEVELS), heights on the GPU
+        ├── rings.js       The flat blocks, seams and trims the levels are laid from
+        ├── sunlight.js    The sun, its two shadow maps, and the fill light
+        ├── haze.js        The sky, the sun in it, and distance fading into both
+        ├── grade.js       Colour balance over the lit scene
+        ├── foliage.js     Light through leaves, their gloss and smooth edges
+        ├── falloff.js     How a detail leaves with distance (GPU Gems 3, figure 4-8)
+        ├── silhouette.js  Shared bark geometry for nearby trees
+        ├── silhouette.glsl.js  Find and clip the outline (WIDTH, REACH, TOP)
+        ├── occlusion.js   Ambient occlusion on the fill light
+        ├── horizon.glsl.js  Its shaders
+        ├── umbra.js       Contact shadows under trunks and sheets
+        ├── models.js      Reads tree and meadow files
+        └── walk.js        WASD, arrows, run, jump, drag and tap
+examples/scripts/
+├── woodland-source.mjs    Download → species file: unpack, convert, assign maps
+├── woodland-leaves.mjs    Maple leaf card from CC0 scans; thickens or thins crowns
+└── woodland-models.mjs    Writes the two levels of detail
+```
+
+Run `node --test tests/*.test.mjs` to check placement, bark geometry, terrain seams,
+shadow updates and animation visibility.
+
+### Grove: the front page in the forest
+
+Every print, sheet and cut-out of the active desk edition is in the forest at
+`/garden/` (the woodland scene, `src/js/woodland/`), in eight piles, each on a
+tree of its own near the start.
+
+- Run `pnpm start` and open [the grove](http://localhost:3000/garden/).
+  The visitor arrives under a pine's boughs, looking up and sunward through
+  its needles at an aspen at (−8.27, −9.04). High on the aspen's trunk are
+  the bookshelf (blue feather) and, above it, Tools (red feather), which
+  shows the name and the list of links that open `src/sections/tools.md`.
+  They are half again the size of the other pages, to be read from the
+  spawn, 2.5 m away. Tap a link to open it or pinch to enlarge the print.
+- The pine, behind and to the right on arrival, has five section pages round
+  its trunk at different heights: Beliefs in front at eye level, Technologies
+  above, Places below, Blog roll on a flank, Writing on the back.
+- A page shows its Markdown and nothing more; no heading is added above it.
+- The pages are on the desk's paper: the Paper paper-texture shader used on
+  the home page is drawn once at load and laid under each sheet's text
+  (`src/js/grove/paper.js`). Without WebGL2 the sheets keep a flat colour.
+- Five more piles are pinned to bark in ruled columns: two of quotes, two of
+  pictures, one of cut-outs.
+- The ten hexagons hang from the branches of the maple behind and to the
+  left, each on its own thread at staggered heights around eye level, swaying
+  a few degrees. The quote about hexagons is pinned to that tree's trunk.
+
+[Desktop](examples/18-spawn-feathers.jpg), [phone](examples/19-spawn-mobile.jpg),
+[hexagons](examples/06-grove-hexagons.jpg), [aspen](examples/20-grove-aspen.jpg)
+
+`data/positions-3d.js` holds where everything goes:
+
+- `lay`: `"bark"` (piles on trees) or `"ground"` (things on the forest floor).
+- `piles`: one per tree, each with its `start` coordinate, `facing` and the
+  `things` it holds. `start: { x: -3.8, y: 0.6, z: -14.48 }` is the foot of the
+  tree and the height at which the pile
+  begins. Things hang upward in the order listed; past 2.4 m a new column
+  starts beside the first. Move a thing between piles by moving its name.
+  `hang: true` hangs the pile from the tree's branches instead; `start.y` is
+  then the height above the ground of the lowest thing.
+  `around: true` spreads the pile round the trunk at different heights, in the
+  order listed: the first in front at eye level, the second just above it,
+  the fifth below, the seventh on the far side at eye level. On a stout trunk
+  the rest go on its flanks; on a slender one (under 0.32 m radius) they
+  stack on the far side. Pages in a hanging pile are pinned to the trunk, not
+  hung, and nothing hangs in front of them. A pile whose tree has gone from
+  the forest stands on a plain post at its `start` until it is given another.
+  A thing is listed by name or as an object. For example, Tools uses
+  `{ name: "tools", width: 21, height: 15, list: true, bookmark: "feather-red" }`.
+  Size is in desk em. The list ends before the prose and the bookmark reuses
+  a cut-out from another tree.
+- `ground`: each thing's place on the floor, `{ x, z, turn }` in metres from
+  the middle of the clearing and degrees (pages within ±45° so they can be
+  read). Kept while the piles are on the bark; set `lay: "ground"` to go back.
+
+The list of things follows `data/positions.json`: a new desk graphic that no
+pile lists joins the last pile, and one removed from the desk disappears.
+
+The ground is not dead flat: `heightAt(x, z)` in `src/js/grove/relief.js` gives
+low hills of up to 1.5 m (slopes under 10%), level within 3 m of the pages and reaching full height 40 m out. The
+heights come from a height map, `originals/heightmap.png`: one pixel per 3 m, grey 128 level, white highest,
+repeating every 384 m. Paint on it, then run `node examples/scripts/woodland-ground.mjs` to rebuild
+`heightmap.js`; `TALL` in `relief.js` sets the metres, `ROUGH` the bumps finer than the map. [Preview](examples/07-dirt-floor.jpg), [levels](examples/11-terrain-levels.png), [hills](examples/14-hills.jpg) Leaves and ground piles follow it; the
+woodland floor, trees, grass and camera use the same function.
+
+The scene calls `layGround(THREE, { centre: [0, -1.5], radius: 4 })`, adds the
+returned group and calls its `update(seconds, camera)` during motion. Other options:
+`scale` (metres per desk em, 0.02), `leaves` (700), `seed`, and `trunkAt(tree, y)`,
+and `boughsOf(tree)`, the forest's measures of a trunk's centre and radius and
+of points on its branches (`woodland/stem.js`).
+
+```
+data/positions-3d.js   Piles, their start coordinates, and ground places
+data/grove.js          Desk edition + positions → piles of things
+src/grove.njk          Publishes that list as /grove.json
+src/js/grove/
+├── piles.js           layGround: the one entry point
+├── bark.js            Piles in columns up tree trunks (no three.js)
+├── hang.js            A pile hung from branches on threads, and its sway (no three.js)
+├── motion.js          Runs sway and flutter while their groups are in view
+├── heap.js            Things on the ground: places, stacking and tilt (no three.js)
+├── relief.js          heightAt(x, z): the gentle rise and fall of the ground
+├── heightmap.js       The height map as data, built from originals/heightmap.png
+├── sheet.js           A text sheet drawn to a canvas texture
+├── paper.js           The desk's paper shader, drawn once and laid under every sheet
+└── leaves.js          Instanced maple leaves and their flutter
+```
+
+Run `node --test tests/grove.test.mjs` to check the list, the places and the stacking.
+
 ### Magpies directory
 
 Run `pnpm start` and open [the directory](http://localhost:3000/desk/).
