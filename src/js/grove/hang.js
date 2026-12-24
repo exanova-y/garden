@@ -20,7 +20,7 @@ const ring = tree => Array.from({ length: 14 }, (_, i) => {
 
 // Hung things are seen from further off than pinned ones, and against leaves.
 const LARGER = 1.5;
-const FRONT = 0.75; // cosine of the angle either side of the pile's facing that is kept clear
+const FRONT = 0.75; // metres either side of the trunk's middle kept clear in front: half a page, half a thing, and its sway
 
 // The branch points nearest the trunk that are far enough apart and high
 // enough for the thing that will hang there, so the pile stays gathered round
@@ -37,16 +37,19 @@ function choose(boughs, tree, tops, apart) {
 }
 
 /** Poses for a hanging pile's things; those the tree has no branch for are left out. */
-export function hang(pile, tree, { scale = 0.02, boughsOf } = {}) {
+export function hang(pile, tree, { scale = 0.02, boughsOf, trunk = { x: tree.x, z: tree.z, radius: 0 } } = {}) {
   const found = boughsOf && !tree.missing ? boughsOf(tree) : [];
   const widths = pile.things.map(item => widthOf(item, scale) * LARGER);
   const heights = widths.map((width, i) => pile.start.y + STAGGER[i % STAGGER.length] + width / 2);
   // Nothing hangs in front of the trunk on the side the pile faces, where a
-  // page may be pinned and the visitor stands to read it.
+  // page may be pinned and the visitor stands to read it, nor against the bark.
+  // Measured from the trunk at the page's height, since a tree may lean.
   const facing = (pile.facing * Math.PI) / 180;
   const beside = (found.length ? found : ring(tree)).filter(b => {
-    const [dx, dz] = [b.x - tree.x, b.z - tree.z];
-    return (dx * Math.sin(facing) + dz * Math.cos(facing)) / Math.hypot(dx, dz) < FRONT;
+    const [dx, dz] = [b.x - trunk.x, b.z - trunk.z];
+    const ahead = dx * Math.sin(facing) + dz * Math.cos(facing);
+    const aside = Math.abs(dx * Math.cos(facing) - dz * Math.sin(facing));
+    return Math.hypot(dx, dz) > trunk.radius + 0.2 && (ahead < 0 || aside > FRONT);
   });
   const boughs = choose(beside, tree, heights.map((height, i) => height + widths[i] / 2), APART);
   return boughs.map((bough, i) => ({

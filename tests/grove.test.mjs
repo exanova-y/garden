@@ -149,7 +149,7 @@ test("the aspen carries the bookshelf and, above it, Tools with its links, high 
   // The view that finds them looks up 31 degrees, so they sit above head height.
   for (const pose of [shelves, tools]) {
     const up = pose.y - heightAt(pile.start.x, pile.start.z);
-    assert.ok(up > 2.2 && up < 4, `${pose.item.name} at ${up}`);
+    assert.ok(up > 1.8 && up < 4, `${pose.item.name} at ${up}`);
   }
 });
 
@@ -214,4 +214,29 @@ test("a pile whose tree has gone stands on a post and leaves the other piles alo
   };
   const poses = pin(moved, { trunkAt });
   assert.equal(poses.length, items.length);
+});
+
+test("on a tree that leans and bows, sheets clear the bark and nothing hangs before the quote", () => {
+  // Leans 0.4 m back by 2 m, bows toward the visitor in between, and thickens as it forks.
+  const lean = facing => (tree, y) => {
+    const back = -0.2 * y + 0.15 * Math.sin(y);
+    return { x: tree.x + back * Math.sin(facing), z: tree.z + back * Math.cos(facing), y: heightAt(tree.x, tree.z) + y, radius: 0.28 + 0.06 * y };
+  };
+  for (const pile of grove.piles.filter(pile => !pile.around)) {
+    const facing = (pile.facing * Math.PI) / 180;
+    const trunkAt = lean(facing);
+    const ahead = p => p.x * Math.sin(facing) + p.z * Math.cos(facing);
+    const aside = p => p.x * Math.cos(facing) - p.z * Math.sin(facing);
+    let tree;
+    treesNear(pile.start.x, pile.start.z, 2, found => { tree = found; });
+    const poses = pin([pile], { trunkAt });
+    for (const pose of poses.filter(pose => !pose.hanging && Math.abs(pose.yaw - facing) < 0.01)) {
+      const bark = trunkAt(tree, pose.y - heightAt(tree.x, tree.z));
+      assert.ok(ahead(pose) >= ahead(bark) + bark.radius, `${pose.item.name} is inside the trunk`);
+    }
+    const quote = poses.find(pose => pose.item.kind === "paper");
+    for (const pose of poses.filter(pose => pose.hanging)) {
+      assert.ok(ahead(pose) < ahead(quote) || Math.abs(aside(pose) - aside(quote)) > (pose.width + quote.width) / 2, `${pose.item.name} hangs before the quote`);
+    }
+  }
 });

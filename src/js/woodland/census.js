@@ -12,11 +12,17 @@ const STRIDE = 4 // metres the eye moves before trees are counted again
 const ROOM = [160, 700, 4000]
 
 export class Census {
-  /** `kinds[name]` is `{ shapes, cards }` (models.js loadTrees, detail.js cards). */
-  constructor(scene, kinds) {
+  constructor(scene) {
     this.at = null
     this.silhouettes = new Silhouettes(scene)
     this.kinds = {}
+    this.distant = new Set()
+  }
+
+  /** `kinds[name]` is `{ shapes, cards }` (models.js loadTrees, detail.js cards). */
+  add(scene, kinds) {
+    // Count newly arrived species even if the visitor has stayed put.
+    this.at = null
     for (const [name, { shapes, cards }] of Object.entries(kinds)) {
       const tints = SPECIES[name].tints.map((hex) => new Color(hex))
       this.kinds[name] = {
@@ -27,7 +33,9 @@ export class Census {
               const mesh = new InstancedMesh(geometry, material, ROOM[n])
               mesh.frustumCulled = false // spans the forest; its bounds are not kept
               mesh.castShadow = n === 0
-              mesh.receiveShadow = n < 2
+              mesh.receiveShadow = true
+              mesh.userData.skipDepth = n === 2 // past where occlusion is seen
+              if (n === 1) this.distant.add(mesh)
               // A card is all foliage at its distance, so it takes the leaf colour whole.
               mesh.userData.tinted = n === 2 || material.userData.leaf
               scene.add(mesh)
@@ -39,11 +47,6 @@ export class Census {
     }
   }
 
-  /** The meshes of the trees past the nearest band and short of the cards. */
-  get distant() {
-    return Object.values(this.kinds).flatMap((kind) => kind.shapes.flatMap((shape) => shape[1]))
-  }
-
   /** Counts the trees again if the eye has moved a stride; true when it did. */
   update(eye) {
     if (this.at && Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < STRIDE) return false
@@ -53,6 +56,7 @@ export class Census {
     for (const mesh of meshes) mesh.count = 0
     const post = new Object3D()
     treesNear(eye.x, eye.z, BANDS.at(-1), (tree, distance) => {
+      if (!this.kinds[tree.kind]) return
       const { shapes, tints } = this.kinds[tree.kind]
       const shape = shapeOf(shapes, tree)
       post.position.set(tree.x, footAt(tree), tree.z)

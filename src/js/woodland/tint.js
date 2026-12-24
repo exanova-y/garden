@@ -5,10 +5,10 @@ import { drift } from './stand.js'
 
 // From healthy to dying, sRGB; the last is paler than the dirt, so dead tufts still show.
 // A tuft's colour is mixed between neighbours in the list.
-const AGES = ['#75913c', '#a3a44a', '#cdb060', '#c79a5c'].map((hex) =>
+export const AGES = ['#536535', '#788348', '#a69258', '#aa8044'].map((hex) =>
   [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2),
 )
-const JITTER = 0.22 // how far a tuft may stray in age from the ground around it
+const JITTER = 0.09 // how far a tuft may stray in age from the ground around it
 const SHADE = 0.25 // and how much darker it may be
 
 /** Age of the grass at a point, 0 (green) to 1 (brown): patches some 16 m and 5 m across. */

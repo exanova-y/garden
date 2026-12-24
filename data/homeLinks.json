@@ -3,7 +3,7 @@
     ["quill", "Writings", "/writing/"],
     ["armillary", "Experiments", "/writing/lab-notebook/"],
     ["globe", "Shenzhen", "/walk/"],
-    ["butterfly-case", "My Desk", "/"],
+    ["butterfly-case", "My Desk", "/editions/"],
     ["compass", "Site Map", "/archive/"],
     ["crow", "About Me", "/about/"]
   ],
@@ -15,7 +15,7 @@
     ["E-mail", "mailto:yoyoyuan1729@gmail.com"]
   ],
   "pictures": [
-    ["desk/above-eternal-peace", "A Time of Gifts", "/dusk/"],
+    ["desk/above-eternal-peace", "A Time of Gifts", "https://github.com/exanova-y/a-time-of-gifts"],
     ["images/technologies/diy-mea", "DIY Electrodes", "/long/diy-mea/"],
     ["desk/tolstoy", "Tolstoy’s Diary", "/quotes/scope-creep-found-in-tolstoy-diaries/"],
     ["desk/three-body", "Quantum Simulators", "/long/simulators/"],

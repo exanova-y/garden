@@ -1,0 +1,48 @@
+---
+permalink: /index.html
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Yoyo's field notes: engineering, research, novels, and places traversed.">
+    <title>adiabatic.garden — Yoyo</title>
+    <script type="importmap">
+      {"imports": {"three": "/js/vendor/three/three.module.js"}}
+    </script>
+    <script>
+      const query = new URLSearchParams(location.search)
+      // A different standpoint or vegetation sample needs the live forest.
+      const live = ['live', 'debug', 'x', 'z', 'lush', 'glow', 'wind'].some(key => query.has(key))
+      const entry = live ? '/js/woodland/scene.js' : '/js/woodland/viewer.js'
+      const moduleLink = document.createElement('link')
+      Object.assign(moduleLink, { rel: 'modulepreload', href: entry })
+      document.head.append(moduleLink)
+      if (!live) {
+        const pages = document.createElement('link')
+        Object.assign(pages, { rel: 'preload', as: 'fetch', crossOrigin: '', href: '/assets/woodland/panorama/sheets.json' })
+        document.head.append(pages)
+        for (const file of ['preview.jpg', 'print.webp']) {
+          const link = document.createElement('link')
+          Object.assign(link, { rel: 'preload', as: 'image', href: '/assets/woodland/panorama/' + file })
+          document.head.append(link)
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/css/woodland.css">
+  </head>
+  <body>
+    {#- For the keyboard, screen readers and search engines, which cannot walk. #}
+    <nav class="ways">
+      <a href="/writing/">Writing</a>
+      <a href="/about/">About</a>
+      <a href="/archive/">Archive</a>
+      <a href="/editions/">Desk</a>
+    </nav>
+    <canvas aria-label="A fall forest of maples, pines, spruces, cedars and aspens"></canvas>
+    <p class="sign">This site is best viewed on a computer</p>
+    <script>import(entry)</script>
+  </body>
+</html>

@@ -22,12 +22,20 @@ const REGAIN = 0.2
 
 const f = (n) => n.toFixed(3)
 
+/** GLSL: how many times over to count the alpha of `map` at `uv`, for what its small copies lost. */
+export const regain = (map, uv) => `
+  vec2 texels = ${uv} * vec2( textureSize( ${map}, 0 ) );
+  vec2 across = dFdx( texels ), down = dFdy( texels );
+  float halvings = max( 0.0, 0.5 * log2( max( dot( across, across ), dot( down, down ) ) ) );
+  float regained = 1.0 + ${f(REGAIN)} * halvings;`
+
 // The sunlight arrives already shadowed, so a leaf behind other leaves does not glow.
 const DIRECT = `
-#ifdef LEAF
+#if defined( LEAF ) || defined( BLADE )
+float leafShare = 1.0; // less where one point stands for bark too (detail.js)
 vec3 throughLeaf( vec3 leaf ) {
-  // Passed twice through the pigment, so deeper in colour but no darker.
-  vec3 deep = leaf * leaf / max( max3( leaf ), 1e-3 );
+  // Further through the pigment, so deeper in colour but no darker.
+  vec3 deep = leaf * sqrt( leaf / max( max3( leaf ), 1e-3 ) );
   // The chapter's yellow is made from green, so only green leaves turn to it.
   float green = smoothstep( 0.0, 0.5, ( leaf.g - leaf.r ) / max( leaf.g, 1e-3 ) + 0.25 );
   // Green here is mostly needles, which are thick, so less comes through.
@@ -35,13 +43,28 @@ vec3 throughLeaf( vec3 leaf ) {
 }
 void RE_Direct_Leaf( const in IncidentLight light, const in vec3 position, const in vec3 normal, const in vec3 eye, const in vec3 coatNormal, const in PhysicalMaterial material, inout ReflectedLight result ) {
   RE_Direct_Physical( light, position, normal, eye, coatNormal, material, result );
-  float facing = dot( normal, light.direction );
   float sunward = saturate( - dot( eye, light.direction ) );
+  #ifdef BLADE
+  // Only transmission follows the actual bent ribbon. Its UV runs from 1 at the root to 0 at the tip.
+  vec3 blade = normalize( cross( dFdx( position ), dFdy( position ) ) );
+  float back = saturate( - dot( blade, light.direction ) );
+  float through = back * ( 0.36 + 0.64 * sunward * sunward ) * ( 1.0 - vMapUv.y );
+  result.directDiffuse += light.color * through * BRDF_Lambert( material.diffuseColor * vec3( 1.0, 0.90, 0.54 ) );
+  #else
+  float facing = dot( normal, light.direction );
   float through = ${f(THROUGH.amount)} * saturate( - facing ) + ${f(THROUGH.toward)} * pow( sunward, ${f(THROUGH.narrow)} );
-  result.directDiffuse += light.color * through * BRDF_Lambert( throughLeaf( material.diffuseColor ) );
+  result.directDiffuse += light.color * leafShare * through * BRDF_Lambert( throughLeaf( material.diffuseColor ) );
+  #ifdef FOXTAIL
+  // The brush occupies the first 160 of 256 atlas columns. Its outer hairs catch the most light.
+  float brush = 1.0 - step( 0.625, vMapUv.x );
+  float hairs = smoothstep( 0.03, 0.24, abs( vMapUv.x - 0.3125 ) );
+  float gold = brush * mix( 0.25, 1.5, hairs ) * sunward * sunward * sunward;
+  result.directDiffuse += light.color * gold * BRDF_Lambert( material.diffuseColor * vec3( 1.0, 0.72, 0.28 ) );
+  #endif
   float gloss = pow( saturate( dot( normal, normalize( light.direction + eye ) ) ), ${f(GLOSS.power)} );
   gloss *= saturate( facing ) * ( 1.0 - sunward ) * ( 1.0 - smoothstep( ${f(GLOSS.fade[0])}, ${f(GLOSS.fade[1])}, - position.z ) );
-  result.directSpecular += light.color * gloss * LEAF * RECIPROCAL_PI;
+  result.directSpecular += light.color * leafShare * gloss * LEAF * RECIPROCAL_PI;
+  #endif
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf
@@ -52,10 +75,8 @@ void RE_Direct_Leaf( const in IncidentLight light, const in vec3 position, const
 const EDGE = `
 #if defined( USE_ALPHATEST ) && defined( LEAF )
   #ifdef USE_MAP
-  vec2 texels = vMapUv * vec2( textureSize( map, 0 ) );
-  vec2 across = dFdx( texels ), down = dFdy( texels );
-  float halvings = max( 0.0, 0.5 * log2( max( dot( across, across ), dot( down, down ) ) ) );
-  diffuseColor.a *= 1.0 + ${f(REGAIN)} * halvings;
+  ${regain('map', 'vMapUv')}
+  diffuseColor.a *= regained;
   #endif
   diffuseColor.a = saturate( ( diffuseColor.a - alphaTest ) / max( fwidth( diffuseColor.a ), 1e-4 ) + 0.5 );
   if ( diffuseColor.a == 0.0 ) discard;

@@ -13,8 +13,8 @@ export function stream(seed) {
 
 /**
  * A tuft as a soup with its own normals: `count` blades `wide` metres across, up to `tall`
- * metres, bent outward over `joints` pieces, each showing one of `kinds` strips. Each blade is wound both ways for a one-sided
- * material: a two-sided one turns the normal over on the back, and half the blades go black.
+ * metres, bent outward over `joints` pieces, each showing one of `kinds` strips. A two-sided
+ * material turns the normal over on the back, so dissolve.js restores the skyward normal.
  */
 export function tuft(seed, { count, wide, tall, spread, joints, kinds }) {
   const random = stream(seed)
@@ -44,8 +44,8 @@ export function tuft(seed, { count, wide, tall, spread, joints, kinds }) {
     }
     for (let j = 0; j < joints; j++) {
       const [a, b, c, d] = [0, 1, 2, 3].map((k) => base + 2 * j + k)
-      const faces = j === joints - 1 ? [[a, b, c]] : [[a, b, c], [b, d, c]]
-      for (const [p, q, r] of faces) out.index.push(p, q, r, p, r, q)
+      out.index.push(a, b, c)
+      if (j < joints - 1) out.index.push(b, d, c)
     }
   }
   return {

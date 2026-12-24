@@ -48,7 +48,9 @@ const PINNED = 0.6; // metres above the foot at which pages start on a tree whos
 // low boughs its measured radius jumps, and a sheet set against that would
 // hang in the air; such a slice is replaced by the nearest clean one below.
 function stem(tree, trunkAt, y) {
-  const limit = trunkAt(tree, 1).radius * 1.15;
+  // A forking aspen thickens by half over its first three metres; boughs
+  // widen a slice several times over.
+  const limit = trunkAt(tree, 1).radius * 1.75;
   for (let down = 0; down < y; down += 0.1) {
     const trunk = trunkAt(tree, y - down);
     if (trunk.radius <= limit) return { ...trunk, y: trunk.y + down };
@@ -82,12 +84,17 @@ const cellOf = (item, scale) => {
  * Poses for every pile's things. `piles` is [{ start: { x, y, z }, facing, things }]
  * with things as items; `hang: true` hangs a pile from branches, `around: true`
  * spreads it round the trunk at different heights. `trunkAt(tree, y)` gives { x, y, z, radius } at y metres above the foot.
+ * Piles whose tree is still downloading are saved in `waiting` for another pass.
  */
-export function pin(piles, { scale = 0.02, trunkAt = post, boughsOf } = {}) {
+export function pin(piles, { scale = 0.02, trunkAt = post, boughsOf, available, waiting } = {}) {
   const poses = [];
   const measured = trunkAt;
   for (const pile of piles) {
     const tree = treeAt(pile.start);
+    if (!tree.missing && available && !available(tree)) {
+      waiting?.push(pile);
+      continue;
+    }
     // The forest can only measure its own trees; a pile whose tree has gone
     // stands on a plain post at its start, and the other piles are untouched.
     trunkAt = tree.missing ? post : measured;
@@ -96,7 +103,7 @@ export function pin(piles, { scale = 0.02, trunkAt = post, boughsOf } = {}) {
       // hangs, they are pinned to its trunk.
       const pages = pile.things.filter(item => item.kind === "paper");
       const rest = pile.things.filter(item => item.kind !== "paper");
-      poses.push(...hang({ ...pile, things: rest }, tree, { scale, boughsOf }), ...around(pages, pile, tree, { scale, trunkAt }, PINNED));
+      poses.push(...hang({ ...pile, things: rest }, tree, { scale, boughsOf, trunk: stem(tree, trunkAt, PINNED + 1) }), ...around(pages, pile, tree, { scale, trunkAt }, PINNED));
       continue;
     }
     if (pile.around) {
@@ -130,12 +137,16 @@ export function pin(piles, { scale = 0.02, trunkAt = post, boughsOf } = {}) {
       const angle = board ? facing : facing + place * step;
       const aside = board ? place * (widest + GAP) : 0;
       // A straight line from the trunk's centre at the column's foot to its
-      // centre at the top, standing off by the stoutest girth between: the
-      // column leans with the tree but stays a ruled line, where following
+      // centre at the top, standing off far enough to clear the trunk wherever
+      // it bows out toward the visitor between: the column leans with the tree but stays a ruled line, where following
       // the bark sheet by sheet would stagger it.
       const tall = column.reduce((sum, cell) => sum + cell.height + GAP, 0);
-      const [low, mid, high] = [0, 0.5, 1].map(t => stem(tree, trunkAt, pile.start.y + t * tall));
-      const out = Math.max(low.radius, mid.radius, high.radius) * PROUD.factor + PROUD.plus;
+      const slices = [0, 0.25, 0.5, 0.75, 1].map(t => ({ t, ...stem(tree, trunkAt, pile.start.y + t * tall) }));
+      const [low, high] = [slices[0], slices.at(-1)];
+      const out = PROUD.plus + Math.max(...slices.map(({ t, x, z, radius }) =>
+        radius * PROUD.factor
+          + (x - low.x - (high.x - low.x) * t) * Math.sin(angle)
+          + (z - low.z - (high.z - low.z) * t) * Math.cos(angle)));
       let foot = 0;
       for (const cell of column) {
         const t = (foot + cell.height / 2) / tall;

@@ -7,12 +7,12 @@
 export const SPECIES = {
   maple: {
     file: '/assets/woodland/maple.glb',
-    /** metres, shortest and tallest */
-    height: [13, 24],
+    /** metres, shortest and tallest; a young tree, which looks lanky any taller */
+    height: [8, 14],
     /** leaf colours a tree may draw, multiplied into its foliage */
-    // Each leaf is photographed, green through orange to red, so a tint only warms or
-    // cools a tree a little. Yellow is not multiplied in: it stands in the aspens.
-    tints: ['#ffffff', '#fff4ea', '#ffece0', '#f6f1ee'],
+    // Each leaf is photographed in summer green (a red maple's), so a tint only lightens
+    // or cools a tree a little. Yellow is not multiplied in: it stands in the aspens.
+    tints: ['#ffffff', '#f6faee', '#eef5ea'],
   },
   aspen: {
     file: '/assets/woodland/aspen.glb',
@@ -43,3 +43,11 @@ export const SPECIES = {
  * along their edges.
  */
 export const BOUNDS = { cedar: 0.16, spruce: 0.24, pine: 0.39, aspen: 0.43 }
+
+/**
+ * Kinds the forest does not grow by itself for now. Empty this list to bring them back.
+ * Those planted by hand round the landing (home.js) stand all the same, except that one
+ * holding the home page's things (`holds`) is drawn as STAND_IN.
+ */
+export const HIDDEN = ['maple']
+export const STAND_IN = 'aspen'

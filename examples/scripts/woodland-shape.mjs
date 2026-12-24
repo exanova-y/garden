@@ -1,4 +1,6 @@
-// Changes to a tree's shape as a whole: a longer bole, a mirror image, a copy to change.
+// Changes to a tree's shape as a whole: a longer bole, a mirror image, a copy to change,
+// its smallest twigs left off.
+import { cards } from './woodland-leaves.mjs'
 
 /**
  * A tree's mesh with its trunk below a share of its height stretched `by`, the rest
@@ -99,4 +101,27 @@ export function cleared(mesh, share) {
     }
     corners.setArray(new Uint32Array(kept))
   }
+}
+
+/**
+ * The primitive without its twigs: every separate piece (a trunk, a bough, a twig are
+ * each modelled as one) shorter than a share of the primitive's height is left out.
+ * Under a crown in leaf they are not seen, and a tree has thousands.
+ */
+export function twigless(primitive, share) {
+  const at = primitive.getAttribute('POSITION')
+  const order = Array.from(primitive.getIndices().getArray())
+  const least = share * (at.getMax([])[1] - at.getMin([])[1])
+  const kept = []
+  for (const piece of cards(at, order)) {
+    const low = [Infinity, Infinity, Infinity]
+    const high = [-Infinity, -Infinity, -Infinity]
+    for (const i of piece)
+      at.getElement(i, []).forEach((v, k) => {
+        low[k] = Math.min(low[k], v)
+        high[k] = Math.max(high[k], v)
+      })
+    if (Math.hypot(...high.map((v, k) => v - low[k])) >= least) kept.push(...piece)
+  }
+  primitive.getIndices().setArray(new Uint32Array(kept))
 }

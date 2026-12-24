@@ -4,7 +4,7 @@
 // wide one drawn only when the trees are counted again. three.js's own SunLight redraws
 // all its cascades whenever the head turns, which this many leaves cannot afford.
 import { DirectionalLight, HemisphereLight, Matrix4, ShaderChunk, Vector3 } from 'three'
-import { BANDS } from './bands.js'
+import { BANDS, HANDHELD } from './bands.js'
 
 const SUN = {
   azimuth: 150, // compass degrees, with -z as north: behind the visitor's right shoulder, onto the notes they face
@@ -21,9 +21,8 @@ const SHADE = 0.86
 const DAPPLE = 0.4
 const STANDOFF = 130 // metres from the middle of a map to its light
 
-const small = globalThis.matchMedia?.('(pointer: coarse)').matches
 const NEAR = { radius: 24, texels: 2048, bias: -0.0004, normalBias: 0.03 }
-const WIDE = { radius: BANDS[1], texels: small ? 2048 : 4096, bias: -0.0008, normalBias: 0.1 }
+const WIDE = { radius: BANDS[1], texels: HANDHELD ? 2048 : 4096, bias: -0.0008, normalBias: 0.1 }
 
 // Independent update rates, after SpeedTree (GPU Gems 3 §4.3.2). Layer zero
 // remains the main view. Only the wide map includes the second band of trees.
@@ -99,9 +98,6 @@ export class Sunlight {
     this.near.shadow.autoUpdate = this.wide.shadow.autoUpdate = false
     const fill = new HemisphereLight(FILL.above, FILL.below, FILL.strength)
     scene.add(fill, this.near, this.near.target, this.wide, this.wide.target)
-    /** The same light without shadows, for photographing trees onto cards (detail.js). */
-    this.lights = [fill, this.near.clone()]
-    this.lights[1].castShadow = false
   }
 
   /** Static casters go in both maps, moving ornaments in the local map only. */

@@ -3,10 +3,11 @@ import { pin } from "./bark.js";
 import { motion } from "./motion.js";
 import { curvedSheet, sheetTexture } from "./sheet.js";
 import { shadePaper } from "./paper.js";
+import { readable } from "./reader.js";
 import { scatterLeaves } from "./leaves.js";
 
 // The front page, fallen to the forest floor: every print, sheet and cut-out
-// on the desk is in the forest at /garden/. data/positions-3d.js says where:
+// on the desk is in the forest at /. data/positions-3d.js says where:
 // "bark" pins each pile in columns to a tree of its own; "ground" spreads the
 // pages where the visitor first looks, with the pictures and cut-outs in
 // heaps. Ginkgo leaves lie over the ground either way.
@@ -26,8 +27,10 @@ export async function layGround(THREE, options = {}) {
   const { centre = [0, -1.5], radius = 4, scale = 0.02, leaves = 700, seed = 2026 } = options;
   const grove = options.grove || (await (await fetch("/grove.json")).json());
   const shaded = await shadePaper();
+  const waiting = [];
+  const bark = { scale, trunkAt: options.trunkAt, boughsOf: options.boughsOf, available: options.available };
   const poses = grove.lay === "bark"
-    ? pin(grove.piles, { scale, trunkAt: options.trunkAt, boughsOf: options.boughsOf })
+    ? pin(grove.piles, { ...bark, waiting })
     : heap(grove.piles.flatMap(pile => pile.things), { centre, scale, seed });
 
   const ground = new THREE.Group();
@@ -40,10 +43,11 @@ export async function layGround(THREE, options = {}) {
   const twine = new THREE.MeshStandardMaterial({ color: "#3a2f20", roughness: 1 });
   const swinging = [];
   const linked = [];
+  const pages = [];
   const bookmarks = new Map();
   let curvedGeometry;
 
-  for (const pose of poses) {
+  function place(pose) {
     const { item, width } = pose;
     const thing = new THREE.Group();
     thing.name = item.name;
@@ -62,6 +66,8 @@ export async function layGround(THREE, options = {}) {
       material.map = sheetTexture(THREE, item, shaded);
       face.userData.links = material.map.userData.links;
       if (face.userData.links.length) linked.push(face);
+      face.userData.item = item;
+      pages.push(face);
       face.scale.set(width, 1, (width * item.height) / item.width);
       if (pose.upright && item.bookmark) {
         curvedGeometry ??= curvedSheet(THREE);
@@ -124,6 +130,7 @@ export async function layGround(THREE, options = {}) {
     }
   }
 
+  poses.forEach(place);
   const litter = scatterLeaves(THREE, { poses: poses.filter(pose => !pose.upright), centre, radius, count: leaves, seed, changed: options.changed });
   ground.add(litter);
   // The link written under a tap or the pointer, or null. The scene opens it
@@ -135,6 +142,12 @@ export async function layGround(THREE, options = {}) {
     const spot = hit.object.userData.links.find(link => across >= link.left && across <= link.right && down >= link.top && down <= link.bottom);
     return spot ? spot.href : null;
   };
+  readable(ground, pages, shaded);
   ground.update = motion(THREE, litter, swinging, centre, radius);
+  // Keep the first sheets, their hit targets and their bookmarks alive as other trunks arrive.
+  if (waiting.length) ground.finish = () => {
+    pin(waiting.splice(0), bark).forEach(place);
+    ground.update = motion(THREE, litter, swinging, centre, radius);
+  };
   return ground;
 }

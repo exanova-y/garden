@@ -122,6 +122,7 @@ export class Umbra {
     const scale = new Vector3()
     this.feet.fill((add) =>
       treesNear(eye.x, eye.z, BANDS[1], ({ x, z, kind, height, lot }) => {
+        if (!this.kinds[kind]) return
         const { shapes } = this.kinds[kind]
         // The same pick as census.js, so the shade fits the trunk that stands there.
         const radius = shapes[Math.floor(lot * shapes.length)].trunk * height

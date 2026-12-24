@@ -14,6 +14,9 @@
 //   tile     skins of one name share a map (the species' `atlas`, width and height):
 //            this skin's place in it, left, top, width, height in pixels
 //   spray    per level of detail, how a crown of cards is thinned or thickened
+//            (keep, grow, copies; `flat` first makes each modelled leaf one card)
+//   twigs    per level of detail, the share of the tree's height below which a
+//            separate piece of bark is a twig, and left off
 //   trim     the share of a modelled part's triangles kept
 //   smooth   shaded by its vertices, not its faces
 // A visitor stands at arm's length from a trunk, so bark is kept at 2048 px: a
@@ -39,6 +42,24 @@ const jagobo = (kind, bark, leaves) => [
   },
 ]
 
+// The red maple in summer leaf: both leaves and the sawn ends share one map. Each tree
+// has fifteen to thirty thousand modelled leaves of sixteen triangles; as flat cards
+// more than half can stay, a quarter larger than they came (0.34 m stalk to tip on an
+// 18 m tree).
+const redMaple = (match, file, tile, spray) => ({
+  match: new RegExp(match),
+  name: 'maple leaves',
+  colour: `${file}.jpg`,
+  opacity: `${file}_Opacity.jpg`,
+  tile,
+  leaf: true,
+  spray,
+})
+const GREEN = [
+  { flat: true, keep: 0.55, grow: 1.25 },
+  { flat: true, keep: 0.12, grow: 2.6 },
+]
+
 // The bought sugar maple: leaves, twig cards and sawn ends share one map.
 // Half the leaves stay, each grown until together they cover what all of them did.
 const LEAVED = [
@@ -61,6 +82,41 @@ const sugarMaple = (match, file, tile, spray) => ({
 
 export const SOURCES = {
   maple: {
+    archive: 'Red+Maple-corona-FBX.rar',
+    // The maps came in a second archive, unpacked beside the first.
+    maps: 'map.rar',
+    model: 'Red Maple-corona.FBX',
+    // Three of the five trees in the scene, the tallest.
+    trees: [/^01SG$/, /^02SG$/, /^03SG$/],
+    atlas: [1024, 512],
+    // Its first boughs leave the trunk at an eighth of its height, 1.7 m on the
+    // woodland's shortest maple; the home page pins its sheets to 2.5 m of clean trunk
+    // (grove/), so the bole below them is drawn out to a fifth of the tree, the bark's
+    // map repeating up it, and the leaves that hang lower are left off.
+    bole: { below: 0.125, by: 1.8, clear: 0.2 },
+    skins: [
+      {
+        match: /Bark/,
+        name: 'maple bark',
+        colour: 'map/RedMapleBark.jpg',
+        relief: 'map/RedMapleBark_Normal.jpg',
+        // 512 × 2048 as it came, and it repeats up the trunk: kept whole.
+        edge: BARK,
+        reliefEdge: BARK,
+        // Every twig is modelled, 21 to 36 thousand triangles of bark a tree in two to
+        // four thousand pieces; the triangles are better spent on leaves. Near, pieces
+        // under a twentieth of the tree's height go; further off, under an eighth.
+        twigs: [0.05, 0.125],
+        trim: 0.5,
+      },
+      redMaple('Leaf_1', 'map/RedMapleLeaf_1', [0, 0, 256, 512], GREEN),
+      redMaple('Leaf_2', 'map/RedMapleLeaf_2', [256, 0, 256, 512], GREEN),
+      // The sawn ends of cut boughs: opaque, but one map fewer drawn with the leaves'.
+      redMaple('Cap', 'map/Cap_03', [512, 0, 512, 512]),
+    ],
+  },
+  // The fall sugar maple the green one replaced: builds maple-fall.glb.
+  'maple-fall': {
     archive: 'SugarMapleFall_03_FBX.zip',
     model: 'SugarMaple_Fall_03.fbx',
     // One tree in the download: the second shape is its mirror image, keeping other leaves.

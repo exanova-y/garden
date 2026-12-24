@@ -2,6 +2,65 @@
 
 ## 2026-12-24
 
+- The forest is the front page (`src/index.njk`); `/garden/` redirects to it. The desk that was
+  there is at `/editions/` (`src/editions.html`). `/dusk/` is gone; its pictures and pipeline are
+  in [a-time-of-gifts](https://github.com/exanova-y/a-time-of-gifts), where the directory's link now goes.
+
+- [Backlit grass and foxtails](examples/38-backlit-foxtails.jpg) catch warm sunlight
+  through blade tips and seed heads. Each foreground tuft now uses 238 triangles
+  instead of 476. The existing tree shadows and root colours are unchanged.
+
+- The [landing panorama](examples/37-panorama-glow.jpg) now renders each face at
+  3072 × 3072 with the live Gaussian glow. The papers load first at twice their
+  previous width and height. Turning brings in the remaining faces on demand.
+
+- Desktop opens on the panorama and starts the live forest on movement, keeping
+  the current gaze. Phones fetch [4K ground detail](examples/35-phone-ground.jpg)
+  in visible 1024 px tiles after a downward turn. Rebuild both with `pnpm bake:woodland`.
+
+- A photographed sky with high cloud over the painted one, after GPU Gems 2, chapter 1 (1.6.1):
+  `CLOUDS` in `haze.js`, built by `examples/scripts/woodland-sky.mjs`. Its luminous mask is
+  `SKY_GLOW` there, for `glow.js`. [Preview](examples/34-sky-dome.jpg)
+
+- Faint Gaussian glow over the woodland (`src/js/woodland/glow.js`), after GPU Gems 2,
+  chapter 1: about 1 ms a frame at 1920 × 1200. The photographed sky's own mask of
+  glare and bright cloud says where it blooms.
+  [Without and with](examples/33-woodland-glow.jpg)
+
+- Far trees match near ones: their cards keep colour and facing and are lit live (`detail.js`),
+  where they used to carry full sun from one side. Light through leaves is less orange
+  (`foliage.js`). No measurable frame cost. [Before and after](examples/32-far-trees.jpg)
+
+- The [phone landing](examples/31-phone-panorama.jpg) pans through six pre-rendered
+  views without fetching the forest models. A sharper inset preserves the print.
+  `pnpm bake:woodland` refreshes the images, sheets and link targets together.
+
+- With maples hidden, the grove's piles are on aspens. Pinned columns follow a
+  leaning, forking trunk without sinking into it, and hexagons keep clear of
+  the quote measured from the leaning trunk, not the foot of the tree.
+
+- [Progressive loading](examples/29-progressive-loading.jpg) brings up the pine,
+  aspen and their readable sheets while the rest of the woodland downloads.
+  Walking reuses nearby turf and leaf placements in a fixed amount of memory.
+
+- A tree house 14 m from the landing, with Claude on the porch: `treehouse.js`, its plot and
+  trunks in `homestead.js`. One fixed maple (cell 2,-2) made room. [Preview](examples/27-treehouse.jpg)
+- Fallen leaves lie under whichever broadleaved kinds stand (`SHED` in `litter.js`): gold under
+  aspens while maples are hidden, with a tenth red maple leaves among them (`STRAY`). The tree house's canopy is gold too.
+- Past where turf is sown the ground takes the grass's colours (`MEADOW` in `terrain.js`), so
+  from the tree house the meadow no longer ends in bare dirt. [Preview](examples/30-far-meadow.jpg)
+- Its ladder climbs and its decks, stairs, bridges and rooms can be walked (`footing.js`). [Preview](examples/28-bunk-room.jpg)
+
+- Lush grass is now the default at `/garden/`. Compare it with the original
+  grass from the path using `?lush=1` and `?lush=0`.
+
+- Golden foxtails grow beside the aspen and in glades. Low olive blades
+  give way to crossed grass cards over 4–7 m. [Preview](examples/24-foxtails.jpg)
+
+- Grove pages open on a click: the whole Markdown of the page on a paper
+  sheet over the forest (`src/js/grove/reader.js`). The aspen's two pages
+  start 0.3 m lower.
+
 - The bookshelf and Tools sheets moved from the spawn pine to an aspen at
   (now at −8.27, −9.04), high on its trunk and half again as large, for the view up through the pine's
   needles; the pine keeps the other five section pages.
@@ -104,6 +163,22 @@
   and the shadow maps are each redrawn on a frame of their own (`scene.js`). The shine
   on ferns and dandelions is a quarter of what it was (`GLOSS.dull` in `foliage.js`).
 
+- Phones draw the forest once, into a panorama of 23 plates (`panorama.js`), and a drag
+  turns that picture: under 50 triangles a frame instead of 1.6 million. It is made again
+  whenever the forest changes.
+
+- On phones a drag looks every way from the landing, straight up and down included
+  (`walk.js`), so they now load the floor's plants too.
+
+- On phones the page behind an open paper no longer slides, the paper's text moves only
+  up and down, and a sign says the site is best viewed on a computer (`woodland.css`,
+  `grove-reader.css`).
+
+- Phone view of the woodland (`HANDHELD` in `src/js/woodland/bands.js`): the landing's
+  view, fixed, fitted to any screen and drawn only when something changes. Nearer
+  simplified trees, and no floor plants when the view is above the horizon.
+  [Portrait, landscape, tablet](examples/25-phone.jpg)
+
 - Colour map over the woodland, "Kodachrome, open shade" (`MAP` in
   `src/js/woodland/grade.js`), with the tools of GPU Gems 1, chapter 22. Chosen from
   [six candidates](examples/20-colour-maps.jpg); [before and after](examples/21-kodachrome.jpg)
@@ -142,6 +217,25 @@
 - Relief (`src/js/grove/relief.js`): the ground swells by up to 0.4 m, level
   under the pages. Grove leaves and piles follow `heightAt`; the woodland
   floor, trees and camera are wired to it by the forest session.
+
+- A third of the evergreens are thinned out of the computed forest (`stand.js`
+  FELLED); aspens and the fixed trees round the landing are kept.
+
+- The forest grows no maples by itself for now (`species.js` HIDDEN), for a green
+  to gold palette. Ten young summer-green maples, 8-14 m, are planted by hand
+  round the landing (`home.js`); page trees that were maples are drawn as aspens.
+
+- Standing geese look up when a visitor comes within 3.5 m and settle again past
+  5 m (`fauna.js`); the sitting one stays put.
+
+- Animals (`src/js/woodland/fauna.js`, places in `habitat.js`): five Canada geese
+  stand, feed and sit on the tree house's decks, each playing an idle loop while
+  in view; still on phones and with reduced motion. `goose.glb` and `robin.glb`
+  are built by `examples/scripts/woodland-fauna.mjs`. The goose pack is by Astra,
+  under the store's standard licence as reported by the user (`SOURCES.md`).
+  Debug mode `/garden/?debug` writes the view into the address (`vantage.js`);
+  the visitor now lands looking up through the pine at an aspen that carries
+  Bookshelf and Tools; a tap on a sheet is offered to it before walking.
 
 - Maples are now a purchased SpeedTree sugar maple (CGTrader, royalty free, not
   CC; source files kept out of the repo): each leaf its own photographed card,

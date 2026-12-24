@@ -36,7 +36,7 @@ function positionStrings(items) {
 
 // Read on every build rather than required, so `pnpm start` picks up an edit
 // to positions.json without a restart. A graphic the active edition leaves out
-// is hidden by index.html, so deleting its entry, or commenting out its line
+// is hidden by editions.html, so deleting its entry, or commenting out its line
 // with //, takes it off the desk (lib/jsonc.js).
 module.exports = function () {
   const editions = parseJsonc(readFileSync("data/positions.json", "utf8"));

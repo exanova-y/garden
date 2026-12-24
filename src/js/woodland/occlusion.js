@@ -76,13 +76,16 @@ export class Occlusion {
     shared.horizonMap.value = this.smooth.texture
   }
 
-  /** Draws the scene with occlusion. `far` are meshes too distant for it to be seen on. */
-  render(scene, camera, far) {
-    this.fit(camera)
+  /**
+   * Draws the scene with occlusion, on the canvas or a render target. `far` are meshes too
+   * distant for it to be seen on.
+   */
+  render(scene, camera, far, to = null) {
+    this.fit(camera, to)
     this.picture(scene, camera, far)
     this.run(this.gather, this.rough)
     this.run(this.blur, this.smooth)
-    this.renderer.setRenderTarget(null)
+    this.renderer.setRenderTarget(to)
     shared.horizonOn.value = 1
     this.renderer.render(scene, camera)
     shared.horizonOn.value = 0
@@ -94,8 +97,8 @@ export class Occlusion {
   }
 
   /** Half the canvas each way: the smoothing hides it, at a quarter of the cost. */
-  fit(camera) {
-    const { width, height } = this.renderer.getDrawingBufferSize(this.size)
+  fit(camera, to) {
+    const { width, height } = to ?? this.renderer.getDrawingBufferSize(this.size)
     const [w, h] = [Math.ceil(width / 2), Math.ceil(height / 2)]
     for (const each of [this.depth, this.rough, this.smooth]) each.setSize(w, h)
     const { texel, lens, clip } = this.gather.material.uniforms

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as THREE from 'three'
+import { Vector3 } from 'three'
 import { motion } from '../src/js/grove/motion.js'
 import { heightAt } from '../src/js/grove/relief.js'
 import { BANDS } from '../src/js/woodland/bands.js'
+import { covers, plates } from '../src/js/woodland/panorama.js'
 import { Sunlight } from '../src/js/woodland/sunlight.js'
 import { N, placed } from '../src/js/woodland/rings.js'
 import { LEVELS, Terrain } from '../src/js/woodland/terrain.js'
@@ -132,4 +134,14 @@ test('the wind gets up without a jolt, dies down to nothing, and moves what is d
   bark.userData.shape(shader)
   assert.match(shader.vertexShader, /mvPosition\.xyz \+=/)
   assert.ok(shader.uniforms.air)
+})
+
+test('the plates of a phone\'s panorama leave no direction uncovered', () => {
+  const all = plates({ yaw: 3.35, pitch: 0.537 }).slice(0, -1) // the last only adds detail
+  for (let up = -90; up <= 90; up += 1)
+    for (let round = 0; round < 360; round += 2) {
+      const [a, b] = [(up * Math.PI) / 180, (round * Math.PI) / 180]
+      const way = new Vector3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b))
+      assert.ok(all.some((plate) => covers(plate, way)), `${up} up, ${round} round`)
+    }
 })

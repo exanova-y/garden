@@ -1,4 +1,4 @@
-// Where each thing from the front page is in the forest at /garden/ (drawn by
+// Where each thing from the front page is in the forest at / (drawn by
 // src/js/grove/). The 3D counterpart of data/positions.json.
 //
 // lay    "bark": each pile hangs on a tree of its own, in tidy columns.
@@ -36,14 +36,16 @@ module.exports = {
       things: ["beliefs", "research", "places", "friends", "writing"],
     },
     // The aspen seen looking up and sunward from under the pine's western
-    // boughs (/garden/?x=-8.76&z=-11.49&yaw=3.652&pitch=0.537): the bookshelf
+    // boughs (/?x=-8.76&z=-11.49&yaw=3.652&pitch=0.537): the bookshelf
     // and, above it, the Tools sheet, showing the name and the list of links
     // that open src/sections/tools.md and not the note on how the site is
     // made. They start high, where that upward look finds the clean trunk.
     {
       // Half again the size of the other pages, so their text reads from the
       // spawn, 2.5 m away; the top stays under the bough that leaves at 3.9 m.
-      start: { x: -8.27, y: 2.2, z: -11.04 }, facing: -169,
+      // To raise or lower them change y (metres up the trunk); x and z are the
+      // foot of the tree and must stay on it.
+      start: { x: -8.27, y: 1.9, z: -9.04 }, facing: -169,
       things: [
         { name: "shelves", width: 31, height: 24, bookmark: "feather-dark" },
         { name: "tools", width: 31, height: 22, list: true, bookmark: "feather-red" },

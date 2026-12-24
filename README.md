@@ -14,14 +14,14 @@ Run:
   browsers show as broken images
 - `pnpm install` once, to fetch dependencies
 - `pnpm start` serves the site at http://localhost:3000 and rebuilds on save
-- To check the desk music, open [the homepage](http://localhost:3000/) and click a sheet if autoplay
+- To check the desk music, open [the desk](http://localhost:3000/editions/) and click a sheet if autoplay
   is blocked. The lower-left speaker pauses or resumes the loop. The player
   (`templates/ambient.njk`, `src/js/ambient.js`, `src/css/ambient.css`) uses
   `src/assets/ambient.mp3` and saves position and pause state in the tab.
 
-### Woodland: the forest at /garden/
+### Woodland: the front page
 
-Run `pnpm start` and open [the garden](http://localhost:3000/garden/). It is an
+Run `pnpm start` and open [the garden](http://localhost:3000/). It is an
 endless fall forest of the Waterloo Region's maples, eastern white pines, white
 spruces, northern white cedars and quaking aspens over
 dirt, with grass, dandelions and ferns, thickest in the glades. No text is drawn.
@@ -29,6 +29,18 @@ Controls follow the Shenzhen walking simulator: W/S walk, A/D sidestep, arrow ke
 a drag turn the head, Shift or a double-tapped W runs, Space jumps. A tap or click on
 the ground walks there.
 [Preview](examples/05-woodland.jpg)
+
+On desktop, dragging, turning with the arrows and reading stay in the panorama.
+WASD, Space or a ground click starts the live forest at the current angle.
+To check progressive loading, throttle the network in DevTools, disable the cache
+and reload `/`. Model requests should begin only on movement. For the
+immediate renderer open [the live view](http://localhost:3000/?live=1).
+The pine, aspen and their sheets appear while the other species, ground plants and tree house load.
+[Compare the first sheets with the completed view](examples/29-progressive-loading.jpg).
+
+Walking reuses turf and fallen leaf placements in a fixed grid, about 5 MiB
+with lush grass. Phones skip that allocation. Run `node --test tests/streaming.test.mjs`
+to compare cached and fresh placements and check that staged loading preserves every sheet.
 
 To check idle rendering, stop walking for two seconds, then turn or tap the ground.
 Offscreen grove animation pauses immediately. The frame loop sleeps once visible
@@ -49,14 +61,30 @@ kept, as do the maple and aspen). To rebuild one:
   trees when the rest of the forest is retuned. Edit a tree there to change it.
 - Levels of detail (`bands.js`): as downloaded within 45 m, simplified to 130 m,
   two crossed flat cards to 420 m, where fog closes. The cards are photographed
-  from the simplified model in the browser at load.
+  from the simplified model in the browser at load: colour and facing, not light, so
+  the sun lights a card where it stands. [Before and after](examples/32-far-trees.jpg)
+- The [pre-rendered panorama](examples/37-panorama-glow.jpg) opens on desktop and touch.
+  A preview and the 1536 × 1920 crop of the papers load first. Each 3072 × 3072
+  face loads as it approaches the screen. [On phones](examples/31-phone-panorama.jpg),
+  drag to turn, pinch to zoom and tap a page or an underlined link.
+  [Look down](examples/35-phone-ground.jpg) and pause for 120 ms to load the
+  visible tiles of the 4096 × 4096 ground. The smaller image stays underneath.
+  Custom positions and grass samples still use the renderer.
+- After changing the forest, lighting, colour grade or sheets, run `pnpm bake:woodland`
+  from the project root. If Chromium is missing, install it once with
+  `pnpm exec playwright-core install chromium --only-shell`. The baker uses a
+  temporary Eleventy build. Run `pnpm start` and reload `/` in touch
+  emulation to check that no GLBs or Three.js are fetched. Filter the Network
+  panel by `ground-` to check tile requests. Run `node --test tests/phone.test.mjs`
+  to check tile coverage, camera alignment and printed links.
 - Sunlight (`sunlight.js`): direction, colour and strength are in `SUN`, the light in the
   shade in `FILL`, and how much a shadow takes away in `SHADE`. Shadows are sharp within
   24 m, softer to 130 m, then fade to an even shade. [Before and after](examples/08-sunlight.jpg)
   Following [SpeedTree §4.3.2](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering),
   the two maps refresh independently. The near map follows every 2 m and tracks
   swinging paper at up to 8 Hz. A tree census every 4 m refreshes both maps.
-- Sky, haze and colour: sky colours, the sun's glow and how thick the air is are at the
+- Sky, haze and colour: sky colours, the photographed clouds over them (`CLOUDS`; rebuild with
+  `node examples/scripts/woodland-sky.mjs`), the sun's glow and how thick the air is are at the
   top of `haze.js`; exposure, contrast, saturation and warmth at the top of `grade.js`.
   `MAP` there is the colour map over the finished picture. [Before and after](examples/21-kodachrome.jpg)
   [Before and after](examples/13-haze.jpg)
@@ -66,7 +94,12 @@ kept, as do the maple and aspen). To rebuild one:
   [GPU Gems 3 §4.2](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering).
   The shader estimates height from bark brightness. Detail fades from 2 to 7 m and
   receives shadows. The original trees cast them. With `pnpm start` running, open
-  [the close maple view](http://localhost:3000/garden/?x=-3.77&z=-24.65&yaw=0&pitch=0.03).
+  [the close maple view](http://localhost:3000/?x=-3.77&z=-24.65&yaw=0&pitch=0.03).
+- Glow (`glow.js`): a Gaussian-blurred copy laid thinly over the finished picture, a
+  little stronger round bright sky. `DIFFUSE`, `BLOOM` and `SIGMA` there set how much and
+  how wide. The baker renders beyond each edge so the glow crosses the seams.
+  Open `/?glow=0` to turn it off in the live view.
+  [Without and with](examples/33-woodland-glow.jpg)
 - Ambient occlusion (`occlusion.js`): darkens the fill light, never the sun, in creases,
   crowns and tufts within 38 m. `SPREAD` is how far things shade each other, `STRENGTH`
   how much. [Without, with, and alone](examples/09-ambient-occlusion.jpg)
@@ -75,42 +108,74 @@ kept, as do the maple and aspen). To rebuild one:
   `TREE` and `SHEET` at the top. [Without and with](examples/06-contact-shadows.jpg)
 - Wind (`wind.js`): follows [GPU Gems 3, chapter 6](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees),
   without its branch skeletons or trunk sway. It comes and goes by itself (`SPELL` in `scene.js`).
-  `FORCE` sets how hard; `/garden/?wind=0` is still, `?wind=2` twice as hard.
+  `FORCE` sets how hard; `/?wind=0` is still, `?wind=2` twice as hard.
+- [Tree house](examples/27-treehouse.jpg), where Claude lives: [see it](http://localhost:3000/?x=-5&z=-1&yaw=-1.25&pitch=0.25).
+  Walk into its ladder to climb, and into the gap at the top to come down.
+  `HOUSE` in `homestead.js` places it, `LAMPS` and `PORCH` in `treehouse.js` light it and place Claude.
+  Rebuild: `node examples/scripts/woodland-treehouse.mjs` (needs `tree-house.zip` in `~/Downloads`).
 - [Rocks](examples/16-rocks.jpg): `rock` in `SETTINGS` in `sward.js`.
-- To frame a picture: `/garden/?x=20&z=-60&yaw=2.2&pitch=0.12`.
+- [Foxtails beside the aspen](examples/24-foxtails.jpg) grow in sunlit patches.
+  Open [the still view](http://localhost:3000/?x=-8.76&z=-11.49&yaw=3.652&pitch=-0.28&wind=0)
+  or drop `wind=0` to see them bend. [Backlighting](examples/38-backlit-foxtails.jpg)
+  follows the bends in the double-sided blades and the bristles on each seed head.
+  Both receive tree shadows and stay out of the shadow maps.
+  Crossed grass cards fade in from 4 to 7 m.
+- [The garden](http://localhost:3000/) opens facing the aspen with lush grass by default.
+  With `pnpm start` running, compare [lush grass](http://localhost:3000/?lush=1)
+  and [original grass](http://localhost:3000/?lush=0) from the same spot.
+  Both links face the path unless you set `yaw` or `pitch`.
+  [Preview](examples/26-lush-grass.jpg)
+- To rebuild `understory.glb`, run `node examples/scripts/woodland-understory.mjs`.
+  It fetches Poly Haven models and expects the Foliage001, 002, 003 and 006 PNG archives,
+  `tall_grass_rbekp_high.zip` and `rudbeckia-flower.zip` in `~/Downloads`.
+- To frame a picture: `/?x=20&z=-60&yaw=2.2&pitch=0.12`.
 
 ```
 src/
-├── garden.njk             The page: one canvas
+├── index.njk              The page: one canvas
 ├── css/woodland.css
-├── assets/woodland/       maple, pine, spruce, cedar, understory (.glb), dirt*.webp, leaves/, SOURCES.md
+├── assets/woodland/       maple, pine, spruce, cedar, understory, treehouse (.glb), dirt*.webp, leaves/, SOURCES.md
+│   └── panorama/           Six AVIF faces, 16 ground tiles, preview.jpg, print.webp and sheets.json
 └── js/
     ├── vendor/three/      three.js 0.187 and its glTF loader (MIT)
     └── woodland/
         ├── scene.js       Entry: renderer, loading, frame loop
+        ├── loading.js     Landing trees and pages first, then the remaining species
+        ├── vantage.js     Landing and grass preview angles, debug camera coordinates
         ├── species.js     The trees: file, heights, leaf colours, shares
         ├── stand.js       Where trees stand (no three.js)
         ├── home.js        The fixed trees around the landing
+        ├── homestead.js   The tree house's plot and trunks (no three.js)
+        ├── footing.js     What feet stand on and walk into: ground, decks, walls, ladder
+        ├── treehouse.js   The tree house, its lamplight, and Claude
         ├── bands.js       Distances of the three levels of detail
         ├── detail.js      Photographs trees onto far cards
         ├── census.js      Draws every tree in sight at its level
         ├── stem.js        A trunk's foot, centre and radius at any height
         ├── sward.js       Grass, dandelions, ferns, logs, rocks: density and reach of each ([preview](examples/19-meadow.jpg))
-        ├── litter.js      Fallen leaves: where they lie and their colours (SHED, FALL, BLOWN)
+        ├── placement.js   Bounded cache of turf and fallen leaf transforms and colours
+        ├── litter.js      Fallen leaves: under which kinds they lie and their colours (SHED, FALL, BLOWN)
         ├── wind.js        Branches, leaves and plants in the wind (FORCE, LONG, BRANCH, SHAKE)
         ├── tint.js        Grass colour: patches from green to straw (AGES, JITTER)
         ├── dissolve.js    Plants fade through noise with distance (ONSET, PATCH)
         ├── ground.js      Floor, sky and fog
-        ├── terrain.js     The floor: a geometry clipmap of levels 0, 1, 2 (LEVELS), heights on the GPU
+        ├── terrain.js     The floor: a geometry clipmap of levels 0, 1, 2 (LEVELS), heights on the GPU; grass-coloured far off (MEADOW)
         ├── rings.js       The flat blocks, seams and trims the levels are laid from
         ├── sunlight.js    The sun, its two shadow maps, and the fill light
         ├── haze.js        The sky, the sun in it, and distance fading into both
         ├── grade.js       Colour balance over the lit scene
-        ├── foliage.js     Light through leaves, their gloss and smooth edges
+        ├── foliage.js     Light through leaves, grass blades and foxtail bristles
+        ├── viewer.js      CSS panorama, gestures and sheet interaction
+        ├── controls.js    Keys and turning rates shared with the walker
+        ├── enter.js       Desktop transition from the panorama to walking
+        ├── tiles.js       Ground tile layout and visibility
+        ├── cube.js        Face angles, camera projection and sheet hit testing
+        ├── panorama.js    Offscreen views for live phone previews
         ├── falloff.js     How a detail leaves with distance (GPU Gems 3, figure 4-8)
         ├── silhouette.js  Shared bark geometry for nearby trees
         ├── silhouette.glsl.js  Find and clip the outline (WIDTH, REACH, TOP)
         ├── occlusion.js   Ambient occlusion on the fill light
+        ├── glow.js        Faint Gaussian glow over the finished picture
         ├── horizon.glsl.js  Its shaders
         ├── umbra.js       Contact shadows under trunks and sheets
         ├── models.js      Reads tree and meadow files
@@ -118,19 +183,48 @@ src/
 examples/scripts/
 ├── woodland-source.mjs    Download → species file: unpack, convert, assign maps
 ├── woodland-leaves.mjs    Maple leaf card from CC0 scans; thickens or thins crowns
-└── woodland-models.mjs    Writes the two levels of detail
+├── woodland-models.mjs    Writes the two levels of detail
+├── woodland-treehouse.mjs  Builds the tree house from its download
+├── woodland-sky.mjs       Builds the sky's photograph and glow mask (fetches Poly Haven)
+├── woodland-understory.mjs  Builds the ground plants, leaves and rocks
+├── woodland-understory-grass.mjs  Builds double-sided ribbons for the foreground
+├── woodland-panorama.mjs  Bakes the landing, ground tiles and tap targets from the live scene
+└── woodland-understory-foxtail.mjs  Generates foxtail stems, leaves and bristled seed heads
 ```
 
 Run `node --test tests/*.test.mjs` to check placement, bark geometry, terrain seams,
 shadow updates and animation visibility.
 
+### Animals in the woodland
+
+Five Canada geese stand on the tree house at `/` (three on the porch, one
+on the tent platform, one by the rope bridge), each playing an idle loop while it
+is in view. [Preview](examples/21-woodland-geese.jpg). Come within
+3.5 m and the standing ones look up at you. To move one, edit its entry
+in `src/js/woodland/habitat.js` (places are in the house's own frame); to add a
+kind, add its file to `FILES` in `fauna.js`. `robin.glb` is built but not placed yet.
+The goose pack is by Astra under the store's standard licence, as reported by the
+user; see `src/assets/woodland/SOURCES.md`.
+
+```
+src/js/woodland/
+├── habitat.js    Where each animal stands and which loop it plays (no three.js)
+└── fauna.js      Loads the animals and moves those in view
+examples/scripts/
+├── woodland-fauna.mjs        Download → goose.glb, robin.glb
+└── woodland-fauna-clips.mjs  Merges animation files onto one skeleton
+```
+
+Run `node --test tests/fauna.test.mjs tests/fauna-notice.test.mjs` to check the
+places and the looking up.
+
 ### Grove: the front page in the forest
 
 Every print, sheet and cut-out of the active desk edition is in the forest at
-`/garden/` (the woodland scene, `src/js/woodland/`), in eight piles, each on a
+`/` (the woodland scene, `src/js/woodland/`), in eight piles, each on a
 tree of its own near the start.
 
-- Run `pnpm start` and open [the grove](http://localhost:3000/garden/).
+- Run `pnpm start` and open [the grove](http://localhost:3000/).
   The visitor arrives under a pine's boughs, looking up and sunward through
   its needles at an aspen at (−8.27, −9.04). High on the aspen's trunk are
   the bookshelf (blue feather) and, above it, Tools (red feather), which
@@ -140,13 +234,17 @@ tree of its own near the start.
 - The pine, behind and to the right on arrival, has five section pages round
   its trunk at different heights: Beliefs in front at eye level, Technologies
   above, Places below, Blog roll on a flank, Writing on the back.
+- Tap a page to read it: the whole of its Markdown opens on a sheet over
+  the forest (`src/js/grove/reader.js`, `src/css/grove-reader.css`); Escape,
+  the close button or a tap outside puts it down. A tap on a link on a page
+  still opens the link.
 - A page shows its Markdown and nothing more; no heading is added above it.
 - The pages are on the desk's paper: the Paper paper-texture shader used on
   the home page is drawn once at load and laid under each sheet's text
   (`src/js/grove/paper.js`). Without WebGL2 the sheets keep a flat colour.
 - Five more piles are pinned to bark in ruled columns: two of quotes, two of
   pictures, one of cut-outs.
-- The ten hexagons hang from the branches of the maple behind and to the
+- The ten hexagons hang from the branches of the tree behind and to the
   left, each on its own thread at staggered heights around eye level, swaying
   a few degrees. The quote about hexagons is pinned to that tree's trunk.
 
@@ -207,6 +305,7 @@ src/js/grove/
 ├── relief.js          heightAt(x, z): the gentle rise and fall of the ground
 ├── heightmap.js       The height map as data, built from originals/heightmap.png
 ├── sheet.js           A text sheet drawn to a canvas texture
+├── reader.js          A tapped page opened in full over the scene
 ├── paper.js           The desk's paper shader, drawn once and laid under every sheet
 └── leaves.js          Instanced maple leaves and their flutter
 ```
@@ -285,24 +384,6 @@ src/
 └── js/             marble/scene.js (sources, colours, pointer), vendor/webgl-fluid-simulation/ (solver)
 ```
 
-### Dusk preview
-
-After `pnpm start`, open [Dusk](http://localhost:3000/dusk/). Drag the slider
-to hold a blend or press play for a 36-second loop. Moving the pointer or
-tapping reveals the controls. Reduced motion starts paused.
-
-```
-src/
-├── dusk.njk
-├── assets/dusk/   field.png, light.png
-├── css/dusk.css
-└── js/            dusk.js, dusk-shader.js
-```
-
-The Dusk rendering pipeline, source paintings, example studies and notes now live in
-[a-time-of-gifts](https://github.com/exanova-y/a-time-of-gifts). Its `.dusk/` cache is
-linked from `garden/.dusk` so running ComfyUI servers keep their paths.
-
 Build:
 - `pnpm run build` writes the static site to `_site/`
 - to look at exactly what was built, `npx serve _site`
@@ -344,7 +425,7 @@ data/
 ├── positions.json    Placement and print captions
 └── sources.json      Sheet content
 src/
-├── index.html
+├── editions.html
 ├── sections/beliefs.md
 └── assets/desk/      hydra.webp, hex-webtorrent.webp
 originals/            hydra.png, hex-webtorrent.png
@@ -358,7 +439,7 @@ About is `src/about.md`. The Tools sheet shares `src/sections/tools.md` with `/t
 The desk has seven sheets of paper (one per section) scattered among
 prints and instruments over a frosted `open-world.jpg`. Scrolling down, the frost
 breaks up along a watercolour edge and the map itself appears. 11ty renders the Markdown
-straight into each sheet in `src/index.html`. A sheet on the desk shows only its
+straight into each sheet in `src/editions.html`. A sheet on the desk shows only its
 first page, folded by the Paper `paper-texture` shader (`src/js/sheet-shader.js`,
 settings at the top of that file); clicking it opens the full note in a paged
 reading sheet (`src/js/reader.js`, arrow keys turn pages). The Technologies

@@ -2,12 +2,15 @@
 // of the ground can be asked for its tree, so the forest has no edge and walking back
 // finds the same trees. No three.js: tests/woodland.test.mjs runs this in Node.
 import { HOME_CELLS, HOME_TREES } from './home.js'
-import { BOUNDS, SPECIES } from './species.js'
+import { aside, cleared } from './homestead.js'
+import { BOUNDS, HIDDEN, SPECIES } from './species.js'
 
 /** Metres on a side; a cell holds at most one tree. */
 export const CELL = 8
 /** Metres around the origin kept bare, where the visitor lands. */
 export const LANDING = 6
+/** Of the trees the stands would grow, the share of each kind that is left out. */
+const FELLED = { maple: 0.675, pine: 1 / 3, spruce: 1 / 3, cedar: 1 / 3 }
 const TRUNK = 0.45 // metres: how close a walker comes to a tree's centre
 
 /** A repeatable number in [0, 1) for a cell and a purpose. */
@@ -59,11 +62,15 @@ function grow(ix, iz) {
   if (Math.max(Math.abs(ix + 0.5), Math.abs(iz + 0.5)) < HOME_CELLS) return HOME_TREES[`${ix},${iz}`] ?? null
   const x = (ix + 0.15 + 0.7 * draw(ix, iz, 1)) * CELL
   const z = (iz + 0.15 + 0.7 * draw(ix, iz, 2)) * CELL
-  if (Math.hypot(x, z) < LANDING) return null
+  if (Math.hypot(x, z) < LANDING || cleared(x, z)) return null
   if (draw(ix, iz, 3) > 0.25 + 0.65 * canopy(x, z)) return null
   // Kinds gather in stands tens of metres across, as they do where one seeds its neighbours.
   const lean = drift(x, z, 70, 21) + (draw(ix, iz, 4) - 0.5) * 0.35
   const kind = Object.keys(BOUNDS).find((name) => lean < BOUNDS[name]) ?? 'maple'
+  // Thinned, or the maples close their crowns over the forest and the evergreens stand
+  // in dark blocks. Aspens are all kept, for their gold.
+  if (HIDDEN.includes(kind)) return null
+  if (draw(ix, iz, 8) < (FELLED[kind] ?? 0)) return null
   const [low, high] = SPECIES[kind].height
   return {
     x,
@@ -97,5 +104,5 @@ export function clear(x, z) {
     cx = tree.x + (x - tree.x) * push
     cz = tree.z + (z - tree.z) * push
   })
-  return [cx, cz]
+  return aside(cx, cz)
 }

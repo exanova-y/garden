@@ -1,0 +1,112 @@
+# Context
+
+## Backlit grass and foxtails, 2026-12-24
+
+- **Initial state** — The foreground mesh repeated every triangle in reverse
+  to keep the skyward normals on the back of each blade.
+- **Goal state** — Keep diffuse light consistent on both sides and let sunlight
+  through bent blades and foxtail bristles. Preserve the original root colours.
+- **Obstacle** — Three.js flips the normal on back faces. Undo that flip for
+  diffuse shading and use the bent surface normal for transmission. The brush
+  occupies the first 160 columns of the 256 px foxtail texture. Keep the added
+  light inside that region and use the sun's existing shadow factor.
+- **Scale** — At the lush landing, 4,826 tufts fell from 2,297,176 triangles
+  to 1,148,588 per pass. The geometry change alone gave identical pixels in
+  four 1440 × 900 Chromium views. The lighting adds no draw or shadow pass.
+  Median GPU draw time across three 80-frame runs was 4.19 ms before and
+  4.08 ms after, a difference smaller than the variation between runs.
+
+## Higher-resolution landing, 2026-12-24
+
+- **Initial state** — The 1536 px faces sampled smaller views and missed the live glow.
+- **Goal state** — Keep the glow consistent when walking starts and the lettering sharp.
+- **Obstacle** — A Gaussian needs pixels beyond each edge. Draw each view directly
+  with 4% extra on every side, scale the blur to the lens and crop after shading.
+  Fetch the preview and papers before the visible faces to keep reading fast.
+- **Scale** — Six 3072 px faces and a 1536 × 1920 print. Opening images total
+  1.73 MB in portrait and 2.36 MB at 16:9. At 20 Mbps and 60 ms simulated latency
+  in Chromium, the print downloaded in 0.4 s and the visible faces finished
+  decoding in about 1.1 s on an emulated phone and 1.5 s on desktop.
+
+## Pre-rendered desktop landing and phone ground, 2026-12-24
+
+- **Initial state** — Desktop loaded the live scene before anyone could read.
+  Ground detail on phones was limited to a 1536 px face.
+- **Goal state** — Make the papers usable immediately, start walking on demand
+  and resolve the fallen leaves when someone looks down on a phone.
+- **Obstacle** — The eye and held keys can change during the model download.
+  Pass their latest state to the walker and wait until any open sheet closes.
+  Bake the entire ground in one exposure to keep shadows continuous. After
+  120 ms of rest, request tiles intersecting the view over the smaller face.
+- **Scale** — Five Chromium loads at 20 Mbps and 60 ms simulated latency gave
+  median times to the decoded landing and sheet targets of 491 ms on desktop
+  (479–712 ms) and 386 ms in phone emulation (378–398 ms). The panorama used
+  1.39 MB before ground detail. A portrait glance fetched 5 of 16 tiles, 1.02 MB
+  of 3.65 MB. The first walk still required about 5 seconds on that connection.
+  These measurements are local. A physical phone remains untested.
+
+## Woodland startup and walking, 2026-12-24
+
+- **Initial state** — Five species delayed the first frame. Each turf or leaf refresh
+  recomputed every visible plant, even after a short step.
+- **Goal state** — Open the landing sheets early and reuse placements across steps.
+- **Obstacle** — Each pile needs its own trunk measurements. Queue piles until
+  their species arrives. Cache only intrinsic plant data and check visibility at
+  the current eye position, including after a reversal or a jump.
+- **Scale** — At 20 Mbps and 60 ms simulated latency the first desktop draw took
+  4.7 s, down from 10.8 s. Three matched local Chromium walks with lush grass gave
+  a median per-run p95 frame interval of 19.6 ms with caching and 25.8 ms without.
+  The two grids use 5.0 MiB on desktop. Real phone timings remain unmeasured.
+
+## Meadow grass, 2026-12-24
+
+- **Initial state:** solid made tufts near the eye and sparser ones further off.
+- **Goal state:** a fall meadow after GPU Gems, chapter 7. In place and drawn: `grass`, `turf`,
+  `tall`, `panicle` (seed heads), `foxtail` and `tussock` in `SETTINGS` (`src/js/woodland/sward.js`), colours in
+  `tint.js`, wind through `bend` (`wind.js`), fading in `dissolve.js`.
+- **Rebuild:** `node examples/scripts/woodland-understory.mjs [downloads] [scratch]` writes
+  `understory.glb`, about 8 s. It needs these in the downloads folder: the Foliage001, 002, 003 and
+  006 PNG archives, `tall_grass_rbekp_high.zip` and `rudbeckia-flower.zip`. Poly Haven files are fetched.
+  Pictures are made in `woodland-understory-blades.mjs`, near tufts in `-grass.mjs`, the Megascan in `-tall.mjs`.
+- **Obstacles:**
+  - Blades cut out by alpha vanish at eye height when they are thin, so near ones are solid.
+  - Blades keep little of their own hue (`OWN`), or the tint turns lawn green.
+  - Crossed turf cards show their star-shaped feet close up. They now fade in over 4–7 m in both colour and depth.
+  - The user says the Megascan is public (2026-12-24). Its Fab terms have not been read here.
+  - `woodland-understory-foxtail.mjs` generates the foxtails locally. Their roots stay 1.25 m from trunks.
+- **Scale** — Three foxtail variants added 58,456 bytes to the model. A local 180-frame walk
+  in headless Chromium at 1920 × 1200 had a median frame interval of 16.7 ms.
+  The narrow screen check used a 390 × 844 viewport on the same machine.
+
+## Pre-rendered forest for phones, 2026-12-24
+
+**First version** — `pnpm bake:woodland` produced six 1536 px AVIF faces, a preview
+strip, the foreground print at its original angular resolution and the triangles,
+HTML and link bounds of each sheet. The phone uses CSS perspective. The original
+renderer remains available to the baker, custom viewpoints, grass samples and
+`?live=1`. Re-bake after changing the scene or its content.
+
+The baked view used 1.62 MB across 14 local resources. In five Chromium phone
+emulation runs at 20 Mbps with 60 ms latency, the initial upright view and its
+tap targets were ready in 449–557 ms (median 459 ms). The four remaining faces
+finished downloading at a median of 916 ms. A physical phone is still untested.
+The figures below describe the initial design study.
+
+- **Initial state** — A phone's visitor turns but never walks, yet it fetches 21.7 MB in 117
+  requests, then draws a panorama of 23 plates itself (`panorama.js`). About 3 s on Wi-Fi.
+- **Goal state** — Ship that panorama as pictures. Six 1536 px cube faces measured from the
+  current scene: 3.0 MB as WebP q80, 2.3 MB q70, 1.8 MB AVIF q55. The upright landing needs
+  only the faces toward yaw π and up (about 1 MB as WebP q80); the rest can follow.
+- **Obstacle**
+  - `garden.njk` preloads `pine.glb` and `aspen.glb`, and loads `scene.js`, for everyone. Phones
+    must branch before both, or they still download the forest.
+  - Taps need the sheets' places: export each sheet's corners and links when baking, and keep
+    `grove/reader.js` for opening pages.
+  - Text on the sheets is the softest part; the live version draws 1536 px over the first 60°.
+  - Bake again whenever the trees, light, grade or sheets change, so make it one script.
+  - To bake: emulate a coarse pointer, wait for `panorama.whole`, then call `panorama.render`
+    with a 90° camera for each face. Colours are final; convert nothing. Send JPEG or WebP out
+    of headless Chromium: PNGs of this size stalled the export.
+- **Scale** — About a tenth of the download, and no forest to draw on the phone. Load time on a
+  real phone is unmeasured. Once it works, `Panorama`, `release` and the `HANDHELD` branches in
+  `scene.js`, `bands.js` and `walk.js` can go.

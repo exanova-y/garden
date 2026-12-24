@@ -23,9 +23,8 @@ function texture(url, renderer, changed, colour) {
 }
 
 /**
- * Adds floor, sky, fog and lights to the scene. Returns `{ sunlight, lights,
- * follow(eye) }`: the sun (sunlight.js), the lights for photographing cards (detail.js), and `follow` to keep the floor,
- * sky and shadows around the eye.
+ * Adds floor, sky, fog and lights to the scene. Returns `{ sunlight, follow(eye) }`:
+ * the sun (sunlight.js), and `follow` to keep the floor, sky and shadows around the eye.
  */
 export function lay(scene, renderer, changed) {
   scene.background = new Color(HAZE)
@@ -36,15 +35,14 @@ export function lay(scene, renderer, changed) {
     new MeshStandardMaterial({
       map: texture('/assets/woodland/dirt.webp', renderer, changed, true),
       normalMap: texture('/assets/woodland/dirt-normal.webp', renderer, changed, false),
-      color: new Color().setScalar(1.6), // the scan is of damp soil, near black in shade
+      color: new Color().setRGB(0.95, 1.21, 1.06), // the scan is of damp soil, near black in shade
       roughness: 1,
     }),
   )
-  const dome = sky()
+  const dome = sky(changed)
   scene.add(dome)
   return {
     sunlight,
-    lights: sunlight.lights,
     follow(eye) {
       floor.follow(eye)
       dome.position.set(eye.x, 0, eye.z)

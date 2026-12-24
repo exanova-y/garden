@@ -3,7 +3,7 @@ const desk = require("./desk");
 const homepage = require("./homepage");
 
 // Everything on the front page's desk, as a flat list for the forest floor at
-// /garden/ (src/js/grove/piles.js lays it out in heaps). It is derived from the
+// / (src/js/grove/piles.js lays it out in heaps). It is derived from the
 // active desk edition, so a graphic added to or taken off the desk follows on
 // the forest without a second list to keep. Where each thing goes comes from
 // data/positions-3d.js: which pile it belongs to, where that pile starts, and
@@ -39,8 +39,8 @@ module.exports = function () {
   // Loaded afresh on every build, so `pnpm start` picks up an edit without a restart.
   delete require.cache[require.resolve("./positions-3d")];
   const places = require("./positions-3d");
-  // index.html draws cut-outs as <img class="object name">; every other picture is a print.
-  const cutouts = new Set([...readFileSync("src/index.html", "utf8").matchAll(/class="object ([\w-]+)/g)].map(m => m[1]));
+  // editions.html draws cut-outs as <img class="object name">; every other picture is a print.
+  const cutouts = new Set([...readFileSync("src/editions.html", "utf8").matchAll(/class="object ([\w-]+)/g)].map(m => m[1]));
   const ground = [];
   for (const [name, at] of Object.entries(items)) {
     const width = ems(at.width, 14);
@@ -48,9 +48,10 @@ module.exports = function () {
     if (SHEETS[name] || quote) {
       const html = quote ? (texts.quotes[quote[1] - 1] || {}).html : texts[SHEETS[name]];
       if (!html) continue;
-      // The links written on the sheet, by their text, so they can be tapped in the forest.
+      // The links written on the sheet, by their text, so they can be tapped in the forest;
+      // the whole of the sheet goes too, for reading when the sheet is tapped (reader.js).
       const links = [...html.matchAll(/<a href="(https?:[^"]+)"[^>]*>(.*?)<\/a>/g)].map(([, href, label]) => ({ label: plain(label), href }));
-      ground.push({ name, kind: "paper", width, height: ems(at.height, width * 0.75), text: plain(html), links });
+      ground.push({ name, kind: "paper", width, height: ems(at.height, width * 0.75), text: plain(html), links, html });
       continue;
     }
     const src = at.src || `assets/desk/${name}.webp`;

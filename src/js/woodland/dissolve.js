@@ -49,10 +49,12 @@ function noiseMap() {
   return map
 }
 
-const VERTEX = `#include <project_vertex>
+const vertex = (fadeIn) => `#include <project_vertex>
   vec3 foot = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
   vec3 here = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
-  gone = clamp((distance(cameraPosition.xz, foot.xz) / vanish - ${ONSET}) / ${1 - ONSET}, 0.0, 1.0);
+  float rangeToFoot = distance(cameraPosition.xz, foot.xz);
+  gone = clamp((rangeToFoot / vanish - ${ONSET}) / ${1 - ONSET}, 0.0, 1.0);
+  ${fadeIn ? `gone = max(gone, 1.0 - smoothstep(${fadeIn[0].toFixed(2)}, ${fadeIn[1].toFixed(2)}, rangeToFoot));` : ''}
   grainAt = vec2(here.x + 0.7 * here.z, here.y + 0.3 * here.z) / ${PATCH};`
 
 // A cut-out leaf is one sheet seen from both sides, and three.js turns its normal toward the
@@ -67,7 +69,7 @@ const SKYWARD = `#include <normal_fragment_begin>
  * the attribute that holds, for each instance, the distance from the eye in metres at which
  * nothing of it is left. `bend`, if the wind moves it, is how far (wind.js).
  */
-export function dissolving(mesh, bend = 0) {
+export function dissolving(mesh, bend = 0, fadeIn) {
   const vanish = new InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count), 1)
   mesh.geometry.setAttribute('vanish', vanish)
   // Also run on the plain material that stands in for the depth picture (occlusion.js).
@@ -75,7 +77,7 @@ export function dissolving(mesh, bend = 0) {
     shader.uniforms.grain = { value: noiseMap() }
     shader.vertexShader =
       'attribute float vanish; varying float gone; varying vec2 grainAt;\n' +
-      shader.vertexShader.replace('#include <project_vertex>', VERTEX)
+      shader.vertexShader.replace('#include <project_vertex>', vertex(fadeIn))
     shader.fragmentShader =
       'uniform sampler2D grain; varying float gone; varying vec2 grainAt;\n' +
       shader.fragmentShader.replace(
@@ -88,9 +90,13 @@ export function dissolving(mesh, bend = 0) {
     // What every lit material shares (occlusion.js) hangs on the prototype.
     MeshStandardMaterial.prototype.onBeforeCompile.call(mesh.material, shader, renderer)
     shape(shader)
-    if (mesh.material.alphaTest > 0)
+    // Both sides of a solid blade share the tuft's skyward normal for diffuse light.
+    if (mesh.material.defines.BLADE)
+      shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>',
+        '#include <normal_fragment_begin>\n  normal *= faceDirection;')
+    else if (mesh.material.alphaTest > 0)
       shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', SKYWARD)
   }
-  mesh.material.customProgramCacheKey = () => `dissolving ${bend}`
+  mesh.material.customProgramCacheKey = () => `dissolving ${bend} ${fadeIn ?? ''}`
   return vanish
 }

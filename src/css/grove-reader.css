@@ -1,0 +1,53 @@
+/* The sheet a page of the grove is read on (src/js/grove/reader.js): the
+   desk's paper and ink, over the forest. */
+@font-face {
+  font-family: "CMU Serif";
+  src: url("../assets/fonts/cmu-serif/cmu-serif-500-roman.woff2") format("woff2");
+  font-display: swap;
+}
+
+.grove-reader {
+  padding: 0;
+  border: 0;
+  background: none;
+  max-width: min(40rem, 92vw);
+  max-height: 88dvh;
+  overflow: visible;
+  /* A finger moves the text up and down and nothing else. */
+  touch-action: pinch-zoom;
+}
+.grove-reader::backdrop { background: rgba(30, 22, 8, 0.45); }
+
+.grove-sheet {
+  box-sizing: border-box;
+  max-height: 88dvh;
+  overflow: hidden auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  padding: 2.4rem 2.8rem 1.6rem;
+  background: #e6d9b8 center / cover;
+  color: #1a1508;
+  font: 1.1rem/1.6 "CMU Serif", Georgia, serif;
+  box-shadow: -0.5rem 0.8rem 1.6rem rgba(0, 0, 0, 0.45);
+  rotate: -0.6deg;
+  /* A browser's default scrollbar is a white strip down the paper's edge. */
+  scrollbar-width: thin;
+  scrollbar-color: #9c8a60 transparent;
+}
+.grove-prose :first-child { margin-top: 0; }
+.grove-prose ul { padding-left: 1.2em; }
+.grove-prose a { color: inherit; text-underline-offset: 0.15em; }
+.grove-prose a:hover { color: #14606f; }
+.grove-prose img { max-width: 100%; }
+
+.grove-sheet form { margin-top: 1.4rem; text-align: right; }
+.grove-sheet button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-style: italic;
+  cursor: pointer;
+}
+.grove-sheet button:hover { text-decoration: underline; }

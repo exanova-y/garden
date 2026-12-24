@@ -5,6 +5,13 @@ body {
   /* The forest's haze, shown until the first frame is drawn. */
   background: #e8dcc6;
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Safari on a phone slides even a page that has nothing to scroll, unless it is fixed. */
+body {
+  position: fixed;
+  inset: 0;
 }
 
 canvas {
@@ -18,4 +25,109 @@ canvas {
 
 canvas:active {
   cursor: grabbing;
+}
+
+/* Out of sight until the keyboard reaches it. */
+.ways {
+  position: absolute;
+  z-index: 1;
+  padding: 0.4rem 0.9rem;
+  background: #e6d9b8;
+  font: italic 1rem Georgia, serif;
+}
+
+.ways:not(:focus-within) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.ways a {
+  color: #1a1508;
+}
+
+/* Phones get one still view (HANDHELD in bands.js), so they are told of the rest. */
+.sign {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .sign {
+    display: block;
+    position: absolute;
+    top: calc(env(safe-area-inset-top) + 0.9rem);
+    left: 50%;
+    translate: -50%;
+    rotate: -0.6deg;
+    margin: 0;
+    padding: 0.4rem 0.9rem;
+    background: #e6d9b8;
+    color: #1a1508;
+    font: italic 0.95rem/1.4 Georgia, serif;
+    white-space: nowrap;
+    box-shadow: -0.2rem 0.3rem 0.7rem rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+  }
+}
+
+.woodland-view {
+  position: absolute;
+  inset: 0;
+  touch-action: pinch-zoom;
+  user-select: none;
+  background: #e8dcc6;
+  cursor: grab;
+}
+
+.woodland-view:active {
+  cursor: grabbing;
+}
+
+.woodland-cube {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+}
+
+.woodland-cube > div {
+  position: absolute;
+  /* A pixel of overlap covers subpixel cracks along the edges. */
+  inset: calc(-1 * var(--radius) - 0.5px) auto auto calc(-1 * var(--radius) - 0.5px);
+  width: calc(2 * var(--radius) + 1px);
+  height: calc(2 * var(--radius) + 1px);
+  backface-visibility: hidden;
+  background: url('/assets/woodland/panorama/preview.jpg') no-repeat center / 100% auto;
+  pointer-events: none;
+}
+
+.woodland-cube > div img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.woodland-print {
+  position: absolute;
+  pointer-events: none;
+  backface-visibility: hidden;
+  mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent),
+    linear-gradient(transparent, black 24px, black calc(100% - 24px), transparent);
+  mask-composite: intersect;
+}
+
+.ground-tile {
+  position: absolute;
+}
+
+.woodland-status:not(:empty) {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.45rem 0.9rem;
+  color: #1a1508;
+  background: #e6d9b8;
+  font: italic 1rem Georgia, serif;
+  box-shadow: 0 0.2rem 0.6rem #0005;
+  pointer-events: none;
 }

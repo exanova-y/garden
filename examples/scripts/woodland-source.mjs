@@ -21,7 +21,7 @@ import { MeshoptSimplifier } from 'meshoptimizer'
 import assimp from 'assimpjs'
 import sharp from 'sharp'
 import { bled, cutOut, rounded, spray } from './woodland-leaves.mjs'
-import { cleared, copied, lengthened, mirrored } from './woodland-shape.mjs'
+import { cleared, copied, lengthened, mirrored, twigless } from './woodland-shape.mjs'
 import { releafed } from './woodland-releaf.mjs'
 import { resprayed } from './woodland-respray.mjs'
 import { SOURCES } from './woodland-sources.mjs'
@@ -38,29 +38,31 @@ if (!source)
     `usage: woodland-source.mjs <${Object.keys(SOURCES).join('|')}> [downloads] [scratch]`,
   )
 
-/** The folder the model and its maps are read from: the downloads, or the archive unpacked. */
+/** The folder the model and its maps are read from: the downloads, or the archives unpacked. */
 async function unpacked() {
   if (!source.archive) return downloads
-  // A new, empty folder per archive; entries that would land outside it are refused.
+  // A new, empty folder per species; entries that would land outside it are refused.
   const into = resolve(scratch, `${species}-archive`)
   await rm(into, { recursive: true, force: true })
   await mkdir(into, { recursive: true })
-  if (source.archive.endsWith('.zip')) {
-    // unzip itself refuses entries that would land outside the folder.
-    execFileSync('unzip', ['-q', join(downloads, source.archive), '-d', into])
-    return into
-  }
-  // The package's ES build does not resolve under Node, its CommonJS build does.
-  const { createExtractorFromData } = createRequire(import.meta.url)('node-unrar-js')
-  const data = await readFile(join(downloads, source.archive))
-  const extractor = await createExtractorFromData({ data: Uint8Array.from(data).buffer })
-  for (const { fileHeader, extraction } of extractor.extract().files) {
-    const to = resolve(into, fileHeader.name)
-    if (!to.startsWith(into + sep))
-      throw new Error(`${source.archive}: ${fileHeader.name} leaves the folder`)
-    if (fileHeader.flags.directory) continue
-    await mkdir(dirname(to), { recursive: true })
-    await writeFile(to, extraction)
+  for (const archive of [source.archive, source.maps].filter(Boolean)) {
+    if (archive.endsWith('.zip')) {
+      // unzip itself refuses entries that would land outside the folder.
+      execFileSync('unzip', ['-q', join(downloads, archive), '-d', into])
+      continue
+    }
+    // The package's ES build does not resolve under Node, its CommonJS build does.
+    const { createExtractorFromData } = createRequire(import.meta.url)('node-unrar-js')
+    const data = await readFile(join(downloads, archive))
+    const extractor = await createExtractorFromData({ data: Uint8Array.from(data).buffer })
+    for (const { fileHeader, extraction } of extractor.extract().files) {
+      const to = resolve(into, fileHeader.name)
+      if (!to.startsWith(into + sep))
+        throw new Error(`${archive}: ${fileHeader.name} leaves the folder`)
+      if (fileHeader.flags.directory) continue
+      await mkdir(dirname(to), { recursive: true })
+      await writeFile(to, extraction)
+    }
   }
   return into
 }
@@ -182,7 +184,7 @@ async function assembled(dir, level) {
       for (const original of node.getMesh().listPrimitives()) {
         if (!skins.has(original.getMaterial())) continue
         const skin = skins.get(original.getMaterial())
-        const { spray: thicker, trim, smooth, tile } = skin
+        const { spray: thicker, trim, smooth, tile, twigs } = skin
         const primitive = copied(original).setMaterial(skin.fresh)
         if (thicker?.[level]) spray(document, primitive, { ...thicker[level], seed })
         transformPrimitive(primitive, node.getWorldMatrix())
@@ -191,7 +193,8 @@ async function assembled(dir, level) {
           const uv = primitive.getAttribute('TEXCOORD_0')
           const [left, top, wide, tall] = tile.map((v, k) => v / source.atlas[k % 2])
           for (let i = 0; i < uv.getCount(); i++) {
-            const [u, v] = uv.getElement(i, [])
+            // Held inside the tile: a UV a hair outside it would show the tile's neighbour.
+            const [u, v] = uv.getElement(i, []).map((value) => Math.min(1, Math.max(0, value)))
             uv.setElement(i, [left + u * wide, top + v * tall])
           }
         }
@@ -201,7 +204,8 @@ async function assembled(dir, level) {
             primitive.setAttribute(name, null)
         // Sprayed cards come back as loose triangles; welding shares their corners again.
         if (smooth) primitive.setAttribute('NORMAL', null)
-        if (trim || smooth || mirror || thicker?.[level]) weldPrimitive(primitive)
+        if (trim || smooth || mirror || twigs || thicker?.[level]) weldPrimitive(primitive)
+        if (twigs) twigless(primitive, twigs[level])
         if (smooth) rounded(document, primitive)
         if (trim) {
           // A thousandth of the tree's size: twigs lose sides, the trunk keeps its outline.

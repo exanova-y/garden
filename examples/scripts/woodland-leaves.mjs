@@ -19,8 +19,13 @@ export async function cutOut(colour, opacity, edge, tall = edge) {
   return { data, info: { width: edge, height: tall, channels: 4 } }
 }
 
-/** A primitive's cards: its triangles' corners, grouped where triangles share a point. */
-function cards(at, corners) {
+/**
+ * A primitive's cards: its triangles' corners, grouped where triangles share a point.
+ * Points count as shared within a hundred-thousandth of the primitive's size: some
+ * exports write a leaf's triangles far apart, their common corners a rounding apart.
+ */
+export function cards(at, corners) {
+  const step = Math.max(...at.getMax([]).map((v, k) => v - at.getMin([])[k])) * 1e-5
   const group = Int32Array.from(corners, (_, c) => c)
   const find = (c) => {
     while (group[c] !== c) c = group[c] = group[group[c]]
@@ -28,7 +33,10 @@ function cards(at, corners) {
   }
   const seen = new Map()
   corners.forEach((i, c) => {
-    const key = at.getElement(i, []).join()
+    const key = at
+      .getElement(i, [])
+      .map((v) => Math.round(v / step))
+      .join()
     if (seen.has(key)) group[find(c)] = find(seen.get(key))
     else seen.set(key, c)
     if (c % 3) group[find(c)] = find(c - 1)
@@ -43,24 +51,83 @@ function cards(at, corners) {
 }
 
 /**
+ * A modelled leaf as one flat card of two triangles, lying where the leaf lay and
+ * showing the same patch of its map: position fitted as a plane over the leaf's UVs
+ * (least squares), then read off at the corners of the UVs' box. A leaf a hand long
+ * needs no more, and sixteen triangles a leaf is eight times fewer leaves.
+ */
+function flattened(points, coords, facing) {
+  const n = points.length
+  const mean = (list, k) => list.reduce((sum, p) => sum + p[k], 0) / n
+  const [mu, mv] = [mean(coords, 0), mean(coords, 1)]
+  const middle = [0, 1, 2].map((k) => mean(points, k))
+  let [suu, suv, svv] = [0, 0, 0]
+  const [su, sv] = [
+    [0, 0, 0],
+    [0, 0, 0],
+  ]
+  points.forEach((p, i) => {
+    const [du, dv] = [coords[i][0] - mu, coords[i][1] - mv]
+    suu += du * du
+    suv += du * dv
+    svv += dv * dv
+    for (let k = 0; k < 3; k++) {
+      su[k] += (p[k] - middle[k]) * du
+      sv[k] += (p[k] - middle[k]) * dv
+    }
+  })
+  const det = suu * svv - suv * suv || 1
+  const along = [0, 1, 2].map((k) => (su[k] * svv - sv[k] * suv) / det)
+  const across = [0, 1, 2].map((k) => (sv[k] * suu - su[k] * suv) / det)
+  const [u0, u1] = [Math.min(...coords.map((c) => c[0])), Math.max(...coords.map((c) => c[0]))]
+  const [v0, v1] = [Math.min(...coords.map((c) => c[1])), Math.max(...coords.map((c) => c[1]))]
+  const corner = (u, v) => ({
+    point: [0, 1, 2].map((k) => middle[k] + along[k] * (u - mu) + across[k] * (v - mv)),
+    coord: [u, v],
+    normal: facing,
+  })
+  const [a, b, c, d] = [corner(u0, v0), corner(u1, v0), corner(u1, v1), corner(u0, v1)]
+  // Wound to face the way the leaf did.
+  const [e, g] = [b, d].map((q) => q.point.map((v, k) => v - a.point[k]))
+  const out = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]
+  const front = out[0] * facing[0] + out[1] * facing[1] + out[2] * facing[2] >= 0
+  return front ? [a, b, c, a, c, d] : [a, c, b, a, d, c]
+}
+
+/**
  * Thickens or thins a crown made of leaf cards. A share `keep` of the cards stay; each
  * is grown about its middle by `grow` and joined by `copies` more, tilted up to a third
  * of a turn and moved about a card's width away. A download's crown may be as thin as
  * a stylised render wants (the maple), or denser than the woodland can draw eighty
- * times (the cedar); and cards cannot be simplified, only left out.
+ * times (the cedar); and cards cannot be simplified, only left out. `flat` makes each
+ * modelled leaf one card first.
  */
-export function spray(document, primitive, { grow = 1, copies = 0, keep = 1, seed = 7 }) {
+export function spray(document, primitive, { grow = 1, copies = 0, keep = 1, seed = 7, flat }) {
   const [at, normal, uv] = ['POSITION', 'NORMAL', 'TEXCOORD_0'].map((name) =>
     primitive.getAttribute(name),
   )
-  const corners =
+  const order =
     primitive.getIndices()?.getArray() ?? Array.from({ length: at.getCount() }, (_, i) => i)
   const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32
   const out = { POSITION: [], NORMAL: [], TEXCOORD_0: [] }
-  for (const card of cards(at, Array.from(corners))) {
+  for (const card of cards(at, Array.from(order))) {
     if (keep < 1 && random() > keep) continue
-    const points = card.map((i) => at.getElement(i, []))
-    const middle = [0, 1, 2].map((k) => points.reduce((sum, p) => sum + p[k], 0) / card.length)
+    let corners = card.map((i) => ({
+      point: at.getElement(i, []),
+      coord: uv.getElement(i, []),
+      normal: normal.getElement(i, []),
+    }))
+    if (flat) {
+      const facing = [0, 1, 2].map((k) => corners.reduce((sum, q) => sum + q.normal[k], 0))
+      const length = Math.hypot(...facing) || 1
+      corners = flattened(
+        corners.map((q) => q.point),
+        corners.map((q) => q.coord),
+        facing.map((v) => v / length),
+      )
+    }
+    const points = corners.map((q) => q.point)
+    const middle = [0, 1, 2].map((k) => points.reduce((sum, p) => sum + p[k], 0) / points.length)
     const reach = Math.max(...points.map((p) => Math.hypot(...p.map((v, k) => v - middle[k]))))
     for (let copy = 0; copy <= copies; copy++) {
       // Rodrigues' rotation about a random axis; the card as downloaded is not turned.
@@ -78,12 +145,12 @@ export function spray(document, primitive, { grow = 1, copies = 0, keep = 1, see
         ]
       }
       const shift = [0, 1, 2].map(() => (copy ? (random() * 2 - 1) * reach * 1.4 : 0))
-      card.forEach((i, j) => {
-        const arm = turned(points[j].map((v, k) => (v - middle[k]) * grow))
+      for (const corner of corners) {
+        const arm = turned(corner.point.map((v, k) => (v - middle[k]) * grow))
         out.POSITION.push(...arm.map((v, k) => v + middle[k] + shift[k]))
-        out.NORMAL.push(...turned(normal.getElement(i, [])))
-        out.TEXCOORD_0.push(...uv.getElement(i, []))
-      })
+        out.NORMAL.push(...turned(corner.normal))
+        out.TEXCOORD_0.push(...corner.coord)
+      }
     }
   }
   const buffer = document.getRoot().listBuffers()[0]

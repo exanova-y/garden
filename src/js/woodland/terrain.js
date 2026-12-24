@@ -17,11 +17,16 @@ import {
 import { CELL, CLEARING, LAND, PERIOD } from '../grove/relief.js'
 import { falloffGlsl } from './falloff.js'
 import { N, pieces, placed } from './rings.js'
+import { AGES } from './tint.js'
 
 /** Metres between points at levels 0, 1 and 2; the last reaches past the fog (bands.js). */
 export const LEVELS = [CELL, 2 * CELL, 4 * CELL]
 const BLEND = (N - 1) / 10 // cells inside a level's edge over which it becomes the coarser one
 const BUMPS = 60 // metres from the eye at which the photograph's relief has faded out (falloff.js)
+// Past where turf is sown (sward.js) the dirt takes the grass's colours, or from a height the
+// meadow would end in a line: metres over which it turns, how far, and how much darker than a
+// lit blade, since blades shade one another and flat ground does not.
+const MEADOW = { from: 36, to: 55, share: 0.9, shade: 0.6 }
 const TILE = 3 // metres the floor's photograph covers (Poly Haven forest_ground_06)
 
 /** Height in red, its slope along x and z in green and blue: one period, a point a cell. */
@@ -92,6 +97,18 @@ const LEAN = `${CLEAR}
     vec2 slope = here.gb * risen(landAt) + here.r * 6.0 * t * (1.0 - t) / ${float(CLEARING.full - CLEARING.level)} * away / d;
     return normalize((viewMatrix * vec4(-slope.x, 1.0, -slope.y, 0.0)).xyz); }\n`
 
+const vec3 = (rgb) => `vec3(${rgb.map(float).join(', ')})`
+// The height map, read at two scales, stands in for the drifts of age (tint.js): patches
+// tens of metres and a few metres across, from green through to straw.
+const GRASSED = `#include <map_fragment>
+  float meadow = ${float(MEADOW.share)} * smoothstep(${float(MEADOW.from)}, ${float(MEADOW.to)}, distance(landAt, cameraPosition.xz));
+  float broad = texture2D(land, (landAt / ${float(CELL)} + 0.5) / ${float(PERIOD)}).r;
+  float fine = texture2D(land, (landAt.yx * 5.3 / ${float(CELL)} + 0.5) / ${float(PERIOD)}).r;
+  float aged = clamp(0.42 + 0.3 * broad + 0.45 * fine, 0.0, 1.0);
+  vec3 grass = mix(${vec3(AGES[0])}, ${vec3(AGES[1])}, smoothstep(0.0, 0.55, aged));
+  grass = mix(grass, ${vec3(AGES[2])}, smoothstep(0.55, 1.0, aged)) * (${float(MEADOW.shade)} + 0.12 * fine);
+  diffuseColor.rgb = mix(diffuseColor.rgb, grass, meadow);`
+
 export class Terrain {
   constructor(scene, material) {
     const land = { value: landMap() }
@@ -111,6 +128,7 @@ export class Terrain {
         shader.fragmentShader
           .replace('#include <normal_fragment_begin>', normal)
           .replace('#include <normal_fragment_maps>', RELIEF)
+          .replace('#include <map_fragment>', GRASSED)
     }
     material.customProgramCacheKey = () => 'terrain'
     const { blocks, seams, middle, trims } = pieces()

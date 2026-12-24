@@ -1,4 +1,4 @@
-// Builds a species file for the woodland (/garden/) from a downloaded tree model:
+// Builds a species file for the woodland (/) from a downloaded tree model:
 //   node examples/scripts/woodland-models.mjs <species> <source.glb> [thinned.glb]
 // writes src/assets/woodland/<species>.glb holding every tree of the source twice,
 // as nodes named "<n>|0" (as downloaded) and "<n>|1" (simplified to a quarter of its

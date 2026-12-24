@@ -1,6 +1,24 @@
-// Debug mode, /garden/?debug: the address bar follows the eye, so a view found by
+// Debug mode, /?debug: the address bar follows the eye, so a view found by
 // walking can be copied and opened again exactly (scene.js reads x, z, yaw and pitch
 // from the address). For choosing where things should stand and be seen from.
+
+// The visitor lands under the western boughs of the pine at (-3.80, -14.48), looking
+// toward the sun and up through its needles at the aspen at (-8.27, -9.04) (home.js),
+// which carries sheets. The view was chosen by walking in debug mode (vantage.js).
+const LANDING = { x: -8.76, z: -11.49, yaw: 3.652, pitch: 0.537 }
+
+export function startingView(asked) {
+  // Frame both grass samples alike, including on phones where the visitor stays put.
+  const meadow = asked.lush === 0 || asked.lush === 1
+  // The aspen stands 18° right of the gaze; on an upright screen, which is narrow,
+  // the gaze turns onto it.
+  return (aspect) => ({
+    ...LANDING,
+    yaw: meadow ? (aspect < 1 ? 3.98 : 3.78) : LANDING.yaw - (aspect < 1 ? 0.3 : 0),
+    pitch: meadow ? -0.32 : LANDING.pitch,
+    ...asked,
+  })
+}
 
 const PAUSE = 300 // milliseconds after the eye stops before the address is rewritten
 let waiting = null

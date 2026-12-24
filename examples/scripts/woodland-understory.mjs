@@ -4,6 +4,7 @@
 //   rudbeckia  black-eyed Susans put together from a scan of one flower head
 //              (woodland-understory-rudbeckia.mjs; rudbeckia-flower.zip in the downloads)
 //   grass      tufts of solid blades (woodland-understory-grass.mjs)
+//   foxtail    curved stems and bristled seed heads (woodland-understory-foxtail.mjs)
 //   turf, panicle  crossed cards of many blades, and of seed heads, from ambientCG scans
 //              Foliage001, 002, 003, 006 (woodland-understory-blades.mjs; in the downloads)
 //   leaves     patches of fallen maple leaves (woodland-understory-leaves.mjs)
@@ -20,6 +21,7 @@ import { dedup, prune, quantize, textureCompress } from '@gltf-transform/functio
 import sharp from 'sharp'
 import { clumpMap, star, stemMap, stems, stripMap, strips } from './woodland-understory-blades.mjs'
 import { tuft } from './woodland-understory-grass.mjs'
+import { foxtail, foxtailMap } from './woodland-understory-foxtail.mjs'
 import { tallGrass } from './woodland-understory-tall.mjs'
 import { leafMap, patch } from './woodland-understory-leaves.mjs'
 import { rudbeckia } from './woodland-understory-rudbeckia.mjs'
@@ -129,7 +131,7 @@ const flower = await rudbeckia(downloads, scratch, EDGE)
 const petals = skin('rudbeckia', flower.image, true)
 flower.plants.forEach((soup, n) => plant(`rudbeckia|${n + 1}`, soup, petals))
 const photographed = await strips(downloads, scratch)
-const blade = skin('grass', await stripMap(photographed), false).setDoubleSided(false)
+const blade = skin('grass', await stripMap(photographed), false)
 const card = skin('turf', await clumpMap(photographed), true)
 const heads = await stemMap(downloads, scratch)
 const head = skin('panicle', heads.image, true)
@@ -140,6 +142,8 @@ for (const n of [1, 2, 3, 4]) {
   plant(`turf|${n}`, star(n, 0.62 + 0.07 * n), card)
   plant(`panicle|${n}`, stems(n, heads.shapes, 0.62 + 0.08 * n), head)
 }
+const brush = skin('foxtail', await foxtailMap(), true)
+for (const n of [1, 2, 3]) plant(`foxtail|${n}`, foxtail(n), brush)
 const fallen = skin('fallen leaves', await leafMap(), true)
 for (const n of [1, 2, 3, 4, 5])
   plant(`leaves|${n}`, patch(n, { count: 14, spread: 0.55, size: 0.17 }), fallen)
