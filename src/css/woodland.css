@@ -27,6 +27,13 @@ canvas:active {
   cursor: grabbing;
 }
 
+/* Leaves and dust, over the picture (air.js). */
+.woodland-air {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* Out of sight until the keyboard reaches it. */
 .ways {
   position: absolute;

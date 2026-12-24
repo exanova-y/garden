@@ -21,6 +21,7 @@ import { MeshoptSimplifier } from 'meshoptimizer'
 import assimp from 'assimpjs'
 import sharp from 'sharp'
 import { bled, cutOut, rounded, spray } from './woodland-leaves.mjs'
+import { sprays, tousled } from './woodland-needles.mjs'
 import { cleared, copied, lengthened, mirrored, twigless } from './woodland-shape.mjs'
 import { releafed } from './woodland-releaf.mjs'
 import { resprayed } from './woodland-respray.mjs'
@@ -92,6 +93,7 @@ async function converted(file) {
 /** A skin's colour map as a PNG, `edge` pixels a side at most. */
 async function colourMap(dir, skin) {
   const file = join(dir, skin.colour)
+  if (skin.sprays) return sprays(file, join(dir, skin.opacity), skin.edge)
   if (skin.releaf) return RELEAF[skin.releaf](file, scratch, skin.edge)
   const within = { fit: 'inside', withoutEnlargement: true }
   if (!skin.leaf)
@@ -210,6 +212,10 @@ async function assembled(dir, level) {
         if (trim) {
           // A thousandth of the tree's size: twigs lose sides, the trunk keeps its outline.
           simplifyPrimitive(primitive, { simplifier: MeshoptSimplifier, ratio: trim, error: 0.001 })
+        }
+        if (skin.sprays) {
+          weldPrimitive(primitive) // a card is found by the corners its triangles share
+          tousled(primitive, seed)
         }
         if (mirror) mirrored(primitive)
         parts.set(skin.fresh, [...(parts.get(skin.fresh) ?? []), primitive])

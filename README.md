@@ -77,7 +77,7 @@ kept, as do the maple and aspen). To rebuild one:
   emulation to check that no GLBs or Three.js are fetched. Filter the Network
   panel by `ground-` to check tile requests. Run `node --test tests/phone.test.mjs`
   to check tile coverage, camera alignment and printed links.
-- Sunlight (`sunlight.js`): direction, colour and strength are in `SUN`, the light in the
+- Sunlight (`sunlight.js`): direction, colour and strength are in `sun.js` and `BEAM`, the light in the
   shade in `FILL`, and how much a shadow takes away in `SHADE`. Shadows are sharp within
   24 m, softer to 130 m, then fade to an even shade. [Before and after](examples/08-sunlight.jpg)
   Following [SpeedTree §4.3.2](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering),
@@ -107,8 +107,10 @@ kept, as do the maple and aspen). To rebuild one:
   under each sheet, print and cut-out lying on the ground. Darkness and width are `depth`, `reach` and `spread` in
   `TREE` and `SHEET` at the top. [Without and with](examples/06-contact-shadows.jpg)
 - Wind (`wind.js`): follows [GPU Gems 3, chapter 6](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees),
-  without its branch skeletons or trunk sway. It comes and goes by itself (`SPELL` in `scene.js`).
+  without its branch skeletons or trunk sway. It comes and goes by itself (`SPELL` in `gale.js`).
   `FORCE` sets how hard; `/?wind=0` is still, `?wind=2` twice as hard.
+- Air (`air.js`): dust in the sunlight, and a leaf now and then while the wind blows.
+  [Twenty moments of one gust, stacked](examples/40-drifting-leaves.jpg)
 - [Tree house](examples/27-treehouse.jpg), where Claude lives: [see it](http://localhost:3000/?x=-5&z=-1&yaw=-1.25&pitch=0.25).
   Walk into its ladder to climb, and into the gap at the top to come down.
   `HOUSE` in `homestead.js` places it, `LAMPS` and `PORCH` in `treehouse.js` light it and place Claude.
@@ -156,12 +158,16 @@ src/
         ├── placement.js   Bounded cache of turf and fallen leaf transforms and colours
         ├── litter.js      Fallen leaves: under which kinds they lie and their colours (SHED, FALL, BLOWN)
         ├── wind.js        Branches, leaves and plants in the wind (FORCE, LONG, BRANCH, SHAKE)
+        ├── gale.js        When it blows and which way, for the forest and the air
+        ├── air.js         Dust catching the sun, over the picture (DUST, STIR)
+        ├── flutter.js     Leaves the wind shakes loose (LEAF: `every` is how rare)
         ├── tint.js        Grass colour: patches from green to straw (AGES, JITTER)
         ├── dissolve.js    Plants fade through noise with distance (ONSET, PATCH)
         ├── ground.js      Floor, sky and fog
         ├── terrain.js     The floor: a geometry clipmap of levels 0, 1, 2 (LEVELS), heights on the GPU; grass-coloured far off (MEADOW)
         ├── rings.js       The flat blocks, seams and trims the levels are laid from
         ├── sunlight.js    The sun, its two shadow maps, and the fill light
+        ├── sun.js         Where the sun stands (no three.js)
         ├── haze.js        The sky, the sun in it, and distance fading into both
         ├── grade.js       Colour balance over the lit scene
         ├── foliage.js     Light through leaves, grass blades and foxtail bristles
@@ -239,9 +245,12 @@ tree of its own near the start.
   the close button or a tap outside puts it down. A tap on a link on a page
   still opens the link.
 - A page shows its Markdown and nothing more; no heading is added above it.
-- The pages are on the desk's paper: the Paper paper-texture shader used on
-  the home page is drawn once at load and laid under each sheet's text
-  (`src/js/grove/paper.js`). Without WebGL2 the sheets keep a flat colour.
+- The pages are weathered. Fibres and creases are the Paper paper-texture
+  shader the desk uses, run once over each written sheet at load
+  (`src/js/grove/paper.js`; without WebGL2 the sheets stay flat). Uneven edges
+  and curled corners are drawn from the page's name (`weather.js`), so each is
+  worn its own way. Their shadows fall only where there is bark behind them
+  (`contact.js`).
 - Five more piles are pinned to bark in ruled columns: two of quotes, two of
   pictures, one of cut-outs.
 - The ten hexagons hang from the branches of the tree behind and to the
@@ -306,7 +315,9 @@ src/js/grove/
 ├── heightmap.js       The height map as data, built from originals/heightmap.png
 ├── sheet.js           A text sheet drawn to a canvas texture
 ├── reader.js          A tapped page opened in full over the scene
-├── paper.js           The desk's paper shader, drawn once and laid under every sheet
+├── weather.js         Uneven edges and curled corners
+├── contact.js         Shadows of sheets on the bark behind them
+├── paper.js           The desk's paper shader, run once over each written sheet
 └── leaves.js          Instanced maple leaves and their flutter
 ```
 

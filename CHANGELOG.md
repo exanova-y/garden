@@ -2,6 +2,14 @@
 
 ## 2026-12-24
 
+- Dust drifts in the sunlight (`air.js`), brightest toward the sun by the phase function of
+  GPU Gems 2, chapter 16. The wind shakes a maple leaf loose every few seconds (`flutter.js`), none
+  in a calm. The opening picture and the live forest share one wind (`gale.js`).
+- Pines keep their needles at a distance instead of closing up into fronds (`FULL` in `foliage.js`).
+
+- [Weathered pages](examples/39-weathered-pages.jpg): the desk's Paper shader now runs through the writing on each sheet;
+  edges are uneven, corners curl, and sheets cast contact shadows on the bark behind them.
+
 - The forest is the front page (`src/index.njk`); `/garden/` redirects to it. The desk that was
   there is at `/editions/` (`src/editions.html`). `/dusk/` is gone; its pictures and pipeline are
   in [a-time-of-gifts](https://github.com/exanova-y/a-time-of-gifts), where the directory's link now goes.
@@ -224,6 +232,10 @@
 - The forest grows no maples by itself for now (`species.js` HIDDEN), for a green
   to gold palette. Ten young summer-green maples, 8-14 m, are planted by hand
   round the landing (`home.js`); page trees that were maples are drawn as aspens.
+
+- The pine's needle sprays no longer repeat overhead: one photographed spray is
+  recomposed into four, and each of the 1,558 cards has its own side, length and
+  twist (`examples/scripts/woodland-needles.mjs`).
 
 - Standing geese look up when a visitor comes within 3.5 m and settle again past
   5 m (`fauna.js`); the sitting one stays put.

@@ -1,7 +1,9 @@
 import { heap } from "./heap.js";
 import { pin } from "./bark.js";
 import { motion } from "./motion.js";
-import { curvedSheet, sheetTexture } from "./sheet.js";
+import { sheetTexture } from "./sheet.js";
+import { blankBack, bow, wornSheet } from "./weather.js";
+import { contact } from "./contact.js";
 import { shadePaper } from "./paper.js";
 import { readable } from "./reader.js";
 import { scatterLeaves } from "./leaves.js";
@@ -45,7 +47,7 @@ export async function layGround(THREE, options = {}) {
   const linked = [];
   const pages = [];
   const bookmarks = new Map();
-  let curvedGeometry;
+  const shade = contact(THREE, options.depth);
 
   function place(pose) {
     const { item, width } = pose;
@@ -69,10 +71,13 @@ export async function layGround(THREE, options = {}) {
       face.userData.item = item;
       pages.push(face);
       face.scale.set(width, 1, (width * item.height) / item.width);
-      if (pose.upright && item.bookmark) {
-        curvedGeometry ??= curvedSheet(THREE);
-        face.geometry = curvedGeometry;
-        bookmarks.set(item.bookmark, face);
+      // The worn edge is cut out of the sheet's picture (weather.js); a curled corner shows its back.
+      Object.assign(material, { alphaTest: 0.5, side: THREE.DoubleSide });
+      blankBack(material);
+      if (pose.upright) {
+        face.geometry = wornSheet(THREE, item, width);
+        shade(thing, face.scale.x, face.scale.z, -4 * bow(0.5));
+        if (item.bookmark) bookmarks.set(item.bookmark, face);
       }
     } else {
       // Square until the picture arrives and gives its true proportions.
@@ -118,6 +123,7 @@ export async function layGround(THREE, options = {}) {
           mount.visible = true;
           mount.scale.set(face.scale.x + 1.2 * scale, 1, depth + 2.2 * scale);
           mount.position.z = 0.5 * scale;
+          if (pose.upright) shade(thing, mount.scale.x, mount.scale.z).position.z = mount.position.z;
         }
         options.changed?.(face.castShadow);
       });
@@ -142,11 +148,13 @@ export async function layGround(THREE, options = {}) {
     const spot = hit.object.userData.links.find(link => across >= link.left && across <= link.right && down >= link.top && down <= link.bottom);
     return spot ? spot.href : null;
   };
-  readable(ground, pages, shaded);
+  readable(ground, pages, shaded?.blank);
   ground.update = motion(THREE, litter, swinging, centre, radius);
   // Keep the first sheets, their hit targets and their bookmarks alive as other trunks arrive.
-  if (waiting.length) ground.finish = () => {
+  if (!waiting.length) shaded?.dispose();
+  else ground.finish = () => {
     pin(waiting.splice(0), bark).forEach(place);
+    shaded?.dispose();
     ground.update = motion(THREE, litter, swinging, centre, radius);
   };
   return ground;

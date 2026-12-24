@@ -5,10 +5,9 @@
 // all its cascades whenever the head turns, which this many leaves cannot afford.
 import { DirectionalLight, HemisphereLight, Matrix4, ShaderChunk, Vector3 } from 'three'
 import { BANDS, HANDHELD } from './bands.js'
+import { SUNWARD } from './sun.js'
 
-const SUN = {
-  azimuth: 150, // compass degrees, with -z as north: behind the visitor's right shoulder, onto the notes they face
-  elevation: 34, // degrees above the horizon: a late fall morning in Waterloo
+const BEAM = {
   colour: '#ffdfae',
   strength: 5,
 }
@@ -30,13 +29,8 @@ const LOCAL = 1
 const DISTANT = 2
 const SHIFT = 2 // metres, within the near map's 4.3 m blend zone
 
-const RAD = Math.PI / 180
 /** From the ground toward the sun. */
-export const TOWARD = new Vector3(
-  Math.sin(SUN.azimuth * RAD) * Math.cos(SUN.elevation * RAD),
-  Math.sin(SUN.elevation * RAD),
-  -Math.cos(SUN.azimuth * RAD) * Math.cos(SUN.elevation * RAD),
-)
+export const TOWARD = new Vector3(...SUNWARD)
 
 // Every lit material reads its sunlight here, so one change serves all of them. Light 0 is
 // the sun; light 1 gives no light and only carries the wide map.
@@ -63,7 +57,7 @@ function patch() {
 }
 
 function beam(strength, { radius, texels, bias, normalBias }) {
-  const light = new DirectionalLight(SUN.colour, strength)
+  const light = new DirectionalLight(BEAM.colour, strength)
   light.position.copy(TOWARD).multiplyScalar(STANDOFF)
   light.castShadow = true
   Object.assign(light.shadow, { bias, normalBias, intensity: SHADE })
@@ -90,7 +84,7 @@ function centre(light, { radius, texels }, eye) {
 export class Sunlight {
   constructor(scene) {
     patch()
-    this.near = beam(SUN.strength, NEAR)
+    this.near = beam(BEAM.strength, NEAR)
     this.wide = beam(0, WIDE)
     this.lastSwing = -Infinity
     this.near.shadow.camera.layers.set(LOCAL)

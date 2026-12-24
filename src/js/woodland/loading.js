@@ -12,7 +12,8 @@ import { hold } from './wind.js'
 const FIRST = ['pine', 'aspen']
 const PILES = { centre: [0, -1.5], radius: 4 }
 
-export async function landing(scene, renderer, world, invalidate) {
+/** `depth` is the picture of what is near (occlusion.js), for the sheets' shadows on bark. */
+export async function landing(scene, renderer, world, invalidate, depth) {
   const census = new Census(scene)
   const kinds = {}
   const umbra = new Umbra(scene, kinds)
@@ -40,6 +41,7 @@ export async function landing(scene, renderer, world, invalidate) {
   await plant(FIRST)
   const pages = grove.then((module) => module?.layGround(THREE, {
     ...PILES,
+    depth,
     available: (tree) => Boolean(kinds[tree.kind]),
     changed(casts) {
       if (casts) world.sunlight.near.shadow.needsUpdate = true

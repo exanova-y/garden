@@ -1,5 +1,6 @@
 // Desktop only. Looking and reading stay in the panorama. Track keys through
 // the download so the walker inherits the keys still held, even after a turn.
+import { breathe } from './air.js'
 import { physical, TURN, USED } from './controls.js'
 
 export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
@@ -10,6 +11,7 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
   let frame = 0
   let intent
   let walker
+  let camera
   const status = document.createElement('span')
   status.className = 'woodland-status'
   status.setAttribute('role', 'status')
@@ -34,6 +36,8 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
     status.remove()
     canvas.inert = false
     walker.enter(look(), held, intent)
+    const { position, rotation } = camera
+    breathe(() => ({ x: position.x, y: position.y, z: position.z, yaw: rotation.y, pitch: rotation.x }))
     viewport.style.pointerEvents = 'none'
     // Let the live camera submit the inherited pose before revealing the canvas.
     requestAnimationFrame(() => {
@@ -59,7 +63,7 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
       }
       const scene = await import('./scene.js')
       await scene.sheets
-      walker = scene.step
+      ;({ step: walker, camera } = scene)
       enter()
     } catch (error) {
       console.warn('Cannot start the walk', error)

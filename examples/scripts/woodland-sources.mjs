@@ -196,6 +196,7 @@ export const SOURCES = {
         opacity: 'PineTree/Textures/Opacity Pine 2.png',
         edge: LEAVES,
         leaf: true,
+        sprays: true, // seen from right beneath: no two cards alike (woodland-needles.mjs)
       },
     ],
   },

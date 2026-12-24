@@ -19,6 +19,7 @@ const GLOSS = {
 }
 // Leaves shrink in the small copies of their picture; each halving gives this much back.
 const REGAIN = 0.2
+const FULL = 1.4 // the same for needles, once each is finer than a pixel: more closes them into fronds
 
 const f = (n) => n.toFixed(3)
 
@@ -76,9 +77,17 @@ const EDGE = `
 #if defined( USE_ALPHATEST ) && defined( LEAF )
   #ifdef USE_MAP
   ${regain('map', 'vMapUv')}
+  #ifdef NEEDLE
+  // Too fine for that: far off they would close up into fronds. The mean alpha is the share of
+  // a pixel they cover, which is what alpha to coverage wants.
+  float covered = diffuseColor.a, fine = smoothstep( 0.5, 2.0, halvings );
+  #endif
   diffuseColor.a *= regained;
   #endif
   diffuseColor.a = saturate( ( diffuseColor.a - alphaTest ) / max( fwidth( diffuseColor.a ), 1e-4 ) + 0.5 );
+  #if defined( NEEDLE ) && defined( USE_MAP )
+  diffuseColor.a = mix( diffuseColor.a, min( 1.0, ${f(FULL)} * covered ), fine );
+  #endif
   if ( diffuseColor.a == 0.0 ) discard;
 #else
 ${ShaderChunk.alphatest_fragment}
@@ -92,6 +101,7 @@ export function leafy(material) {
   const { strength, dull } = GLOSS
   const gloss = strength * (dull.plants.test(material.name) ? dull.share : 1)
   material.defines = { ...material.defines, LEAF: f(gloss) }
+  if (/needle/i.test(material.name)) material.defines.NEEDLE = ''
   material.alphaToCoverage = true
   return material
 }

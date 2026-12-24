@@ -4,8 +4,8 @@ import { getShaderColorFromString } from "./vendor/paper-shaders/get-shader-colo
 import { getShaderNoiseTexture } from "./vendor/paper-shaders/get-shader-noise-texture.js";
 
 // Tuned at shaders.paper.design/paper-texture. The image and a seed are added
-// per sheet.
-const texture = {
+// per sheet. The forest's sheets start from the same (src/js/grove/paper.js).
+export const texture = {
   u_fit: 1,
   u_scale: 0.9,
   u_rotation: 0,

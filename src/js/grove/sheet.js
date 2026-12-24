@@ -1,25 +1,10 @@
 // A homepage sheet as a texture: the opening lines of its Markdown, links
 // underlined, on the desk's paper colour (--sheet in src/css/garden.css).
-import { layPaper } from "./paper.js";
+import { seedOf, wearEdges } from "./weather.js";
 
 const PAPER = "#e6d9b8";
 const INK = "#1a1508"; // darker than the desk's ink: sunlit paper in the scene washes thin strokes out
 const SERIF = '"CMU Serif", Georgia, serif';
-
-// The two foreground sheets share one grid. Keep the printed coordinates
-// intact so a ray through the curled corner still reaches the correct word.
-export function curvedSheet(THREE) {
-  const sheet = new THREE.PlaneGeometry(1, 1, 8, 12).rotateX(-Math.PI / 2);
-  const p = sheet.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const z = p.getZ(i);
-    const curl = Math.max(0, (x + z - 0.7) / 0.3) ** 2;
-    p.setXYZ(i, x - 0.015 * curl, -0.11 * x * x + 0.045 * curl, z - 0.02 * curl);
-  }
-  sheet.computeVertexNormals();
-  return sheet;
-}
 
 function wrap(pen, text, width) {
   const lines = [];
@@ -60,18 +45,6 @@ export function sheetTexture(THREE, { name, text, width, height, links = [], boo
   const pen = canvas.getContext("2d");
   pen.fillStyle = PAPER;
   pen.fillRect(0, 0, canvas.width, canvas.height);
-  if (paper) {
-    // The desk's shaded paper (paper.js), a different piece of it for each sheet.
-    layPaper(pen, paper, [...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0));
-  } else {
-    // Foxing: a few hundred faint specks keep the sheet from reading as flat colour.
-    pen.fillStyle = "rgba(90, 64, 26, 0.07)";
-    for (let i = 0; i < 500; i++) {
-      const x = (i * 197) % canvas.width;
-      const y = (i * 331) % canvas.height;
-      pen.fillRect(x, y, 2 + (i % 3), 2 + (i % 2));
-    }
-  }
   pen.fillStyle = INK;
   const margin = bookmark ? 40 : 46;
   let y = margin + 26;
@@ -110,6 +83,9 @@ export function sheetTexture(THREE, { name, text, width, height, links = [], boo
     if (title) pen.font = body;
     y += title ? 46 : leading;
   }
+  // Fibres and creases go through the writing (paper.js), then the edges wear.
+  paper?.press(canvas, seedOf(name));
+  wearEdges(pen, name);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;

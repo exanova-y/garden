@@ -5,6 +5,7 @@ import { HANDHELD } from './bands.js'
 import './grade.js'
 import { Fauna } from './fauna.js'
 import { Footing } from './footing.js'
+import { blow, gale } from './gale.js'
 import { lay } from './ground.js'
 import { landing } from './loading.js'
 import { loadProps } from './models.js'
@@ -49,11 +50,7 @@ let panorama = null // a phone's
 // nor does a phone: a frame is millions of triangles, so there it is drawn once and kept.
 const STILL = HANDHELD || matchMedia('(prefers-reduced-motion: reduce)').matches
 const BLOW = STILL ? 0 : (asked.wind ?? 1)
-// Seconds a wind lasts and the calm after it, each drawn anew between these; in a calm a
-// still view costs nothing.
-const SPELL = { wind: [25, 45], calm: [10, 20] }
 const EASY = 1000 / 30 - 4 // milliseconds between frames while nothing but the wind moves
-let gale = 0
 let drawn = 0
 let elapsed = 0 // seconds of grove motion, which slows and stops with the wind
 
@@ -100,7 +97,7 @@ function fit() {
 }
 new ResizeObserver(fit).observe(canvas)
 
-const { census, umbra, pages: sheets, rest } = await landing(scene, renderer, world, invalidate)
+const { census, umbra, pages: sheets, rest } = await landing(scene, renderer, world, invalidate, occlusion.depth.depthTexture)
 const { distant } = census
 let sward = null
 const plants = new THREE.Group()
@@ -178,7 +175,7 @@ function frame(now) {
   }
   const planted = Boolean(sward?.update(camera.position))
   if (stale && piles) umbra.lay(piles)
-  const blowing = wind(seconds, gale)
+  const blowing = wind(seconds, BLOW * gale.up)
   elapsed += seconds * Math.min(1, blowing)
   const motion = blowing > 0 && piles?.update(elapsed, camera)
   if (motion?.sway) world.sunlight.swing(elapsed)
@@ -209,14 +206,8 @@ canvas.addEventListener('webglcontextrestored', () => {
 })
 ready = true
 invalidate()
-/** From calm to wind or back, and again when that is over. */
-function shift() {
-  gale = gale ? 0 : BLOW
-  const [least, most] = gale ? SPELL.wind : SPELL.calm
-  setTimeout(shift, 1000 * (least + (most - least) * Math.random()))
-  wake()
-}
-if (BLOW > 0) shift()
+// In a calm (gale.js) a still view costs nothing.
+if (BLOW > 0) blow(wake)
 wake()
 
 // Do not photograph a partial forest and then discard its GPU buffers.

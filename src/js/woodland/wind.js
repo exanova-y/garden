@@ -6,17 +6,14 @@
 import { MeshStandardMaterial, Vector2 } from 'three'
 import { BANDS } from './bands.js'
 import { falloffGlsl } from './falloff.js'
+import { ease, TOWARD } from './gale.js'
 
 const FORCE = 0.12 // how hard it blows: scales every movement below
-const TOWARD = [0.86, 0.5] // the way it blows, x and z, of length 1
 const SPEED = 5 // metres a second at which gusts travel
 const LONG = 60 // metres from one gust to the next
 const BRANCH = 0.09 // radians a branch swings
 const SHAKE = 0.05 // metres a leaf moves on its twig
 const REACH = BANDS[0] // metres to a tree at which it is still: its model changes there
-const RISE = 4 // seconds in which the wind gets up, and
-const FALL = 3 // in which it dies down
-const DROP = 0.07 // strength also lost each second, or the last of it, too weak to see, would take 15
 
 const air = { value: new Vector2(0, 0) } // seconds, and strength from 0 (still) to 1
 const held = { value: new Vector2(1e9, 1e9) } // foot of the tree whose low boughs carry things
@@ -116,9 +113,7 @@ export const hold = ({ x, z }) => held.value.set(x, z)
  */
 export function wind(seconds, strength) {
   const now = air.value
-  const gap = strength - now.y
-  now.y += gap * (1 - Math.exp(-seconds / (gap > 0 ? RISE : FALL)))
-  if (gap < 0) now.y = Math.max(strength, now.y - DROP * seconds)
+  now.y = ease(now.y, strength, seconds)
   if (now.y > 0) now.x += seconds
   return now.y
 }

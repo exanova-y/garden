@@ -7,7 +7,8 @@ import { CELL, heightAt } from "../src/js/grove/relief.js";
 import { pin } from "../src/js/grove/bark.js";
 import { sway } from "../src/js/grove/hang.js";
 import { arrange, heap } from "../src/js/grove/heap.js";
-import { curvedSheet, sheetTexture } from "../src/js/grove/sheet.js";
+import { sheetTexture } from "../src/js/grove/sheet.js";
+import { wornSheet } from "../src/js/grove/weather.js";
 
 const grove = createRequire(import.meta.url)("../data/grove.js")();
 const items = grove.piles.flatMap(pile => pile.things);
@@ -163,21 +164,21 @@ test("the quote about hexagons is pinned to the hexagons' tree", () => {
 test("the bookshelf and Tools sheets have feather bookmarks and keep their printed UVs when bent", () => {
   for (const sheet of grove.piles.flatMap(pile => pile.things).filter(thing => ["shelves", "tools"].includes(thing.name))) {
     assert.ok(items.some(item => item.name === sheet.bookmark && item.kind === "object"));
-  }
-  const { position, uv } = curvedSheet(THREE).attributes;
-  assert.ok(position.count > 4);
-  for (let i = 0; i < position.count; i++) {
-    assert.ok(Math.abs(position.getX(i) + 0.5 - uv.getX(i)) < 0.02);
-    assert.ok(Math.abs(0.5 - position.getZ(i) - uv.getY(i)) < 0.03);
+    const { position, uv } = wornSheet(THREE, sheet).attributes;
+    assert.ok(position.count > 4);
+    for (let i = 0; i < position.count; i++) {
+      assert.ok(Math.abs(position.getX(i) + 0.5 - uv.getX(i)) < 0.02);
+      assert.ok(Math.abs(0.5 - position.getZ(i) - uv.getY(i)) < 0.03);
+      // The feather lies on the upper right corner, so that one stays down.
+      if (uv.getX(i) > 0.75 && uv.getY(i) > 0.75) assert.ok(position.getY(i) < 0.005);
+    }
   }
 });
 
 test("a wrapped link is tappable on each line without linking adjacent text", t => {
-  const pen = {
-    fillRect() {}, fillText() {}, strokeText() {},
-    measureText: text => ({ width: text.length * 40 }),
-  };
+  // Every stroke of the pen but the measuring of text is let pass.
   const canvas = { getContext: () => pen };
+  const pen = new Proxy({ canvas, measureText: text => ({ width: text.length * 40 }) }, { get: (own, key) => own[key] ?? (() => {}) });
   globalThis.document = { createElement: () => canvas };
   t.after(() => { delete globalThis.document; });
   const link = { label: "one two three", href: "https://example.org/" };
@@ -239,4 +240,15 @@ test("on a tree that leans and bows, sheets clear the bark and nothing hangs bef
       assert.ok(ahead(pose) < ahead(quote) || Math.abs(aside(pose) - aside(quote)) > (pose.width + quote.width) / 2, `${pose.item.name} hangs before the quote`);
     }
   }
+});
+
+test("pages are worn each in its own way, the same on every visit, with their lower corners lifted", () => {
+  const lifts = grove.piles.flatMap(pile => pile.things).filter(thing => thing.kind === "paper").map(page => {
+    const { position } = wornSheet(THREE, page, 0.6).attributes;
+    assert.deepEqual([...wornSheet(THREE, page, 0.6).attributes.position.array], [...position.array]);
+    const corner = position.getY(position.count - 1);
+    assert.ok(corner > 0 && corner < 0.06, `${page.name} curls ${corner}`);
+    return corner.toFixed(4);
+  });
+  assert.ok(new Set(lifts).size > lifts.length * 0.8);
 });

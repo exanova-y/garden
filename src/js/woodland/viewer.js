@@ -1,6 +1,7 @@
 // A visitor can turn in any direction from the landing. CSS supplies the lens,
 // so the browser can keep the six images on the compositor between gestures.
 import { read } from '../grove/reader.js'
+import { breathe } from './air.js'
 import { detail, direction, faces, faceSize, focal, sheetAt, visibleFaces } from './cube.js'
 import { DRAG, MAX_PITCH, PAN, TAP } from './controls.js'
 import { exploration } from './enter.js'
@@ -54,6 +55,7 @@ function fit() {
   turn()
 }
 fit()
+breathe(() => ({ ...view, y: 0 }))
 const observer = new ResizeObserver(fit)
 observer.observe(viewport)
 function rotate(dx, dy) {
