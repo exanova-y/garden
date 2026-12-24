@@ -1,0 +1,35 @@
+{
+  "icons": [
+    ["quill", "Writings", "/writing/"],
+    ["armillary", "Experiments", "/writing/lab-notebook/"],
+    ["globe", "Shenzhen", "/walk/"],
+    ["butterfly-case", "My Desk", "/"],
+    ["compass", "Site Map", "/archive/"],
+    ["crow", "About Me", "/about/"]
+  ],
+  "elsewhere": [
+    ["Curius", "https://curius.app/escapefromtheallocations"],
+    ["Are.na", "https://are.na/escape-from-the-allocations"],
+    ["Substack", "https://feralscholars.substack.com/"],
+    ["GitHub", "https://github.com/exanova-y"],
+    ["E-mail", "mailto:yoyoyuan1729@gmail.com"]
+  ],
+  "pictures": [
+    ["desk/above-eternal-peace", "A Time of Gifts", "/dusk/"],
+    ["images/technologies/diy-mea", "DIY Electrodes", "/long/diy-mea/"],
+    ["desk/tolstoy", "Tolstoy’s Diary", "/quotes/scope-creep-found-in-tolstoy-diaries/"],
+    ["desk/three-body", "Quantum Simulators", "/long/simulators/"],
+    ["images/technologies/swarm-robots", "Swarm Robots", "/long/swarm-mapping/"],
+    ["desk/bedroom", "Reading Logs", "/pages/november-readlogs/"],
+    ["desk/emerald-wires", "Snow Crash", "/quotes/snow-crash/"],
+    ["images/technologies/laser-cutter", "Laser Cutter", "/long/laser-cutter/"],
+    ["desk/balloons", "Lightforest", "/pages/lightforest/"],
+    ["images/technologies/focused-ultrasound", "Ultrasound", "/pages/early-may-observelog/"],
+    ["desk/ballroom-toast", "Monte Cristo", "/quotes/the-count-of-monte-cristo/"],
+    ["desk/re-era-tower", "Maps", "/pages/maps/"]
+  ],
+  "badges": [
+    ["WebTorrent", "https://webtorrent.io/", "/assets/images/webtorrent.png"],
+    ["WebTorrent Desktop", "https://webtorrent.io/desktop", "/assets/images/webtorrent.png"]
+  ]
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Escape! from the Allocation’s Home Page</title>
+    <link rel="preload" href="/assets/marble/room.webp" as="image" />
+    <link rel="stylesheet" href="/css/marble.css" />
+    <link rel="stylesheet" href="/css/magpies.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <script src="/js/marble/scene.js" type="module"></script>
+    <script src="/js/magpies/scene.js" type="module"></script>
+  </head>
+  <body>
+    <canvas id="smoke" aria-hidden="true"></canvas>
+    <main>
+      <header>
+        <samp>something.net/~escapefromtheallocation</samp>
+        <h1><em>Escape!</em> from the Allocation’s <span>Home Page</span></h1>
+      </header>
+      <div id="magpies">
+        <img class="marble" src="/assets/marble/window.webp" alt="" />
+        <canvas aria-hidden="true"></canvas>
+        <div class="controls">
+          <button type="button">♫ &nbsp; Canto Ostinato &nbsp; [ <u>play</u> ]</button>
+          <label><input id="move" type="checkbox" autocomplete="off" /> Move</label>
+          <label><input id="flow" type="checkbox" autocomplete="off" /> Smoke</label>
+        </div>
+      </div>
+      <audio id="canto" src="/assets/ambient.mp3" preload="metadata" loop></audio>
+
+      <nav aria-label="Elsewhere on the Web">
+        {% for name, url in homeLinks.elsewhere %}
+        <span>[ <a href="{{ url }}">{{ name }}</a> ]</span>
+        {% endfor %}
+      </nav>
+      <nav class="icons" aria-label="Site directory">
+        {% for file, name, url in homeLinks.icons %}
+        <a href="{{ url }}"><img src="/assets/desk/{{ file }}.webp" alt="" />{{ name }}</a>
+        {% endfor %}
+      </nav>
+
+      <section aria-label="Picture links">
+        {% for file, name, url in homeLinks.pictures %}
+        <a href="{{ url }}"><img src="/assets/{{ file }}.webp" alt="" loading="lazy" />{{ name }}</a>
+        {% endfor %}
+      </section>
+      <footer>
+        <nav aria-label="More links">
+          <a href="/writing/stories/">Stories</a> · <a href="/writing/commonplace/">Commonplace Book</a> ·
+          <a href="/tools/">Tools</a> · <a href="/feed/">Reading Feed</a>
+        </nav>
+        <div class="badges">
+          {% for name, url, image in homeLinks.badges %}
+          <a href="{{ url }}"><img src="{{ image }}" width="22" height="22" alt="" />{{ name }}</a>
+          {% endfor %}
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
