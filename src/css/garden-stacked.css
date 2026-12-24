@@ -28,6 +28,13 @@ body[class] { padding-bottom: 0; }
 }
 .paper:hover, .slip:hover { translate: none; scale: none; }
 .intro, .slip { order: -1; }
+.edition-end-of-2026 :is(.hydra, .anna) {
+  display: block;
+  position: static;
+  order: -2;
+  align-self: center;
+  width: min(95%, 22em);
+}
 .edition-end-of-2026 .crocodile-street,
 .edition-end-of-2026 .ballroom-toast, .edition-end-of-2026 .doorway {
   display: block;

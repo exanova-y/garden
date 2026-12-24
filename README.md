@@ -14,10 +14,82 @@ Run:
   browsers show as broken images
 - `pnpm install` once, to fetch dependencies
 - `pnpm start` serves the site at http://localhost:3000 and rebuilds on save
-- To check background music, open the homepage and click a sheet if autoplay
+- To check the desk music, open [the homepage](http://localhost:3000/) and click a sheet if autoplay
   is blocked. The lower-left speaker pauses or resumes the loop. The player
   (`templates/ambient.njk`, `src/js/ambient.js`, `src/css/ambient.css`) uses
   `src/assets/ambient.mp3` and saves position and pause state in the tab.
+
+### Magpies directory
+
+Run `pnpm start` and open [the directory](http://localhost:3000/desk/).
+The address above the title is decorative. The picture directory uses images
+already in the garden. Edit `data/homeLinks.json` to rearrange the links.
+Add an entry to `badges` for each new 88 × 31 button below the pictures, in
+the form `["Label", "destination URL", "/assets/images/icon.png"]`.
+The two initial buttons use [WebTorrent’s icon](https://webtorrent.io/favicon-32x32.png)
+and link to the project and its desktop app.
+
+```
+data/homeLinks.json
+src/
+├── desk.html
+├── css/home.css
+└── assets/images/webtorrent.png
+examples/02-home-page.jpg
+```
+
+### Magpies
+
+Run `pnpm start` and open the [directory](http://localhost:3000/desk/).
+The magpies start still on each load. Check **Move** to animate them or
+uncheck it to hold the current pose. Click the birds or the music button to
+toggle *Canto Ostinato* separately. Flight follows the music while it plays
+and continues silently when paused. [Preview](examples/03-move.jpg)
+
+The transparent canvas opens 3.75 seconds into the film cue, at 1:50.38 in
+the recording. The opening Lorenz flight takes the time of the birdless wave.
+The meadow pair, rolling solo, line of seven and closing pair follow in film
+order. The cycle repeats every 32 bass pulses. The music continues through
+the recording, using 711 measured attacks including the film's 33 cues.
+
+```
+src/
+├── desk.html
+├── assets/ambient.mp3
+├── css/magpies.css
+└── js/magpies/
+    ├── scene.js       Playback and canvas sizing
+    ├── score.js       Recorded piano attacks
+    ├── flight.js      Lorenz trajectory and wingbeats
+    ├── passages.js    Formations and timing
+    ├── plumage.js     Articulated wings, tail and body
+    └── solo.js        Rainbow solo in 3D
+```
+
+Run `node --test tests/magpies.test.mjs` to check timing, poses and the cycle.
+[Opening frame](examples/01-magpies.png) shows the birds on transparency.
+
+### Marble smoke
+
+After `pnpm start`, open the [directory](http://localhost:3000/desk/). The smoke behind the
+page comes from Pavel Dobryakov's MIT-licensed
+[WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation), slowed
+down and fed with colours measured from the marble room photograph. The photograph itself
+shows in the round window behind the magpies. The smoke starts as
+a still image. Check **Smoke** to run it; the pointer then stirs it.
+
+- Look: `SPEED`, `FADE`, `CURL` and `COLOURS` at the top of `src/js/marble/scene.js`.
+- Round window: `X`, `Y` and `RADIUS` in `scripts/marble-plate.py`, then run
+  `uv run ../garden/scripts/marble-plate.py` in `../a-time-of-gifts`.
+- After changing the look, run `uv run scripts/marble-still.py` to renew the still image.
+- `examples/marble-photo-smoke/` keeps the earlier version that moved the photo's own smoke.
+
+```
+src/
+├── assets/marble/  window.webp (round photo), room.webp (still smoke)
+├── css/marble.css
+└── js/             marble/scene.js (sources, colours, pointer), vendor/webgl-fluid-simulation/ (solver)
+```
 
 ### Dusk preview
 
@@ -33,46 +105,9 @@ src/
 └── js/            dusk.js, dusk-shader.js
 ```
 
-### Dusk video tests
-
-On the NVIDIA GB10, run `bash scripts/dusk.sh`. First launch installs ComfyUI
-and downloads about 18 GB of Wan 2.2 weights. It uses the site's field image
-unless you put a full-size JPEG at `.dusk/field.jpg` before setup.
-Open [ComfyUI](http://127.0.0.1:8188) and select
-`dusk` in Workflows. The launcher copies [the graph](scripts/dusk.json) once
-and preserves edits saved in ComfyUI. Keep the server running.
-
-In another terminal, queue two silent 1024 × 640 drafts with the same seed.
-The first uses the saved prompt. The second asks for a meadow reveal. Once both
-finish, compare six frames from each five-second clip.
-
-```sh
-uv run scripts/dusk.py both --seed 413
-uv run scripts/dusk-review.py .dusk/output/tests/*.mp4
-```
-
-Use `reeds` or `meadow` instead of `both` for one render, optionally with
-`--prompt "…"`. The runner reads the saved graph's settings. Run structural
-changes directly in ComfyUI. Clips and `.dusk/review.jpg` stay local.
-
-```text
-scripts/
-├── dusk.sh          Install and start ComfyUI
-├── dusk.json        Editable Wan workflow
-├── dusk.py          Queue shots through the local API
-├── dusk-review.py   Check duration and compare frames
-├── dusk-scenes.py   Queue the four scenes after Meadow
-└── dusk-cut.py      Assemble the sequence and music preview
-```
-
-For the 15-second cut, place the four PNGs in `.dusk/ComfyUI/input/` as
-`dusk-grass.png`, `dusk-rainbow.png`, `dusk-surf.png` and `dusk-river.png`.
-Run `uv run scripts/dusk-scenes.py` once for all four or append a scene name
-to rerender its saved graph. When the queue finishes, run
-`uv run scripts/dusk-cut.py`. It uses `examples/dusk-meadow.mp4` and the
-latest render of each scene. Find the silent sequence, listening copy and
-three-second shots in `examples/`. Use `--start` to change the music cue
-in seconds and `--out` to save another cut separately.
+The Dusk rendering pipeline, source paintings, example studies and notes now live in
+[a-time-of-gifts](https://github.com/exanova-y/a-time-of-gifts). Its `.dusk/` cache is
+linked from `garden/.dusk` so running ComfyUI servers keep their paths.
 
 Build:
 - `pnpm run build` writes the static site to `_site/`
@@ -104,14 +139,29 @@ Feed:
   `reads.xml` from the digest repo (`go run ./scan reads`); copy it over and
   push to update the page.
 
-Homepage:
-The active homepage is `src/index.html`, built with the original 11ty pipeline
-from `homepage-map`. Homepage-only notes (intro, writing,
+### Desk
+
+Run `pnpm start` and open [the desk](http://localhost:3000/). The active edition
+opens with the Hydra print and a Beliefs sheet. About remains available at `/about/`.
+Scroll down on desktop to see WebTorrent beside the snowflake.
+
+```
+data/
+├── positions.json    Placement and print captions
+└── sources.json      Sheet content
+src/
+├── index.html
+├── sections/beliefs.md
+└── assets/desk/      hydra.webp, hex-webtorrent.webp
+originals/            hydra.png, hex-webtorrent.png
+```
+
+Desk notes (beliefs, writing,
 technologies, places, quotes, blog roll, bookshelf, service) live in `src/sections/`;
 About is `src/about.md`. The Tools sheet shares `src/sections/tools.md` with `/tools/`. Which file feeds which sheet is set in
 `data/sources.json` (paths from the repo root): edit it to move or swap a note. Every sheet is Markdown; the one template,
 `templates/writing-index.njk`, generates the list of notes under Writing.
-The homepage is a desk: seven sheets of paper (one per section) scattered among
+The desk has seven sheets of paper (one per section) scattered among
 prints and instruments over a frosted `open-world.jpg`. Scrolling down, the frost
 breaks up along a watercolour edge and the map itself appears. 11ty renders the Markdown
 straight into each sheet in `src/index.html`. A sheet on the desk shows only its
@@ -123,7 +173,7 @@ list is pictures: any Markdown list whose items are images lies as a grid of
 small tilted prints (the `.prose` rules in `src/css/garden.css`). The tiles are
 400px square WebPs in `src/assets/images/technologies/`; `examples/technologies-grid.jpg`
 shows the opened sheet.
-A paper slip under the intro card (`.slip`), "grokking the continents", opens a templated
+A paper slip under Links (`.slip`), “am I a robot?”, opens a templated
 email; its text and email link are in `src/sections/service.md`.
 The `end-of-2026` desk places `crocodile-street` below “request proof of humanity” at 30% of the desk width.
 Run `pnpm start` to preview its position in `data/positions.json` and the centred

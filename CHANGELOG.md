@@ -1,10 +1,26 @@
 # Changelog
 
-## 2026-12-20
+## 2026-12-24
 
-- Added a local ComfyUI workflow and scripts for five-second Wan 2.2 studies
-  of the Dusk photograph. The 512 × 320 tests produced bright blocks, so the
-  workflow uses 1024 × 640. The site and its music player are unchanged.
+- Restored the desk at `/` and moved the magpies directory to `/desk/`.
+  The active desk has a captioned Hydra print and Beliefs in place of About,
+  and the WebTorrent heart joins the hexagons.
+
+- The homepage magpies start still. The Move checkbox controls flight independently of the music.
+- Added the 1994-style home page with an illustrated directory, a gallery
+  of linked pictures and WebTorrent badges. Edit the links in `data/homeLinks.json`.
+
+## 2026-12-23
+
+- Added slow smoke behind the homepage with a vendored copy of Pavel Dobryakov's WebGL
+  Fluid Simulation, in the colours of `marble-room.jpg`, and a round window onto the
+  photograph behind the magpies. It stays still until the Smoke checkbox is ticked.
+
+## 2026-12-22
+
+- Moved the Dusk rendering scripts, CUDA renderers, source paintings,
+  example studies and their notes to
+  [a-time-of-gifts](https://github.com/exanova-y/a-time-of-gifts).
 
 ## 2026-12-19
 

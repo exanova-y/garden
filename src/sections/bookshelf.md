@@ -1,11 +1,10 @@
-- To read: A Time of Gifts, Patrick Leigh Fermor
+- Indiscrete thoughts by Rota
+- One Minute Stories, Orkeny - Hungarian earnest-absurd humour
 - Welcome, or No Trespassing (Добро пожаловать, или Посторонним вход воспрещён)
-- Indiscrete thoughts by Rota (to be read later)
 - Ontology of Childhood, Viktor Pelevin
 - Street of Crocodiles
 - Sanatorium Under the Sign of the Hourglass
-- One Minute Stories, Orkeny - Hungarian earnest-absurd humour
-- Probably not read unless you want to skill time: In search of lost time
+- Probably not read unless you want to kill time: In search of lost time
 - [Where is the cucumber? Object permanence in babies](https://www.youtube.com/watch?v=-gWJrZ7MHpY)
 - [No Boss, No Money: Chinese Gen-Z freelancers](https://www.youtube.com/watch?v=eJZFUEQebbI)
 - Emergent Mind Open Problems

@@ -86,6 +86,17 @@ body.edition-2027 {
    blurred and desaturated under a pale wash, as the original desk photo was
    (garden.css), since sheets read poorly on a sharp, busy picture. */
 html:has(.edition-end-of-2026) { background: transparent; }
+/* A captioned print has no paper card: its quote lies on the desk below it.
+   The Hydra painting has its own gilt frame; Anna's photograph gets a border. */
+.print:is(.hydra, .anna) { padding: 0; background: none; box-shadow: none; filter: none; }
+:is(.hydra, .anna) img { box-shadow: -0.5em 0.7em 1.1em rgba(0, 0, 0, 0.45); }
+.anna img { box-sizing: border-box; padding: 0.6em; background: #f1ead6; }
+:is(.hydra, .anna) figcaption {
+  margin: 0.8em -3em 0;
+  font: 1.08em/1.2 "Courier New", Courier, monospace;
+  text-align: center;
+  white-space: pre-line;
+}
 .edition-end-of-2026 .backdrop[data-paper] {
   aspect-ratio: auto;
   background-size: cover;

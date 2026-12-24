@@ -100,16 +100,25 @@
       {%- if at.kind == "object" %}
       <img class="object {{ name }}{% if at.waves %} waver{% endif %}" src="{{ at.src }}" alt="{{ at.alt }}">
       {%- else %}
-      <figure class="print {{ name }}"><img src="{{ at.src }}" alt="{{ at.alt }}"></figure>
+      <figure class="print {{ name }}">
+        <img src="{{ at.src }}" alt="{{ at.alt }}">
+        {%- if at.caption %}<figcaption>{{ at.caption }}</figcaption>{% endif %}
+      </figure>
       {%- endif %}{% endif %}{% endfor %}
       <figure class="print trolley-overgrown"><img src="assets/desk/trolley-overgrown.webp" alt="Trolley problem meme: years later, you still return to the overgrown tracks and the lever."></figure>
+      {%- if desk.items.beliefs %}
+      <article class="paper beliefs" data-sheet="Beliefs">
+        <div class="sheet-body prose"><h2> </h2>{{ homepage.beliefs | safe }}</div>
+      </article>
+      {%- endif %}
       <article class="paper writing" data-sheet="Writing">
-        <div class="sheet-body prose"><h2>Blogs</h2>{{ homepage.writing | safe }}{% include "writing-index.njk" %}</div>
+        <div class="sheet-body prose"><h2> </h2>{{ homepage.writing | safe }}{% include "writing-index.njk" %}</div>
       </article>
       <article class="paper research" data-sheet="Technologies">
         <img class="engraving" src="assets/desk/galvanometer.webp" alt="">
         <div class="sheet-body prose"><h2>Technologies</h2>{{ homepage.technologies | safe }}</div>
       </article>
+      {%- if desk.items.intro %}
       <article class="paper intro" data-sheet="About">
         <div class="sheet-body prose">
           <h1>Yoyo's site</h1>
@@ -117,10 +126,11 @@
         </div>
         <div class="sheet-full prose" hidden><h2>About</h2>{{ homepage.about | safe }}</div>
       </article>
+      {%- endif %}
       <aside class="slip">{{ homepage.service | safe }}</aside>
       <article class="paper places" data-sheet="Places traversed">
         <img class="engraving" src="assets/desk/geissler-tube.webp" alt="">
-        <div class="sheet-body prose"><h2>Places I call home</h2>{{ homepage.places | safe }}</div>
+        <div class="sheet-body prose"><h2> </h2>{{ homepage.places | safe }}</div>
       </article>
       <article class="paper friends" data-sheet="Friends">
         <div class="sheet-body prose"><h2>Blog roll</h2>{{ homepage.friends | safe }}</div>
@@ -130,7 +140,7 @@
       </article>
       <article class="paper shelves" data-sheet="Shelves">
         <img class="engraving" src="assets/desk/nixie-tube.webp" alt="">
-        <div class="sheet-body prose"><h2>Shelves</h2>{{ homepage.shelves | safe }}</div>
+        <div class="sheet-body prose"><h2> </h2>{{ homepage.shelves | safe }}</div>
       </article>
 
       {#- A quote whose positions.json entry has "bubble": true is said by the

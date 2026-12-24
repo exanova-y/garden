@@ -1,4 +1,5 @@
 const forest = require("./lib/forest");
+const parseJsonc = require("./lib/jsonc");
 const { createHash } = require("node:crypto");
 const { readFileSync } = require("node:fs");
 const path = require("node:path");
@@ -69,6 +70,10 @@ function tokenize(text, weight) {
 }
 
 module.exports = function(eleventyConfig) {
+  // Eleventy also loads every file in data/ itself. Its strict JSON parser would
+  // stop the build at the first commented-out line in positions.json.
+  eleventyConfig.addDataExtension("json", (text) => parseJsonc(text));
+
   // A new asset URL prevents cached CSS/JS from mismatching newly built pages.
   eleventyConfig.addFilter("assetUrl", function(assetPath) {
     const content = readFileSync(path.join(__dirname, "src", assetPath));
