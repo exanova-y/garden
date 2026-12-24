@@ -61,6 +61,11 @@ void RE_Direct_Leaf( const in IncidentLight light, const in vec3 position, const
   float hairs = smoothstep( 0.03, 0.24, abs( vMapUv.x - 0.3125 ) );
   float gold = brush * mix( 0.25, 1.5, hairs ) * sunward * sunward * sunward;
   result.directDiffuse += light.color * gold * BRDF_Lambert( material.diffuseColor * vec3( 1.0, 0.72, 0.28 ) );
+  #elif defined( BACKLIT )
+  // Other seeding grasses, lit from behind as the foxtails are, the whole plant alike: their
+  // pictures do not say which part is hair. Broader than the foxtails', since stems glow too.
+  float lit = BACKLIT * ( 0.35 * sunward + sunward * sunward * sunward );
+  result.directDiffuse += light.color * lit * BRDF_Lambert( material.diffuseColor * vec3( 1.0, 0.72, 0.28 ) );
   #endif
   float gloss = pow( saturate( dot( normal, normalize( light.direction + eye ) ) ), ${f(GLOSS.power)} );
   gloss *= saturate( facing ) * ( 1.0 - sunward ) * ( 1.0 - smoothstep( ${f(GLOSS.fade[0])}, ${f(GLOSS.fade[1])}, - position.z ) );

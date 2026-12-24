@@ -2,6 +2,9 @@
 
 ## 2026-12-24
 
+- Tall grass and its seed heads glow gold against the sun, as the foxtails do: `backlit` in
+  `SETTINGS` (`sward.js`), `BACKLIT` in `foliage.js`. [Before and after](examples/41-backlit-grass.jpg)
+
 - Dust drifts in the sunlight (`air.js`), brightest toward the sun by the phase function of
   GPU Gems 2, chapter 16. The wind shakes a maple leaf loose every few seconds (`flutter.js`), none
   in a calm. The opening picture and the live forest share one wind (`gale.js`).

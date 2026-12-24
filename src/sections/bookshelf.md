@@ -1,8 +1,8 @@
 tree of links
 - [Cathedral and the Bazaar](http://www.catb.org/~esr/writings/cathedral-bazaar/)
-- Reading: A time of gifts
+- Reading: A Time of Gifts
 - Welcome, or No Trespassing (Добро пожаловать, или Посторонним вход воспрещён)
-- Fantastique four: Sanatorium Under the Sign of the Hourglass. One Minute Stories (Hungarian). Ontology of Childhood. Signs and Symbols
+- Fantastic four: Sanatorium Under the Sign of the Hourglass. One Minute Stories (Hungarian). Ontology of Childhood. Signs and Symbols
 - [Audrey Tang - Lessons learned from Contributing to Open Source Communities](https://medium.com/@audrey.tang/lessons-i-ve-learned-32f5d8107e34)
 - [Cosmos institute: the philosopher builder](https://blog.cosmos-institute.org/p/the-philosopher-builder)
 - Indiscrete thoughts by Rota

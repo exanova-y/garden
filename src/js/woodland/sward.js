@@ -32,7 +32,8 @@ function foxtails(x, z) {
 // is lifted, since small plants in the trees' shade are lost against the dirt; `tinted`,
 // what gives each plant its colour, if its texture is near grey; `cover`, the share of a
 // place it fills, where that is not a matter of canopy; `flat`, whether it lies along the slope; `bend`, how far a gust
-// carries its tip, as a share of its height (wind.js); `solid`, whether it casts a shadow.
+// carries its tip, as a share of its height (wind.js); `solid`, whether it casts a shadow;
+// `backlit`, how strongly it glows gold against the sun, as the foxtails' hairs do (foliage.js).
 const SETTINGS = {
   // Raised by a share of its height, clear of the floor; lies right up to the landing.
   leaves: {
@@ -56,11 +57,13 @@ const SETTINGS = {
   // Waist high, in stands where the canopy is open.
   tall: {
     ...{ density: 0.65, reach: 35, bend: 0.35, size: 1.08, random: 0.35, sunk: 0.06, tinted: ripe, salt: 41 },
+    ...{ bright: 1.25, backlit: 1.1 },
     ...{ cover: (x, z) => (1.02 - canopy(x, z)) * Math.max(0.03, 2.4 * drift(x, z, 11, 62) - 1) },
   },
   // Seed heads on their stems, among those stands and seen from further off.
   panicle: {
-    ...{ density: 0.24, reach: 40, bend: 0.3, size: 0.9, random: 0.35, bright: 1.05, tinted: ripe, salt: 42 },
+    ...{ density: 0.24, reach: 40, bend: 0.3, size: 0.9, random: 0.35, bright: 1.2, tinted: ripe, salt: 42 },
+    backlit: 1.1,
     ...{ cover: (x, z) => (1.02 - canopy(x, z)) * Math.max(0.05, 2.2 * drift(x, z, 11, 62) - 0.8) },
   },
   rudbeckia: { density: 0.05, reach: 30, bend: 0.2, size: 1, random: 0.2, shade: 0.1, salt: 35 },
@@ -134,6 +137,7 @@ export class Sward {
           material.color.setScalar(spec.bright ?? 1)
           if (setting === 'grass') material.defines.BLADE = 1
           if (setting === 'foxtail') material.defines.FOXTAIL = 1
+          if (spec.backlit) material.defines.BACKLIT = spec.backlit.toFixed(2)
           const mesh = new InstancedMesh(geometry, material, room(spec, props.length))
           mesh.frustumCulled = false
           mesh.receiveShadow = true
