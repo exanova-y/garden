@@ -2,7 +2,7 @@ import { heap } from "./heap.js";
 import { pin } from "./bark.js";
 import { motion } from "./motion.js";
 import { sheetTexture } from "./sheet.js";
-import { blankBack, bow, wornSheet } from "./weather.js";
+import { blankBack, bow, wornSheet, wrapped } from "./weather.js";
 import { contact } from "./contact.js";
 import { shadePaper } from "./paper.js";
 import { readable } from "./reader.js";
@@ -10,7 +10,7 @@ import { scatterLeaves } from "./leaves.js";
 
 // The front page, fallen to the forest floor: every print, sheet and cut-out
 // on the desk is in the forest at /. data/positions-3d.js says where:
-// "bark" pins each pile in columns to a tree of its own; "ground" spreads the
+// "bark" wraps each pile round the trunk of a tree of its own; "ground" spreads the
 // pages where the visitor first looks, with the pictures and cut-outs in
 // heaps. Ginkgo leaves lie over the ground either way.
 //
@@ -55,7 +55,15 @@ export async function layGround(THREE, options = {}) {
     thing.name = item.name;
     thing.userData = { name: item.name, kind: item.kind, upright: Boolean(pose.upright), hanging: Boolean(pose.hanging) };
     thing.position.set(pose.x, pose.y, pose.z);
-    thing.rotation.set(pose.pitch, pose.yaw, pose.roll, "YXZ");
+    // Upright, a roll turns the sheet in its own plane, to lean sideways with its trunk.
+    if (pose.upright) thing.rotation.set(pose.pitch, pose.yaw, pose.roll, "YZX");
+    else thing.rotation.set(pose.pitch, pose.yaw, pose.roll, "YXZ");
+    // The shadow behind a sheet `across` metres wide, which wrapped is narrower and falls back further.
+    const shadow = (across, down) => {
+      if (!pose.bend) return shade(thing, across, down, item.kind === "paper" ? -4 * bow(0.5) : 0);
+      const half = across / 2 / pose.bend;
+      return shade(thing, 2 * pose.bend * Math.sin(half), down, 4 * pose.bend * (1 - Math.cos(half)));
+    };
 
     const material = new THREE.MeshStandardMaterial({ roughness: 0.95 });
     const face = new THREE.Mesh(flat, material);
@@ -75,8 +83,8 @@ export async function layGround(THREE, options = {}) {
       Object.assign(material, { alphaTest: 0.5, side: THREE.DoubleSide });
       blankBack(material);
       if (pose.upright) {
-        face.geometry = wornSheet(THREE, item, width);
-        shade(thing, face.scale.x, face.scale.z, -4 * bow(0.5));
+        face.geometry = wornSheet(THREE, item, width, pose.bend);
+        shadow(face.scale.x, face.scale.z);
         if (item.bookmark) bookmarks.set(item.bookmark, face);
       }
     } else {
@@ -107,11 +115,13 @@ export async function layGround(THREE, options = {}) {
           depth = pose.cell.height;
         }
         face.scale.z = depth;
+        if (pose.bend) face.geometry = wrapped(THREE, face.scale.x, pose.bend);
         // Reuse the cut-out's texture and material, even when it lives on a
         // distant tree. Its quill rests in the blank margin beside the title.
         const page = bookmarks.get(item.name);
         if (page) {
           const feather = face.clone();
+          feather.geometry = flat;
           const length = page.scale.x * 0.28;
           feather.scale.multiplyScalar(length / depth);
           feather.rotation.set(0, -1.12, -0.11, "ZYX");
@@ -123,7 +133,12 @@ export async function layGround(THREE, options = {}) {
           mount.visible = true;
           mount.scale.set(face.scale.x + 1.2 * scale, 1, depth + 2.2 * scale);
           mount.position.z = 0.5 * scale;
-          if (pose.upright) shade(thing, mount.scale.x, mount.scale.z).position.z = mount.position.z;
+          if (pose.bend) {
+            mount.geometry = wrapped(THREE, mount.scale.x, pose.bend);
+            mount.position.y = -0.002;
+          }
+          const under = pose.upright && shadow(mount.scale.x, mount.scale.z);
+          if (under) under.position.z = mount.position.z;
         }
         options.changed?.(face.castShadow);
       });

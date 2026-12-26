@@ -51,13 +51,34 @@ const cross = (a, b) => [
 ]
 const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 
+// The baked paper never moves. Reject rays outside its enclosing sphere before
+// testing the hundreds of triangles in the curled corners on each pointer move.
+const bounds = new WeakMap()
+function misses(points, ray, lengthSquared) {
+  if (!points.length) return true
+  if (!bounds.has(points)) {
+    const center = [0, 1, 2].map((i) => points.reduce((sum, p) => sum + p[i], 0) / points.length)
+    let radiusSquared = 0
+    for (const point of points) {
+      const d = minus(point, center)
+      radiusSquared = Math.max(radiusSquared, dot(d, d))
+    }
+    bounds.set(points, { center, tangent: dot(center, center) - radiusSquared })
+  }
+  const { center, tangent } = bounds.get(points)
+  const projection = Math.max(0, dot(center, ray))
+  return projection * projection < tangent * lengthSquared
+}
+
 /** Front-facing ray/triangle intersection. Interpolate the print coordinates,
  * including through the bends at the corners, just as the live scene does. */
 export function sheetAt(sheets, ray) {
+  const lengthSquared = dot(ray, ray)
   let nearest = Infinity
   let hit = null
   for (const sheet of sheets) {
     const { points, indices, links } = sheet
+    if (misses(points, ray, lengthSquared)) continue
     for (let i = 0; i < indices.length; i += 3) {
       const a = points[indices[i]]
       const b = points[indices[i + 1]]

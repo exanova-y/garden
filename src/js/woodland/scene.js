@@ -3,9 +3,11 @@
 import * as THREE from 'three'
 import { HANDHELD } from './bands.js'
 import './grade.js'
+import { cattails } from './cattails.js'
 import { Fauna } from './fauna.js'
 import { Footing } from './footing.js'
 import { blow, gale } from './gale.js'
+import { hear } from './honk.js'
 import { lay } from './ground.js'
 import { landing } from './loading.js'
 import { loadProps } from './models.js'
@@ -16,7 +18,7 @@ import { Sward } from './sward.js'
 import { treehouse } from './treehouse.js'
 import { record, startingView } from './vantage.js'
 import { walker } from './walk.js'
-import { wind } from './wind.js'
+import { wind, windTime } from './wind.js'
 
 const canvas = document.querySelector('canvas')
 // Opaque, or the page would show through the edges of leaves (foliage.js).
@@ -52,7 +54,6 @@ const STILL = HANDHELD || matchMedia('(prefers-reduced-motion: reduce)').matches
 const BLOW = STILL ? 0 : (asked.wind ?? 1)
 const EASY = 1000 / 30 - 4 // milliseconds between frames while nothing but the wind moves
 let drawn = 0
-let elapsed = 0 // seconds of grove motion, which slows and stops with the wind
 
 function wake() {
   if (ready && pending === null && !document.hidden && !context.isContextLost())
@@ -102,8 +103,11 @@ const { distant } = census
 let sward = null
 const plants = new THREE.Group()
 async function understory() {
-  const kit = await loadProps('/assets/woodland/understory.glb')
+  const files = ['understory', 'reed'].map((name) => loadProps(`/assets/woodland/${name}.glb`))
+  const kit = Object.assign({}, ...(await Promise.all(files)))
+  kit.cattail = cattails()
   sward = new Sward(plants, kit, { lush: asked.lush, cache: !HANDHELD })
+  footing.rocks = sward.rocks
   // A phone's visitor never walks, so theirs is sown once, before the panorama is drawn.
   if (HANDHELD) sward.update(start(1))
   scene.add(plants)
@@ -143,6 +147,7 @@ const residents = treehouse(footing)
   })
   .then((animals) => {
     fauna = animals
+    umbra.stand(fauna.animals.map(({ place }) => place))
     world.sunlight.include(fauna.group, new Set())
     world.sunlight.recast(camera.position)
     invalidate()
@@ -162,6 +167,7 @@ function frame(now) {
   if (moved) {
     if ('debug' in asked) record(camera)
     world.follow(camera.position)
+    hear(camera.position)
   }
   if (census.update(camera.position)) {
     const eye = camera.position.clone()
@@ -176,11 +182,12 @@ function frame(now) {
   const planted = Boolean(sward?.update(camera.position))
   if (stale && piles) umbra.lay(piles)
   const blowing = wind(seconds, BLOW * gale.up)
-  elapsed += seconds * Math.min(1, blowing)
+  const elapsed = windTime.value
   const motion = blowing > 0 && piles?.update(elapsed, camera)
-  if (motion?.sway) world.sunlight.swing(elapsed)
   const alive = Boolean(fauna?.update(seconds, camera))
-  const busy = moved || planted || chores.length > 0
+  // Not the wind's clock: it stands still in a calm, and the geese do not.
+  if (motion?.sway || (alive && fauna.stirring)) world.sunlight.swing(now / 1000)
+  const busy = moved || planted || chores.length > 0 || Boolean(alive && fauna.quick)
   const active = busy || blowing > 0 || alive
   if (active) wake()
   last = active ? now : null

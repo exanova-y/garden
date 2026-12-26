@@ -14,16 +14,45 @@ import {
 import { clipBark, REACH, TOP } from './silhouette.glsl.js'
 import { swaying } from './wind.js'
 
-/** One quad per triangle, with all three corners available to every vertex. */
+/**
+ * Tells whether a vertex is on the trunk: the joined-up piece of bark that spans the
+ * most height. Boughs are pieces of their own in most models, and are left smooth: a
+ * bough is about as thin as a fin is wide, so its fins show as loose strips beside it.
+ */
+function trunkOf(position, corners) {
+  const parent = new Map()
+  const root = (key) => {
+    while (parent.get(key) !== key) key = parent.get(key)
+    return key
+  }
+  // By place, not by index: vertices are doubled along the seams of the bark picture.
+  const keys = Array.from({ length: position.count }, (_, i) =>
+    [position.getX(i), position.getY(i), position.getZ(i)].map((v) => Math.round(v * 1e5)).join(),
+  )
+  for (const key of keys) parent.set(key, key)
+  corners.forEach((corner, i) => {
+    if (i % 3) parent.set(root(keys[corner]), root(keys[corners[i - 1]]))
+  })
+  const spans = new Map()
+  keys.forEach((key, i) => {
+    const y = position.getY(i)
+    const [low, high] = spans.get(root(key)) ?? [y, y]
+    spans.set(root(key), [Math.min(low, y), Math.max(high, y)])
+  })
+  const [trunk] = [...spans].reduce((a, b) => (b[1][1] - b[1][0] > a[1][1] - a[1][0] ? b : a))
+  return (i) => root(keys[i]) === trunk
+}
+
+/** One quad per low triangle of the trunk, with all three corners available to every vertex. */
 function fins(source) {
   const { position, normal, uv } = source.attributes
   const corners = []
   const index = source.index
-  for (let i = 0; i < (index?.count ?? position.count); i += 3) {
-    const a = index ? index.getX(i) : i
-    const b = index ? index.getX(i + 1) : i + 1
-    const c = index ? index.getX(i + 2) : i + 2
-    if (Math.min(position.getY(a), position.getY(b), position.getY(c)) < TOP) corners.push(a, b, c)
+  const all = Array.from({ length: index?.count ?? position.count }, (_, i) => (index ? index.getX(i) : i))
+  const onTrunk = trunkOf(position, all)
+  for (let i = 0; i < all.length; i += 3) {
+    const [a, b, c] = all.slice(i, i + 3)
+    if (onTrunk(a) && Math.min(position.getY(a), position.getY(b), position.getY(c)) < TOP) corners.push(a, b, c)
   }
   const geometry = new InstancedBufferGeometry()
   // The quad's position attribute describes its corners, so cull by the actual bark.

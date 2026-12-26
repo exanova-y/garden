@@ -9,6 +9,7 @@ eleventyExcludeFromCollections: true
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Yoyo's field notes: engineering, research, novels, and places traversed.">
     <title>adiabatic.garden — Yoyo</title>
+    <link rel="icon" href="data:,">
     <script type="importmap">
       {"imports": {"three": "/js/vendor/three/three.module.js"}}
     </script>
@@ -21,12 +22,24 @@ eleventyExcludeFromCollections: true
       Object.assign(moduleLink, { rel: 'modulepreload', href: entry })
       document.head.append(moduleLink)
       if (!live) {
+        const base = '/assets/woodland/panorama/'
+        // Fetch the small modules together so the cube doesn't wait for nested imports.
+        for (const file of ['cube', 'vantage', 'controls', 'enter', 'first', 'tiles', '../grove/reader']) {
+          const link = document.createElement('link')
+          Object.assign(link, { rel: 'modulepreload', href: '/js/woodland/' + file + '.js' })
+          document.head.append(link)
+        }
         const pages = document.createElement('link')
-        Object.assign(pages, { rel: 'preload', as: 'fetch', crossOrigin: '', href: '/assets/woodland/panorama/sheets.json' })
+        Object.assign(pages, { rel: 'preload', as: 'fetch', crossOrigin: '', href: base + 'sheets.json' })
         document.head.append(pages)
         for (const file of ['preview.jpg', 'print.webp']) {
           const link = document.createElement('link')
-          Object.assign(link, { rel: 'preload', as: 'image', href: '/assets/woodland/panorama/' + file })
+          Object.assign(link, { rel: 'preload', as: 'image', href: base + file })
+          if (file === 'print.webp') {
+            link.id = 'print-preload'
+            link.imageSizes = '(pointer: coarse) 1536px, 65vh'
+            link.imageSrcset = base + 'compact/print.webp 832w, ' + base + 'print.webp 1536w'
+          }
           document.head.append(link)
         }
       }

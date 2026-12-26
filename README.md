@@ -30,6 +30,10 @@ a drag turn the head, Shift or a double-tapped W runs, Space jumps. A tap or cli
 the ground walks there.
 [Preview](examples/05-woodland.jpg)
 
+Open [Woodland light](examples/53-woodland-light.html) directly in a browser or
+view the [four-page PDF](examples/53-woodland-light.pdf). Each pair shows the
+earlier view on the left and the lighting change on the right.
+
 On desktop, dragging, turning with the arrows and reading stay in the panorama.
 WASD, Space or a ground click starts the live forest at the current angle.
 To check progressive loading, throttle the network in DevTools, disable the cache
@@ -37,6 +41,11 @@ and reload `/`. Model requests should begin only on movement. For the
 immediate renderer open [the live view](http://localhost:3000/?live=1).
 The pine, aspen and their sheets appear while the other species, ground plants and tree house load.
 [Compare the first sheets with the completed view](examples/29-progressive-loading.jpg).
+
+`pnpm build` and `pnpm start` pack the first two tree models with Meshopt and gzip.
+On the first walk, look for `pine.glb.gz`, `aspen.glb.gz` and `meshopt.js` in
+DevTools. The browser can fall back to each original GLB independently.
+Run `node --test tests/first-walk.test.mjs` to compare both detail levels and textures.
 
 Walking reuses turf and fallen leaf placements in a fixed grid, about 5 MiB
 with lush grass. Phones skip that allocation. Run `node --test tests/streaming.test.mjs`
@@ -53,10 +62,12 @@ kept, as do the maple and aspen). To rebuild one:
 `aspen`). A new species is an entry in that script's config and in
 `species.js`.
 
-- Trees are a function of position (`stand.js`), so the forest has no edge and no
-  stored map. Density, glades and the share of pines are constants there and in
-  `species.js`.
-- The 22 trees in the 64 m square around the landing are written down in
+- Outside the landing, `stand.js` uses the terrain to leave a grassy shore,
+  group cedars and aspens on the banks and favour pines on higher slopes.
+  With `pnpm start` running, open [the lakeside bend](http://localhost:3000/?x=-72&z=40&yaw=1.4&pitch=-0.10&wind=0).
+  [Preview](examples/44-lakeside-grass.jpg)
+  Run `node --test tests/vegetation.test.mjs` to check the planting and road clearance.
+- The trees in the 64 m square around the landing are written down in
   `home.js`, so the pages and hexagons hung on them (`src/js/grove/`) keep their
   trees when the rest of the forest is retuned. Edit a tree there to change it.
 - Levels of detail (`bands.js`): as downloaded within 45 m, simplified to 130 m,
@@ -64,12 +75,18 @@ kept, as do the maple and aspen). To rebuild one:
   from the simplified model in the browser at load: colour and facing, not light, so
   the sun lights a card where it stands. [Before and after](examples/32-far-trees.jpg)
 - The [pre-rendered panorama](examples/37-panorama-glow.jpg) opens on desktop and touch.
-  A preview and the 1536 × 1920 crop of the papers load first. Each 3072 × 3072
-  face loads as it approaches the screen. [On phones](examples/31-phone-panorama.jpg),
+  A preview and the papers load first. A [1366 × 768 laptop](examples/54-laptop-landing.jpg)
+  at 1× uses an 832 × 1040 crop and 1792 px faces. Higher pixel densities and
+  touch screens can use the 1536 × 1920 crop and 3072 px faces. Each face loads
+  as it approaches the screen. [On phones](examples/31-phone-panorama.jpg),
   drag to turn, pinch to zoom and tap a page or an underlined link.
   [Look down](examples/35-phone-ground.jpg) and pause for 120 ms to load the
   visible tiles of the 4096 × 4096 ground. The smaller image stays underneath.
   Custom positions and grass samples still use the renderer.
+- With `pnpm start` running, use `node examples/scripts/woodland-laptop.mjs` to check
+  the landing with GPU acceleration and WebGL disabled. It checks the image requests,
+  opens a sheet, verifies that the air pauses and checks six views for missing faces.
+  To regenerate just the smaller images, run `node examples/scripts/woodland-compact.mjs`.
 - After changing the forest, lighting, colour grade or sheets, run `pnpm bake:woodland`
   from the project root. If Chromium is missing, install it once with
   `pnpm exec playwright-core install chromium --only-shell`. The baker uses a
@@ -92,8 +109,8 @@ kept, as do the maple and aspen). To rebuild one:
   near by, `REGAIN` how much far foliage is thickened. [Before and after](examples/11-leaf-light.jpg)
 - [Bark outlines](examples/12-bark-silhouette.png) use a WebGL 2 adaptation of
   [GPU Gems 3 §4.2](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering).
-  The shader estimates height from bark brightness. Detail fades from 2 to 7 m and
-  receives shadows. The original trees cast them. With `pnpm start` running, open
+  The shader estimates height from bark brightness. Detail comes in 6 to 7 m
+  from the eye, is gone by 9 m, and receives shadows. The original trees cast them. With `pnpm start` running, open
   [the close maple view](http://localhost:3000/?x=-3.77&z=-24.65&yaw=0&pitch=0.03).
 - Glow (`glow.js`): a Gaussian-blurred copy laid thinly over the finished picture, a
   little stronger round bright sky. `DIFFUSE`, `BLOOM` and `SIGMA` there set how much and
@@ -105,7 +122,8 @@ kept, as do the maple and aspen). To rebuild one:
   how much. [Without, with, and alone](examples/09-ambient-occlusion.jpg)
 - Contact shadows (`umbra.js`): a soft shade at each trunk's foot within 130 m and
   under each sheet, print and cut-out lying on the ground. Darkness and width are `depth`, `reach` and `spread` in
-  `TREE` and `SHEET` at the top. [Without and with](examples/06-contact-shadows.jpg)
+  `TREE` and `SHEET` at the top; `ANIMAL` is the shade under each goose ashore
+  ([before and after](examples/51-goose-shadows.jpg)). [Without and with](examples/06-contact-shadows.jpg)
 - Wind (`wind.js`): follows [GPU Gems 3, chapter 6](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees),
   without its branch skeletons or trunk sway. It comes and goes by itself (`SPELL` in `gale.js`).
   `FORCE` sets how hard; `/?wind=0` is still, `?wind=2` twice as hard.
@@ -115,7 +133,20 @@ kept, as do the maple and aspen). To rebuild one:
   Walk into its ladder to climb, and into the gap at the top to come down.
   `HOUSE` in `homestead.js` places it, `LAMPS` and `PORCH` in `treehouse.js` light it and place Claude.
   Rebuild: `node examples/scripts/woodland-treehouse.mjs` (needs `tree-house.zip` in `~/Downloads`).
-- [Rocks](examples/16-rocks.jpg): `rock` in `SETTINGS` in `sward.js`.
+- Run `pnpm start` and open [the gravel road](http://localhost:3000/?x=-24&z=-9&yaw=2.24&pitch=-0.21&wind=0)
+  or [the pond](http://localhost:3000/?x=-7&z=-108&yaw=1.59&pitch=-0.13&wind=0).
+  [Road preview](examples/43-columbia-lake.jpg) · [Pond preview](examples/45-pond.jpg)
+  Run `node --test tests/outcrops.test.mjs` to check shore access, the road and boulder collisions.
+- With `pnpm start` running, [stand among the cattails](http://localhost:3000/?x=-20&z=-101&yaw=1.25&pitch=-0.18).
+  Three gentle Gerstner waves carry a tiled height map and finer ripples, following
+  [GPU Gems, chapter 1](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models).
+  [Look down into the shallows](http://localhost:3000/?x=-20&z=-101&yaw=1.25&pitch=-0.53)
+  to see sunlight refract onto gravel. The caustics adapt
+  [chapter 2](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-2-rendering-water-caustics)
+  to the morning sun. Add `&wind=0` for the [still view](examples/49-pond-caustics.jpg).
+  Run `node --test tests/pond.test.mjs` to check the wave mesh, seams, wind and planting depth.
+- [Common reeds](examples/48-lake-reeds.jpg): `reeds.js` sets where they stand and their colour. Rebuild with
+  `node examples/scripts/woodland-reed.mjs`; [stand behind them](http://localhost:3000/?x=-28&z=-18&yaw=1.5&pitch=0).
 - [Foxtails beside the aspen](examples/24-foxtails.jpg) grow in sunlit patches.
   Open [the still view](http://localhost:3000/?x=-8.76&z=-11.49&yaw=3.652&pitch=-0.28&wind=0)
   or drop `wind=0` to see them bend. [Backlighting](examples/38-backlit-foxtails.jpg)
@@ -135,17 +166,20 @@ kept, as do the maple and aspen). To rebuild one:
 ```
 src/
 ├── index.njk              The page: one canvas
+├── first-walk.11ty.js     Builds the two packed trees and the browser decoder
 ├── css/woodland.css
 ├── assets/woodland/       maple, pine, spruce, cedar, understory, treehouse (.glb), dirt*.webp, leaves/, SOURCES.md
 │   └── panorama/           Six AVIF faces, 16 ground tiles, preview.jpg, print.webp and sheets.json
+│       └── compact/        Smaller versions of the six faces and foreground print
 └── js/
     ├── vendor/three/      three.js 0.187 and its glTF loader (MIT)
     └── woodland/
         ├── scene.js       Entry: renderer, loading, frame loop
         ├── loading.js     Landing trees and pages first, then the remaining species
+        ├── first.js       Starts the first tree downloads and handles decompression and fallback
         ├── vantage.js     Landing and grass preview angles, debug camera coordinates
         ├── species.js     The trees: file, heights, leaf colours, shares
-        ├── stand.js       Where trees stand (no three.js)
+        ├── stand.js       Tree placement and canopy cover by elevation
         ├── home.js        The fixed trees around the landing
         ├── homestead.js   The tree house's plot and trunks (no three.js)
         ├── footing.js     What feet stand on and walk into: ground, decks, walls, ladder
@@ -155,6 +189,11 @@ src/
         ├── census.js      Draws every tree in sight at its level
         ├── stem.js        A trunk's foot, centre and radius at any height
         ├── sward.js       Grass, dandelions, ferns, logs, rocks: density and reach of each ([preview](examples/19-meadow.jpg))
+        ├── outcrops.js    Sparse boulders and their footprints for walkers
+        ├── lake.js        Refraction, caustics and reflections of sky, banks, trees and cattails
+        ├── waves.js       Gerstner displacement, surface tangents and tiled ripples
+        ├── cattails.js    Curved leaves, seed heads and a height map of nearby clumps
+        ├── reeds.js       Where common reeds stand and how far they have turned
         ├── placement.js   Bounded cache of turf and fallen leaf transforms and colours
         ├── litter.js      Fallen leaves: under which kinds they lie and their colours (SHED, FALL, BLOWN)
         ├── wind.js        Branches, leaves and plants in the wind (FORCE, LONG, BRANCH, SHAKE)
@@ -179,11 +218,11 @@ src/
         ├── panorama.js    Offscreen views for live phone previews
         ├── falloff.js     How a detail leaves with distance (GPU Gems 3, figure 4-8)
         ├── silhouette.js  Shared bark geometry for nearby trees
-        ├── silhouette.glsl.js  Find and clip the outline (WIDTH, REACH, TOP)
+        ├── silhouette.glsl.js  Find and clip the outline (WIDTH, NEAR, REACH, TOP)
         ├── occlusion.js   Ambient occlusion on the fill light
         ├── glow.js        Faint Gaussian glow over the finished picture
         ├── horizon.glsl.js  Its shaders
-        ├── umbra.js       Contact shadows under trunks and sheets
+        ├── umbra.js       Contact shadows under trunks, sheets and animals
         ├── models.js      Reads tree and meadow files
         └── walk.js        WASD, arrows, run, jump, drag and tap
 examples/scripts/
@@ -195,6 +234,8 @@ examples/scripts/
 ├── woodland-understory.mjs  Builds the ground plants, leaves and rocks
 ├── woodland-understory-grass.mjs  Builds double-sided ribbons for the foreground
 ├── woodland-panorama.mjs  Bakes the landing, ground tiles and tap targets from the live scene
+├── woodland-compact.mjs   Derives smaller images from the same bake
+├── woodland-laptop.mjs    Checks the software-rendered landing in Chromium
 └── woodland-understory-foxtail.mjs  Generates foxtail stems, leaves and bristled seed heads
 ```
 
@@ -203,10 +244,19 @@ shadow updates and animation visibility.
 
 ### Animals in the woodland
 
-Five Canada geese stand on the tree house at `/` (three on the porch, one
-on the tent platform, one by the rope bridge), each playing an idle loop while it
-is in view. [Preview](examples/21-woodland-geese.jpg). Come within
-3.5 m and the standing ones look up at you. To move one, edit its entry
+Eleven more are at the lake, on the bank and afloat (`FLOCK` in `habitat.js`:
+a bearing from the middle of the water and metres up the bank from its edge;
+[Preview](examples/47-lake-geese.jpg)). Five Canada geese stand on the tree house at `/` (three on the porch, one
+on the tent platform, one by the rope bridge), moving while in view.
+[Preview](examples/21-woodland-geese.jpg). Come within
+3.5 m and the standing ones look up and watch you with one eye.
+
+They move as geese do on film: the head is held dead still, then jumps to a new angle in
+0.1 to 0.4 s after a pause of 2 to 11 s (shorter while grazing), and every 7 to 24 s the bird rattles its feathers or wags its tail (`saccade.js`:
+`MANNERS` for holds and glances, `SWINGS` for the rattle). Their eyes mirror the sky
+(`eye.js`). [Preview](examples/50-goose-eye.jpg), [video](examples/52-goose-rattle.mp4)
+
+To move one, edit its entry
 in `src/js/woodland/habitat.js` (places are in the house's own frame); to add a
 kind, add its file to `FILES` in `fauna.js`. `robin.glb` is built but not placed yet.
 The goose pack is by Astra under the store's standard licence, as reported by the
@@ -215,14 +265,17 @@ user; see `src/assets/woodland/SOURCES.md`.
 ```
 src/js/woodland/
 ├── habitat.js    Where each animal stands and which loop it plays (no three.js)
-└── fauna.js      Loads the animals and moves those in view
+├── fauna.js      Loads the animals and moves those in view
+├── saccade.js    How a goose moves: holds, jumps, rattles
+├── honk.js       The flock heard near the lake (EARSHOT, LOUDEST)
+└── eye.js        The sky mirrored in its eye
 examples/scripts/
 ├── woodland-fauna.mjs        Download → goose.glb, robin.glb
 └── woodland-fauna-clips.mjs  Merges animation files onto one skeleton
 ```
 
-Run `node --test tests/fauna.test.mjs tests/fauna-notice.test.mjs` to check the
-places and the looking up.
+Run `node --test tests/fauna*.test.mjs tests/saccade.test.mjs` to check the
+places, the looking up and the timing of the movements.
 
 ### Grove: the front page in the forest
 
@@ -251,8 +304,9 @@ tree of its own near the start.
   and curled corners are drawn from the page's name (`weather.js`), so each is
   worn its own way. Their shadows fall only where there is bark behind them
   (`contact.js`).
-- Five more piles are pinned to bark in ruled columns: two of quotes, two of
-  pictures, one of cut-outs.
+- Five more piles run up their trunks: two of quotes, two of pictures, one of
+  cut-outs. Everything on a trunk but Bookshelf and Tools is wrapped round it, made
+  small enough that nothing sticks out, and leans as it leans.
 - The ten hexagons hang from the branches of the tree behind and to the
   left, each on its own thread at staggered heights around eye level, swaying
   a few degrees. The quote about hexagons is pinned to that tree's trunk.
@@ -266,8 +320,8 @@ tree of its own near the start.
 - `piles`: one per tree, each with its `start` coordinate, `facing` and the
   `things` it holds. `start: { x: -3.8, y: 0.6, z: -14.48 }` is the foot of the
   tree and the height at which the pile
-  begins. Things hang upward in the order listed; past 2.4 m a new column
-  starts beside the first. Move a thing between piles by moving its name.
+  begins. Things go up the trunk in the order listed; past 2.4 m they
+  start again on its far side. `board: true` keeps a pile flat and full size. Move a thing between piles by moving its name.
   `hang: true` hangs the pile from the tree's branches instead; `start.y` is
   then the height above the ground of the lowest thing.
   `around: true` spreads the pile round the trunk at different heights, in the
@@ -288,12 +342,13 @@ tree of its own near the start.
 The list of things follows `data/positions.json`: a new desk graphic that no
 pile lists joins the last pile, and one removed from the desk disappears.
 
-The ground is not dead flat: `heightAt(x, z)` in `src/js/grove/relief.js` gives
-low hills of up to 1.5 m (slopes under 10%), level within 3 m of the pages and reaching full height 40 m out. The
-heights come from a height map, `originals/heightmap.png`: one pixel per 3 m, grey 128 level, white highest,
-repeating every 384 m. Paint on it, then run `node examples/scripts/woodland-ground.mjs` to rebuild
-`heightmap.js`; `TALL` in `relief.js` sets the metres, `ROUGH` the bumps finer than the map. [Preview](examples/07-dirt-floor.jpg), [levels](examples/11-terrain-levels.png), [hills](examples/14-hills.jpg) Leaves and ground piles follow it; the
-woodland floor, trees, grass and camera use the same function.
+The terrain takes its broad slopes from Columbia Lake in Waterloo. `columbia.js` holds
+averaged elevations at 60 m intervals. `relief.js` brings them 24 m apart, bends the
+contours and adds a saddle between the lake and pond. The ground spans roughly
+16 m vertically and repeats every 384 m. The clearing stays level for the pages.
+The [three grids](examples/11-terrain-levels.png), camera, trees and grass share
+`heightAt(x, z)`. For smaller bumps, paint `originals/heightmap.png` (3 m per pixel,
+128 level) and run `node examples/scripts/woodland-ground.mjs` to rebuild `heightmap.js`.
 
 The scene calls `layGround(THREE, { centre: [0, -1.5], radius: 4 })`, adds the
 returned group and calls its `update(seconds, camera)` during motion. Other options:
@@ -307,11 +362,13 @@ data/grove.js          Desk edition + positions → piles of things
 src/grove.njk          Publishes that list as /grove.json
 src/js/grove/
 ├── piles.js           layGround: the one entry point
-├── bark.js            Piles in columns up tree trunks (no three.js)
+├── bark.js            Piles up tree trunks, each sheet fitted to the bark (no three.js)
 ├── hang.js            A pile hung from branches on threads, and its sway (no three.js)
 ├── motion.js          Runs sway and flutter while their groups are in view
 ├── heap.js            Things on the ground: places, stacking and tilt (no three.js)
-├── relief.js          heightAt(x, z): the gentle rise and fall of the ground
+├── relief.js          Terrain heights shared by plants, walkers and the drawn floor
+├── columbia.js        Elevation samples around the UW disc golf course
+├── shore.js           Water level and distance to the gravel circuit
 ├── heightmap.js       The height map as data, built from originals/heightmap.png
 ├── sheet.js           A text sheet drawn to a canvas texture
 ├── reader.js          A tapped page opened in full over the scene

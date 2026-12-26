@@ -8,7 +8,7 @@ import { pin } from "../src/js/grove/bark.js";
 import { sway } from "../src/js/grove/hang.js";
 import { arrange, heap } from "../src/js/grove/heap.js";
 import { sheetTexture } from "../src/js/grove/sheet.js";
-import { wornSheet } from "../src/js/grove/weather.js";
+import { wornSheet, wrapped } from "../src/js/grove/weather.js";
 
 const grove = createRequire(import.meta.url)("../data/grove.js")();
 const items = grove.piles.flatMap(pile => pile.things);
@@ -50,7 +50,7 @@ test("overlapping things never share a height or cut through each other", () => 
   }
 });
 
-test("the ground is level under the pages and rolls gently beyond", () => {
+test("the ground is level under the pages and rises from the basin to the eastern ridge", () => {
   for (let i = 0; i < 200; i++) assert.equal(heightAt(Math.cos(i) * 2.9, -1.5 + Math.sin(i) * 2.9), 0);
   let [low, high, steepest] = [0, 0, 0];
   for (let x = -400; x < 400; x += 1.7) for (let z = -400; z < 400; z += 1.7) {
@@ -58,8 +58,8 @@ test("the ground is level under the pages and rolls gently beyond", () => {
     [low, high] = [Math.min(low, here), Math.max(high, here)];
     steepest = Math.max(steepest, Math.abs(heightAt(x + 0.5, z) - here) / 0.5, Math.abs(heightAt(x, z + 0.5) - here) / 0.5);
   }
-  assert.ok(high > 0.8 && low < -0.8, "there are hills");
-  assert.ok(high < 1.8 && low > -1.8 && steepest < 0.15, `but easy to walk: ${low} to ${high}, slope ${steepest}`);
+  assert.ok(heightAt(-50, -20) < -4 && heightAt(20, 60) > 7);
+  assert.ok(high < 12 && low > -7 && steepest < 0.35, `walkable: ${low} to ${high}, slope ${steepest}`);
   assert.ok(Number.isFinite(heightAt(1e6, -1e6)));
 });
 
@@ -238,6 +238,30 @@ test("on a tree that leans and bows, sheets clear the bark and nothing hangs bef
     const quote = poses.find(pose => pose.item.kind === "paper");
     for (const pose of poses.filter(pose => pose.hanging)) {
       assert.ok(ahead(pose) < ahead(quote) || Math.abs(aside(pose) - aside(quote)) > (pose.width + quote.width) / 2, `${pose.item.name} hangs before the quote`);
+    }
+  }
+});
+
+test("nothing pinned to a trunk sticks out past it or stands off it, but for the two flat sheets", () => {
+  // As slender as the thinnest aspen that carries things, leaning a quarter of a metre per metre.
+  const trunkAt = (tree, y) => ({ x: tree.x + 0.25 * y, z: tree.z, y: heightAt(tree.x, tree.z) + y, radius: 0.2 });
+  const spot = new THREE.Vector3();
+  for (const pile of grove.piles.filter(pile => !pile.board)) {
+    let tree;
+    treesNear(pile.start.x, pile.start.z, 2, found => { tree = found; });
+    for (const pose of pin([pile], { trunkAt }).filter(pose => !pose.hanging)) {
+      const sheet = new THREE.Mesh(wrapped(THREE, pose.width, pose.bend));
+      sheet.position.set(pose.x, pose.y, pose.z);
+      sheet.rotation.set(pose.pitch, pose.yaw, pose.roll, "YZX");
+      sheet.scale.set(pose.width, 1, pose.cell.height);
+      sheet.updateMatrixWorld();
+      const { position } = sheet.geometry.attributes;
+      for (let i = 0; i < position.count; i++) {
+        spot.fromBufferAttribute(position, i).applyMatrix4(sheet.matrixWorld);
+        const bark = trunkAt(tree, spot.y - heightAt(tree.x, tree.z));
+        const off = Math.hypot(spot.x - bark.x, spot.z - bark.z) - bark.radius;
+        assert.ok(off > -0.01 && off < 0.04, `${pose.item.name} is ${off} m off the bark`);
+      }
     }
   }
 });

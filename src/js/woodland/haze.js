@@ -66,6 +66,15 @@ vec2 skyPlace( vec3 ray ) {
   float turn = atan( ray.x, - ray.z ) - ${f(Math.atan2(TOWARD.x, -TOWARD.z))};
   return vec2( fract( 0.5 + turn / 6.2831853 ), clamp( asin( clamp( ray.y, 0.0, 1.0 ) ) / 1.5707963, 0.002, 0.998 ) );
 }`
+
+export const SKY_COLOUR = `${PHOTO}
+vec3 skyColour(vec3 along) {
+  vec2 at = skyPlace(along);
+  float clear = texture2D(skyMap, vec2(at.x, 0.5 * at.y)).g;
+  vec3 photo = pow(texture2D(skyMap, vec2(at.x, 0.5 + 0.5 * at.y)).rgb, vec3(${f(CLOUDS.deepen)}));
+  float glare = smoothstep(0.55, 0.97, dot(along, SUNWARD));
+  return mix(airlight(along), photo, ${f(CLOUDS.share)} * (1.0 - ${f(CLOUDS.sunward)} * glare) * skyOn * clear);
+}`
 /** GLSL for `float skyGlow( vec3 ray )`: how luminous the sky is that way, 0 to 1 (glow.js). Needs `skyUniforms`. */
 export const SKY_GLOW = `${PHOTO}
 float skyGlow( vec3 ray ) {
@@ -123,16 +132,11 @@ export function sky(changed) {
       void main() { ray = ( modelMatrix * vec4( position, 1.0 ) ).xyz - cameraPosition; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
     fragmentShader: `varying vec3 ray;
       ${AIRLIGHT}
-      ${PHOTO}
+      ${SKY_COLOUR}
       ${DEVELOP}
       void main() {
         vec3 along = normalize( ray );
-        vec3 colour = airlight( along );
-        vec2 at = skyPlace( along );
-        float clear = texture2D( skyMap, vec2( at.x, 0.5 * at.y ) ).g;
-        vec3 photo = pow( texture2D( skyMap, vec2( at.x, 0.5 + 0.5 * at.y ) ).rgb, vec3( ${f(CLOUDS.deepen)} ) );
-        float glare = smoothstep( 0.55, 0.97, dot( along, SUNWARD ) );
-        colour = mix( colour, photo, ${f(CLOUDS.share)} * ( 1.0 - ${f(CLOUDS.sunward)} * glare ) * skyOn * clear );
+        vec3 colour = skyColour( along );
         // Half a degree across, as it is, with a soft rim.
         colour = mix( colour, vec3( 1.0, 0.99, 0.94 ), smoothstep( 0.99990, 0.99997, dot( along, SUNWARD ) ) );
         // Less than one step of colour, so the long gradient shows no bands.

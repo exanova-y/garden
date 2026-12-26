@@ -1,5 +1,5 @@
 // Contact shadows: the soft shade where a trunk meets the ground, and under each sheet
-// on it. The sun's shadow map is too coarse for either (4 cm a texel, and it is biased
+// and animal on it. The sun's shadow map is too coarse for either (4 cm a texel, and it is biased
 // past the 1 cm between sheets), and both are there in shade as well as in sun. After the
 // Shenzhen simulator's Umbra.tsx. The shades add no light; they only darken.
 import {
@@ -34,6 +34,16 @@ const SHEET = {
   pull: 0,
   room: 128,
 }
+const ANIMAL = {
+  depth: 0.75,
+  // Metres from the middle to where the shade is gone, across the bird and along it, and
+  // the share of `depth`: one that sits is on the ground, one that stands is above it.
+  sitting: [0.3, 0.46, 1],
+  standing: [0.32, 0.44, 0.7],
+  lift: 0.015, // metres above what it stands on
+  pull: 0.004,
+  room: 64,
+}
 
 // How dark a point is, from `at`, metres from the middle, and `size`, per instance.
 // Full against a trunk of radius size.x, pooling outward to nothing at REACH radii.
@@ -45,6 +55,9 @@ const SHEET_SHADE = `
   vec2 q = abs(at) - size.xy + size.z;
   float outside = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - size.z;
   float shade = 1.0 - smoothstep(-SPREAD, SPREAD, outside);`
+// An oval, fading from the middle; size.z is its share of the depth.
+const ANIMAL_SHADE = `
+  float shade = size.z * pow(1.0 - smoothstep(0.15, 1.0, length(at / size.xy)), 1.3);`
 
 function shades(scene, { depth, pull, room }, defines, shade) {
   const material = new ShaderMaterial({
@@ -114,6 +127,7 @@ export class Umbra {
     this.kinds = kinds
     this.feet = shades(scene, TREE, { REACH: TREE.reach.toFixed(1) }, TRUNK_SHADE)
     this.under = shades(scene, SHEET, { SPREAD: SHEET.spread.toFixed(3) }, SHEET_SHADE)
+    this.beneath = shades(scene, ANIMAL, {}, ANIMAL_SHADE)
     this.laid = ''
   }
 
@@ -131,6 +145,21 @@ export class Umbra {
         add(new Matrix4().compose(at, slope(x, z), scale.set(across, 1, across)), radius, 0, 0)
       }),
     )
+  }
+
+  /** Shades what is under each animal, where habitat.js puts it; one afloat has none. */
+  stand(places) {
+    this.beneath.fill((add) => {
+      for (const { x, y, z, turn, calm, afloat } of places) {
+        if (afloat) continue
+        const [across, along, share] = calm ? ANIMAL.sitting : ANIMAL.standing
+        // The planks of the tree house are level, whatever the ground below them does.
+        const lie = Math.abs(y - heightAt(x, z)) < 0.3 ? slope(x, z) : new Quaternion()
+        lie.multiply(new Quaternion().setFromAxisAngle(UP, turn))
+        const size = new Vector3(2 * across, 1, 2 * along)
+        add(new Matrix4().compose(new Vector3(x, y + ANIMAL.lift, z), lie, size), across, along, share)
+      }
+    })
   }
 
   /**

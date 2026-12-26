@@ -1,5 +1,6 @@
 import { Box3, DoubleSide, Float32BufferAttribute, Matrix4, Vector3 } from 'three'
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js'
+import { readTree } from './first.js'
 import { leafy } from './foliage.js'
 import { windblown } from './wind.js'
 
@@ -81,7 +82,7 @@ function root(list, box) {
  * radius at the ground, both as fractions of the height.
  */
 export async function loadTrees(url) {
-  const { scene } = await loader.loadAsync(url)
+  const { scene } = await readTree(loader, url)
   const shapes = new Map()
   for (const node of scene.children) {
     const [n, level] = node.name.split('|')

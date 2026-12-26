@@ -3,17 +3,18 @@
 import * as THREE from 'three'
 import { Census } from './census.js'
 import { cards } from './detail.js'
+import { FIRST, startTrees } from './first.js'
 import { loadTrees } from './models.js'
 import { SPECIES } from './species.js'
 import { boughsOf, trunkAt } from './stem.js'
 import { Umbra } from './umbra.js'
 import { hold } from './wind.js'
 
-const FIRST = ['pine', 'aspen']
 const PILES = { centre: [0, -1.5], radius: 4 }
 
 /** `depth` is the picture of what is near (occlusion.js), for the sheets' shadows on bark. */
 export async function landing(scene, renderer, world, invalidate, depth) {
+  startTrees()
   const census = new Census(scene)
   const kinds = {}
   const umbra = new Umbra(scene, kinds)

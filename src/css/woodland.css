@@ -98,10 +98,10 @@ canvas:active {
 
 .woodland-cube > div {
   position: absolute;
-  /* A pixel of overlap covers subpixel cracks along the edges. */
-  inset: calc(-1 * var(--radius) - 0.5px) auto auto calc(-1 * var(--radius) - 0.5px);
-  width: calc(2 * var(--radius) + 1px);
-  height: calc(2 * var(--radius) + 1px);
+  /* Intersecting planes can lose a whole face in Chromium's software compositor. */
+  inset: calc(-1 * var(--radius)) auto auto calc(-1 * var(--radius));
+  width: calc(2 * var(--radius));
+  height: calc(2 * var(--radius));
   backface-visibility: hidden;
   background: url('/assets/woodland/panorama/preview.jpg') no-repeat center / 100% auto;
   pointer-events: none;

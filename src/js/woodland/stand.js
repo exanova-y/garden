@@ -1,6 +1,8 @@
 // Where trees stand. The forest is a function of position, not a stored map: any cell
 // of the ground can be asked for its tree, so the forest has no edge and walking back
 // finds the same trees. No three.js: tests/woodland.test.mjs runs this in Node.
+import { heightAt } from '../grove/relief.js'
+import { roadDistance, VERGE, WATER } from '../grove/shore.js'
 import { HOME_CELLS, HOME_TREES } from './home.js'
 import { aside, cleared } from './homestead.js'
 import { BOUNDS, HIDDEN, SPECIES } from './species.js'
@@ -33,10 +35,24 @@ export function drift(x, z, span, salt) {
   return near + (far - near) * fz
 }
 
-/** How closed the canopy is at a point, 0 (glade) to 1; grass grows where it is low. */
-export function canopy(x, z) {
+// Keep the first 65 cm of rise above the lake grassy. Trees thin again on exposed crests.
+function shelter(height) {
+  return Math.max(0, Math.min(1, (height - WATER - 0.65) / 3, (12 - height) / 4))
+}
+
+function cover(x, z) {
   const closed = drift(x, z, 55, 11) * 0.7 + drift(x, z, 19, 12) * 0.3
   return Math.min(1, Math.max(0, (closed - 0.3) / 0.25))
+}
+
+/** How closed the canopy is at a point, 0 (glade) to 1; grass grows where it is low. */
+export function canopy(x, z) {
+  // Keep the home grove's planting and blend into the meadow over two cells.
+  const beyond = Math.max(Math.abs(x), Math.abs(z)) - CELL * HOME_CELLS
+  if (beyond <= 0) return cover(x, z)
+  const open = 1 - shelter(heightAt(x, z))
+  const share = 1 - open * Math.min(1, beyond / (2 * CELL))
+  return share > 0 ? share * cover(x, z) : 0
 }
 
 // Trees already worked out, by cell. The census asks again for every cell in sight
@@ -63,14 +79,19 @@ function grow(ix, iz) {
   const x = (ix + 0.15 + 0.7 * draw(ix, iz, 1)) * CELL
   const z = (iz + 0.15 + 0.7 * draw(ix, iz, 2)) * CELL
   if (Math.hypot(x, z) < LANDING || cleared(x, z)) return null
-  if (draw(ix, iz, 3) > 0.25 + 0.65 * canopy(x, z)) return null
+  const height = heightAt(x, z)
+  if (draw(ix, iz, 3) >= shelter(height) * (0.25 + 0.65 * cover(x, z))) return null
   // Kinds gather in stands tens of metres across, as they do where one seeds its neighbours.
   const lean = drift(x, z, 70, 21) + (draw(ix, iz, 4) - 0.5) * 0.35
-  const kind = Object.keys(BOUNDS).find((name) => lean < BOUNDS[name]) ?? 'maple'
+  let kind = Object.keys(BOUNDS).find((name) => lean < BOUNDS[name]) ?? 'maple'
+  // Small groves trace the lower bank and pick out the shoulders below the crest.
+  if (height < 0 && drift(x, z, 30, 24) > 0.55) kind = height < -1.5 ? 'cedar' : 'aspen'
+  if (height > 6 && height < 8 && drift(x, z, 38, 24) > 0.62) kind = 'pine'
   // Thinned, or the maples close their crowns over the forest and the evergreens stand
   // in dark blocks. Aspens are all kept, for their gold.
   if (HIDDEN.includes(kind)) return null
   if (draw(ix, iz, 8) < (FELLED[kind] ?? 0)) return null
+  if (roadDistance(x, z) < VERGE + 0.6) return null
   const [low, high] = SPECIES[kind].height
   return {
     x,

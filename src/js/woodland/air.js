@@ -86,12 +86,27 @@ export function breathe(source) {
   blow()
   let [last, strength, eye, from] = [0, 0, null, null]
 
-  requestAnimationFrame(function draw(now) {
-    requestAnimationFrame(draw)
+  let frame = 0, due = 0
+  function sync() {
+    cancelAnimationFrame(frame)
+    last = due = 0
+    if (!document.hidden && !document.querySelector('dialog[open]')) frame = requestAnimationFrame(draw)
+  }
+  document.addEventListener('visibilitychange', sync)
+  document.addEventListener('toggle', sync, true)
+  document.addEventListener('close', sync, true)
+  sync()
+
+  function draw(now) {
+    frame = requestAnimationFrame(draw)
+    // The translucent overlay can otherwise repaint a whole Retina display at 120 Hz.
+    if (now < due - 1) return
+    due = Math.max(due, now - 12) + 1000 / 30
     const seconds = Math.min(0.1, (now - last) / 1000)
     last = now
-    const ratio = Math.min(devicePixelRatio, 2)
-    const [width, height] = [sheet.clientWidth, sheet.clientHeight].map((n) => Math.round(n * ratio))
+    const { clientWidth, clientHeight } = sheet
+    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(1200000 / (clientWidth * clientHeight)))
+    const [width, height] = [clientWidth, clientHeight].map((n) => Math.round(n * ratio))
     if (!width || !height) return
     if (sheet.width !== width || sheet.height !== height) Object.assign(sheet, { width, height })
     const { x, y, z, ...angles } = pose()
@@ -115,5 +130,5 @@ export function breathe(source) {
     pen.clearRect(0, 0, width, height)
     sprinkle(pen, see, ratio)
     flutter.draw(pen, see, gaze)
-  })
+  }
 }

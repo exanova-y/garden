@@ -1,7 +1,13 @@
 // Desktop only. Looking and reading stay in the panorama. Track keys through
 // the download so the walker inherits the keys still held, even after a turn.
-import { breathe } from './air.js'
 import { physical, TURN, USED } from './controls.js'
+import { startTrees } from './first.js'
+
+// Dust and leaves are optional. A failed download must leave the reader and walker usable.
+export function breathe(source) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  import('./air.js').then((air) => air.breathe(source)).catch((error) => console.warn('Air unavailable', error))
+}
 
 export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
   const events = new AbortController()
@@ -55,12 +61,7 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
     intent = next
     status.textContent = 'Loading forest…'
     try {
-      // Start the two foreground models alongside the JavaScript module graph.
-      for (const kind of ['pine', 'aspen']) {
-        const link = document.createElement('link')
-        Object.assign(link, { rel: 'preload', as: 'fetch', crossOrigin: '', href: '/assets/woodland/' + kind + '.glb' })
-        document.head.append(link)
-      }
+      startTrees()
       const scene = await import('./scene.js')
       await scene.sheets
       ;({ step: walker, camera } = scene)

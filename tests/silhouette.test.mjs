@@ -43,6 +43,20 @@ test('only nearby textured bark contributes low triangles, in the original index
   assert.equal(mesh.material.map, part.material.map)
 })
 
+test('a bough apart from the trunk gets no fins', () => {
+  const scene = new Scene()
+  const part = bark()
+  const { position, normal, uv } = part.geometry.attributes
+  const add = (attribute, more) => new Float32BufferAttribute([...attribute.array, ...more], attribute.itemSize)
+  // A sliver off to one side, low enough to be traced if it were trunk.
+  part.geometry.setAttribute('position', add(position, [2, 0.1, 0, 3, 0.1, 0, 3, 0.2, 0]))
+  part.geometry.setAttribute('normal', add(normal, Array(9).fill(1)))
+  part.geometry.setAttribute('uv', add(uv, Array(6).fill(0)))
+  part.geometry.setIndex([2, 0, 1, 2, 3, 4, 5, 6, 7])
+  new Silhouettes(scene).place(part, new Matrix4(), 0, 4)
+  assert.equal(scene.children[0].geometry.instanceCount, 1)
+})
+
 test('trees share their fin buffers and unused meshes disappear at the next census', () => {
   const scene = new Scene()
   const fins = new Silhouettes(scene)

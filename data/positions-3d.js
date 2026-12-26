@@ -1,13 +1,15 @@
 // Where each thing from the front page is in the forest at / (drawn by
 // src/js/grove/). The 3D counterpart of data/positions.json.
 //
-// lay    "bark": each pile hangs on a tree of its own, in tidy columns.
+// lay    "bark": each pile runs up a tree of its own, wrapped round its trunk.
 //        "ground": the things lie on the forest floor at the places below.
 // piles  One per tree. `start` is where the pile begins: x and z are the foot
 //        of its tree (metres; scene.js frames the first tree) and y is
 //        the height above the foot of the lowest sheet's bottom edge. Things
-//        are hung upward from there in the order listed, starting a new
-//        column beside the first when one grows past 2.4 m. `facing` is the
+//        are put one above another up the trunk in the order listed, and past
+//        2.4 m they start again on its far side. A thing wider than its trunk
+//        can carry is made smaller, so none sticks out. `board: true` keeps a
+//        pile flat and at full size instead. `facing` is the
 //        way the pile looks, in degrees: 0 toward +z, 90 toward +x. A start
 //        with no tree within 2 m of it still works; the pile stands there alone.
 //        `around: true` spreads the pile round the trunk instead, at eight
@@ -45,7 +47,7 @@ module.exports = {
       // spawn, 2.5 m away; the top stays under the bough that leaves at 3.9 m.
       // To raise or lower them change y (metres up the trunk); x and z are the
       // foot of the tree and must stay on it.
-      start: { x: -8.27, y: 1.9, z: -9.04 }, facing: -169,
+      start: { x: -8.27, y: 1.9, z: -9.04 }, facing: -169, board: true,
       things: [
         { name: "shelves", width: 31, height: 24, bookmark: "feather-dark" },
         { name: "tools", width: 31, height: 22, list: true, bookmark: "feather-red" },

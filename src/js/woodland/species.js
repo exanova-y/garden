@@ -4,9 +4,11 @@
 // (Populus tremuloides), in fall. Each file is built by examples/scripts/woodland-source.mjs
 // from a download; swapping a model is a rebuild of its file and, if its foliage is
 // already in fall colour, near-white `tints` here.
+import { treeFile } from './first.js'
+
 export const SPECIES = {
   maple: {
-    file: '/assets/woodland/maple.glb',
+    file: treeFile('maple'),
     /** metres, shortest and tallest; a young tree, which looks lanky any taller */
     height: [8, 14],
     /** leaf colours a tree may draw, multiplied into its foliage */
@@ -15,22 +17,22 @@ export const SPECIES = {
     tints: ['#ffffff', '#f6faee', '#eef5ea'],
   },
   aspen: {
-    file: '/assets/woodland/aspen.glb',
+    file: treeFile('aspen'),
     height: [12, 20],
     tints: ['#ffffff', '#fbf8ec'],
   },
   pine: {
-    file: '/assets/woodland/pine.glb',
+    file: treeFile('pine'),
     height: [17, 30],
     tints: ['#ffffff', '#e9f0dc'],
   },
   spruce: {
-    file: '/assets/woodland/spruce.glb',
+    file: treeFile('spruce'),
     height: [12, 22],
     tints: ['#ffffff', '#dfe8e4'],
   },
   cedar: {
-    file: '/assets/woodland/cedar.glb',
+    file: treeFile('cedar'),
     height: [8, 15],
     tints: ['#ffffff', '#eef0d8'],
   },

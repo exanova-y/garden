@@ -1,10 +1,9 @@
 // A visitor can turn in any direction from the landing. CSS supplies the lens,
 // so the browser can keep the six images on the compositor between gestures.
 import { read } from '../grove/reader.js'
-import { breathe } from './air.js'
 import { detail, direction, faces, faceSize, focal, sheetAt, visibleFaces } from './cube.js'
 import { DRAG, MAX_PITCH, PAN, TAP } from './controls.js'
-import { exploration } from './enter.js'
+import { breathe, exploration } from './enter.js'
 import { groundTiles } from './tiles.js'
 import { startingView } from './vantage.js'
 
@@ -55,7 +54,6 @@ function fit() {
   turn()
 }
 fit()
-breathe(() => ({ ...view, y: 0 }))
 const observer = new ResizeObserver(fit)
 observer.observe(viewport)
 function rotate(dx, dy) {
@@ -91,7 +89,9 @@ function select(event, hover = false) {
   }
   if (hit?.href) open(hit.href, '_blank', 'noopener')
   else if (hit) read(hit.sheet)
-  else if (ray[1] < 0) explore?.walk(ray)
+  // From the landing the near bank reaches 8.3% above horizontal toward +z.
+  // Leave the exact terrain query to the walker so the panorama needs no height map.
+  else if (ray[1] < 0.085 * Math.hypot(ray[0], ray[2])) explore?.walk(ray)
 }
 
 viewport.addEventListener('pointerdown', (event) => {
@@ -133,11 +133,17 @@ async function focus() {
   const image = new Image()
   image.alt = ''
   image.className = 'woodland-print'
+  // Source selection changes texel density only. Keep the same projected paper bounds.
+  image.width = detail.width
+  image.height = detail.height
   image.style.left = left - size / 2 + 'px'
   image.style.top = top - size / 2 + 'px'
   image.style.transformOrigin = `${size / 2 - left}px ${size / 2 - top}px`
   image.style.transform = `${orient(detail)} scale3d(.4,.4,.4) translateZ(${-focal(size)}px)`
-  image.src = base + 'print.webp'
+  const preload = document.getElementById('print-preload')
+  image.sizes = preload.imageSizes
+  image.srcset = preload.imageSrcset
+  image.src = preload.href
   await image.decode()
   if (!retired) cube.append(image)
 }
@@ -156,6 +162,8 @@ faces.forEach((lens, i) => {
   prints.set(lens, async () => {
     const image = new Image()
     image.alt = ''
+    image.sizes = '(pointer: coarse) 3072px, 150vh'
+    image.srcset = base + 'compact/' + name + '.avif 1792w, ' + base + name + '.avif 3072w'
     image.src = base + name + '.avif'
     await image.decode()
     if (!retired) face.prepend(image)
@@ -165,6 +173,7 @@ const pages = fetch(base + 'sheets.json').then((response) => response.json())
   .then((data) => { if (!retired) sheets = data })
 // Give the readable sheets the full connection before fetching the forest.
 await Promise.allSettled([pages, focus()])
+if (!retired && canvas.inert) breathe(() => ({ ...view, y: 0 }))
 focused = true
 await Promise.allSettled(develop())
 if (!retired) document.documentElement.dataset.woodland = 'drawn'

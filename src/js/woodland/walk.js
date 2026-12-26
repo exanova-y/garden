@@ -75,16 +75,18 @@ export function walker(camera, canvas, start, { footing, things = NOTHING, wake 
     wake()
   })
   const release = (event) => {
-    if (drag && drag.moved < TAP && event.type === 'pointerup') {
+    const tap = drag && drag.moved < TAP && event.type === 'pointerup'
+    drag = null
+    if (tap) {
       const taken = things.tapAt(aim(event))
-      floor.constant = footing.aloft(body) ? -body.y : 0
-      const hit = ray.ray.intersectPlane(floor, new Vector3())
-      if (!rooted && !taken && hit && hit.distanceTo(camera.position) < FAR) {
+      if (rooted || taken) return
+      floor.constant = -body.y
+      const hit = footing.aloft(body) ? ray.ray.intersectPlane(floor, new Vector3()) : footing.ground(ray.ray, FAR)
+      if (hit && hit.distanceTo(camera.position) < FAR) {
         goal = hit
         wake()
       }
     }
-    drag = null
   }
   canvas.addEventListener('pointerup', release)
   canvas.addEventListener('pointercancel', release)
@@ -122,8 +124,9 @@ export function walker(camera, canvas, start, { footing, things = NOTHING, wake 
     if (code === 'Space') body.velocity = JUMP
     else if (code && ![...keys].some((key) => key.startsWith('Key'))) impulse = code
     if (target) {
-      const delta = new Vector3(...target).multiplyScalar(-(body.y + EYE) / target[1])
-      if (delta.length() < FAR) goal = delta.add(new Vector3(body.x, body.y + EYE, body.z))
+      ray.ray.origin.set(body.x, body.y + EYE, body.z)
+      ray.ray.direction.set(...target).normalize()
+      goal = footing.ground(ray.ray, FAR)
     }
     stale = true
     wake()

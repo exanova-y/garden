@@ -4,7 +4,10 @@
 import { MeshStandardMaterial } from 'three'
 import { falloffGlsl } from './falloff.js'
 
-export const REACH = 7 // metres from the trunk
+export const REACH = 9 // metres from the trunk
+// Metres from the eye to the bark. Nearer than this, flat-sided trunks show the fins
+// standing off the bark as loose strips.
+const NEAR = [6, 7]
 export const TOP = 0.3 // fraction of tree height
 const WIDTH = 0.014 // metres above the original surface at most
 
@@ -38,7 +41,12 @@ const EDGE = `
   vec3 base = points * w;
   vec3 objectNormal = normalize(mat3(axis0, axis1, axis2) * w);
   float fade = ${falloffGlsl('range', REACH)}
-             * (1.0 - smoothstep(0.18, ${TOP.toFixed(2)}, base.y));
+             * (1.0 - smoothstep(0.18, ${TOP.toFixed(2)}, base.y))
+             * smoothstep(${NEAR[0].toFixed(1)}, ${NEAR[1].toFixed(1)}, distance(eye, base) * scale);
+  if (fade <= 0.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
   // A flat side can hide the whole fin on a coarse trunk. Extend its base
   // to the outermost endpoint of the crossed edge, keeping the seam filled.
   int rim = dot(points[a] - points[b], objectNormal) > 0.0 ? a : b;

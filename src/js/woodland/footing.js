@@ -3,6 +3,7 @@
 // cells a metre wide, so a step asks a few dozen triangles and not all of them.
 import { Ray, Triangle, Vector3 } from 'three'
 import { heightAt } from '../grove/relief.js'
+import { WATER } from '../grove/shore.js'
 import { LADDER, LIFT, inside, placed } from './homestead.js'
 import { clear } from './stand.js'
 
@@ -27,6 +28,7 @@ const key = (x, z) => `${Math.floor(x)},${Math.floor(z)}`
 
 export class Footing {
   cells = new Map()
+  rocks = []
   base = 0 // the height of the house's origin
 
   /** Takes in the house's triangles, `{ corners, material }` in its own frame, whose origin is at height `base`. */
@@ -72,10 +74,52 @@ export class Footing {
     return y - heightAt(x, z) > 2
   }
 
+  /** First ground the tap sees, including an uphill slope above the horizon. */
+  ground(ray, reach) {
+    const point = new Vector3()
+    const below = (distance) => {
+      ray.at(distance, point)
+      return point.y <= heightAt(point.x, point.z)
+    }
+    for (let end = 0.25; end <= reach; end += 0.25) {
+      if (!below(end)) continue
+      let start = end - 0.25
+      for (let i = 0; i < 8; i++) {
+        const mid = (start + end) / 2
+        if (below(mid)) end = mid
+        else start = mid
+      }
+      return ray.at(end, point)
+    }
+    return null
+  }
+
+  /** Slide along the same boulders the rock layer drew, even at a sprint. */
+  around(body, dx, dz) {
+    const [stride, heading] = [Math.hypot(dx, dz), Math.atan2(dz, dx)]
+    for (const turn of GLIDE) {
+      const d = stride * Math.cos(turn)
+      const [x, z] = clear(body.x + d * Math.cos(heading + turn), body.z + d * Math.sin(heading + turn))
+      // A visitor already inside a footprint when the scans arrive can walk out.
+      const ground = heightAt(x, z)
+      if (ground < WATER - 0.08 && ground <= heightAt(body.x, body.z)) continue
+      if (this.rocks.some((rock) => {
+        const away = Math.hypot(x - rock.x, z - rock.z)
+        return away < rock.radius + SHOULDER && away <= Math.hypot(body.x - rock.x, body.z - rock.z)
+      })) continue
+      body.x = x
+      body.z = z
+      return true
+    }
+    return false
+  }
+
   /** Moves `body` (its feet: x, y, z) by a step, round trunks and along walls. True if it moved. */
   walk(body, dx, dz) {
     if (!this.aloft(body)) {
-      ;[body.x, body.z] = clear(body.x + dx, body.z + dz)
+      const parts = Math.max(1, Math.ceil(Math.hypot(dx, dz) / STRIDE))
+      for (let i = 0; i < parts; i++)
+        if (!this.around(body, dx / parts, dz / parts)) return i > 0
       return true
     }
     const parts = Math.ceil(Math.hypot(dx, dz) / STRIDE)

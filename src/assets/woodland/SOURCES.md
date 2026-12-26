@@ -1,7 +1,13 @@
 # Woodland asset sources
 
+The elevations in `src/js/grove/columbia.js` contain information licensed under the
+[Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
+Source data from the [Ontario Digital Terrain Model (Lidar-Derived)](https://ws.geoservices.lrc.gov.on.ca/arcgis5/rest/services/Elevation/Ontario_DTM_LidarDerived/ImageServer)
+were averaged, rounded, compressed horizontally and reshaped for the garden.
+
 | File | What | Source | Licence |
 | ---- | ---- | ------ | ------- |
+| gravel.webp, gravel-normal.webp | Road and beach, diffuse and OpenGL normal maps reduced to 512 px | [Poly Haven Gravel Floor 02](https://polyhaven.com/a/gravel_floor_02) | CC0 1.0 |
 | maple.glb | Maple in summer green (the download's red maple, Acer rubrum, standing in for the list's maples), three shapes: trees 01, 02 and 03 of the five in the scene | "Red Maple", obtained by the user (free from CGTrader, as the user recalls; the download names no source; a 3ds Max/Corona scene with FBX export: `Red+Maple-corona-FBX.rar`, maps in `map.rar`). Maps are the archive's own: two photographed leaves and a sawn end packed into one 1024 × 512 atlas at the size they came in, each cut out by its `_Opacity` map; `RedMapleBark.jpg` (512 × 2048) and `RedMapleBark_Normal.jpg`. Changed: each 16-triangle leaf made one flat card, 55 % of the leaves kept and grown 1.25× (12 % and 2.6× in the simplified level), bark pieces shorter than a twentieth of the tree left off and the rest simplified, the bole below the lowest bough drawn out 1.8× (to a fifth of the tree) with the bark map repeating up it, leaves that hang below that left off | **Unknown: ask the user** where it was obtained and under what terms. No readme or licence in the archives |
 | aspen.glb | Quaking aspen (Populus tremuloides) in fall yellow, three shapes (.003, .004, .006 of the six; the others are saplings or nearly bare) | This work is based on "Quaking Aspen Trees" (https://sketchfab.com/3d-models/quaking-aspen-trees-4b5716cb8e3845928e94c93cac6dd526) by Jagobo (https://sketchfab.com/Jagobo) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). `quaking_aspen_trees.zip`; maps are the archive's own (`Default_OBJ.001_baseColor.jpeg`, `Default_OBJ.001_normal.png` with its green channel turned over, `foliage_baseColor.png`). Changed: as the maple, but for the bole and the leaves | CC BY 4.0, credit required |
 | pine.glb | Eastern white pine (Pinus strobus), one shape | `PineTree.rar` ("Pine Tree G", a SpeedTree export; `Pine+Tree+G.fbx` is the same file as the one in the archive), obtained from CGTrader by the user. Bark and needle maps are the archive's own (`Textures/Bark Base Colour.jpg`, `Leaf Base Colour….png` cut out by `Opacity Pine 2.png`; that one photographed spray is recomposed into four, and each card varied, by `examples/scripts/woodland-needles.mjs`) | Royalty Free licence as reported by the user, not CC0 |
@@ -72,3 +78,15 @@ Species come from the iNaturalist project
 [Tree species of Waterloo Region](https://www.inaturalist.org/projects/tree-species-of-waterloo-region?tab=species)
 (220 species; sugar maple 636 observations, eastern white pine 584, on 2026-12-24; white
 and Norway spruce and northern white cedar are on the list too).
+
+`reed.glb`: based on "Reed Plants Pack"
+(https://sketchfab.com/3d-models/reed-plants-pack-bc77ea5218e44f2dbc23b2a4aef0c898) by
+Nicholas-3D (https://sketchfab.com/Nicholas01), licensed under CC BY 4.0
+(http://creativecommons.org/licenses/by/4.0/). Changed: its five stems are gathered into
+four clumps of about 1,300 triangles, the stalks remade as plain tubes, the seed heads
+recoloured tan, and the map cut to 1024 px. Built by
+`node examples/scripts/woodland-reed.mjs [downloads folder] [scratch folder]`.
+
+`geese.mp3`: 12:21 to 15:21 of "Feeding Canada goose at local park swans muscle in", downloaded by
+the user; its author and licence are not recorded yet. Changed: the rumble below 220 Hz filtered
+out, made louder, faded at both ends, 96 kbit/s.

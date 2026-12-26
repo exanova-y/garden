@@ -1,5 +1,5 @@
-// Piles on trees: each pile has one tree, pinned to its trunk in tidy columns
-// (or, marked `hang`, hung from its branches: hang.js),
+// Piles on trees: each pile has one tree and runs up its trunk, every sheet
+// wrapped round the bark (or, marked `hang`, hung from its branches: hang.js),
 // starting from the coordinate stored for it in data/positions-3d.js. Pure
 // arithmetic, like heap.js; the trunk's surface is asked of the forest.
 import { treesNear } from "../woodland/stand.js";
@@ -41,7 +41,12 @@ const SLOTS = {
   slender: [[0, 1.0], [0, 1.5], [180, 1.6], [180, 0.2], [0, 0.25], [180, 2.1], [180, 1.0]],
 };
 const SLENDER = 0.32; // metres of trunk radius below which sheets cannot go round the sides
-const BOARD = 0.9; // radians between columns beyond which they stand side by side instead
+// Radians of trunk a sheet may cover. Under a quarter turn, so its sides never
+// leave the bark, its writing is not lost round the edge, and sheets on
+// neighbouring flanks do not meet.
+const WRAP = 1.5;
+const BENDS = [0.8, 0.9, 1, 1.15, 1.35]; // of the trunk's radius: how tightly a sheet may bend to lie closest
+const OFF = 0.012; // metres a wrapped sheet lies off the furthest bark behind it
 const PINNED = 0.6; // metres above the foot at which pages start on a tree whose pile hangs
 
 // The trunk at a height, ignoring boughs: where a slice of the tree takes in
@@ -58,20 +63,94 @@ function stem(tree, trunkAt, y) {
   return trunkAt(tree, y);
 }
 
-// A thing flat against the bark at a height and an angle round the trunk.
-function against(tree, trunkAt, y, degrees) {
-  const trunk = stem(tree, trunkAt, y);
+// A thing wrapped round the bark, its middle `up` metres above the foot (or, with
+// `foot`, its lower edge there) and at an angle round the trunk. It is made no
+// wider than the trunk can carry, leans as the trunk leans, and is bent to
+// the radius `bend` (weather.js).
+function against(tree, trunkAt, item, scale, { up, foot }, degrees) {
   const angle = (degrees * Math.PI) / 180;
-  const out = trunk.radius * PROUD.factor + PROUD.plus;
-  return { upright: true, x: trunk.x + out * Math.sin(angle), y: trunk.y, z: trunk.z + out * Math.cos(angle), pitch: Math.PI / 2, yaw: angle, roll: 0 };
+  const [ahead, aside] = [[Math.sin(angle), Math.cos(angle)], [Math.cos(angle), -Math.sin(angle)]];
+  const cell = { item, ...cellOf(item, scale) };
+  const fit = Math.min(1, (WRAP * stem(tree, trunkAt, up ?? foot + cell.height / 2).radius) / cell.width);
+  cell.width *= fit;
+  cell.height *= fit;
+  const middle = up ?? foot + cell.height / 2;
+  const slices = [0, 0.25, 0.5, 0.75, 1].map(t => ({ t, ...stem(tree, trunkAt, middle + (t - 0.5) * cell.height) }));
+  const [low, high] = [slices[0], slices.at(-1)];
+  const along = ([x, z]) => (high.x - low.x) * x + (high.z - low.z) * z;
+  // The bark behind the sheet, as metres aside of its middle line and ahead of the
+  // trunk's: no trunk is round or quite straight.
+  const behind = slices.flatMap(({ t, x, z, radius, reach = () => radius }) => [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6].map(turn => {
+    const [far, wander] = [reach(angle + turn), [x - low.x, z - low.z]];
+    const drift = way => wander[0] * way[0] + wander[1] * way[1] - along(way) * t;
+    return [far * Math.sin(turn) + drift(aside), far * Math.cos(turn) + drift(ahead)];
+  }));
+  // Of the bends allowed, the one that brings the sheet's middle and sides closest.
+  const girth = slices[2].radius;
+  const { bend, out } = BENDS.map(tight => {
+    const bend = tight * girth;
+    const needs = behind.map(([side, front]) => front + bend - Math.sqrt(Math.max(0, bend ** 2 - side ** 2)));
+    const out = OFF + Math.max(...needs);
+    return { bend, out, gap: needs.reduce((sum, need) => sum + out - need, 0) };
+  }).reduce((best, next) => (next.gap < best.gap ? next : best));
+  return {
+    item, width: cell.width, cell, bend, upright: true,
+    x: (low.x + high.x) / 2 + out * ahead[0], y: (low.y + high.y) / 2, z: (low.z + high.z) / 2 + out * ahead[1],
+    pitch: Math.PI / 2 + Math.atan(along(ahead) / cell.height), yaw: angle, roll: -Math.atan(along(aside) / cell.height),
+  };
 }
 
 function around(things, pile, tree, { scale, trunkAt }, base = pile.start.y) {
   const slots = SLOTS[trunkAt(tree, base + 1).radius < SLENDER ? "slender" : "stout"];
   return things.slice(0, slots.length).map((item, i) => {
-    const cell = { item, ...cellOf(item, scale) };
     const [turn, up] = slots[i];
-    return { item, width: cell.width, cell, ...against(tree, trunkAt, base + up, pile.facing + turn) };
+    return against(tree, trunkAt, item, scale, { up: base + up }, pile.facing + turn);
+  });
+}
+
+// One thing above another up the trunk; those past the height limit start again
+// on its far side.
+function climb(pile, tree, { scale, trunkAt }) {
+  let [turn, foot] = [0, 0];
+  return pile.things.map(item => {
+    const hung = () => against(tree, trunkAt, item, scale, { foot: pile.start.y + foot }, pile.facing + turn);
+    let pose = hung();
+    if (foot && foot + pose.cell.height > TALLEST) {
+      [turn, foot] = [turn + 180, 0];
+      pose = hung();
+    }
+    foot += pose.cell.height + GAP;
+    return pose;
+  });
+}
+
+// Flat sheets one above another, at their full width though the trunk is
+// narrower, like notices on a board nailed to the tree.
+function board(pile, tree, { scale, trunkAt }) {
+  const column = pile.things.map(item => ({ item, ...cellOf(item, scale) }));
+  const angle = (pile.facing * Math.PI) / 180;
+  // A straight line from the trunk's centre at the column's foot to its
+  // centre at the top, standing off far enough to clear the trunk wherever
+  // it bows out toward the visitor between: the column leans with the tree but stays a ruled line, where following
+  // the bark sheet by sheet would stagger it.
+  const tall = column.reduce((sum, cell) => sum + cell.height + GAP, 0);
+  const slices = [0, 0.25, 0.5, 0.75, 1].map(t => ({ t, ...stem(tree, trunkAt, pile.start.y + t * tall) }));
+  const [low, high] = [slices[0], slices.at(-1)];
+  const out = PROUD.plus + Math.max(...slices.map(({ t, x, z, radius }) =>
+    radius * PROUD.factor
+      + (x - low.x - (high.x - low.x) * t) * Math.sin(angle)
+      + (z - low.z - (high.z - low.z) * t) * Math.cos(angle)));
+  let foot = 0;
+  return column.map(cell => {
+    const t = (foot + cell.height / 2) / tall;
+    foot += cell.height + GAP;
+    return {
+      item: cell.item, width: cell.width, cell, upright: true,
+      x: low.x + (high.x - low.x) * t + out * Math.sin(angle),
+      y: low.y + (high.y - low.y) * t,
+      z: low.z + (high.z - low.z) * t + out * Math.cos(angle),
+      pitch: Math.PI / 2, yaw: angle, roll: 0,
+    };
   });
 }
 
@@ -82,7 +161,7 @@ const cellOf = (item, scale) => {
 
 /**
  * Poses for every pile's things. `piles` is [{ start: { x, y, z }, facing, things }]
- * with things as items; `hang: true` hangs a pile from branches, `around: true`
+ * with things as items, stacked up the trunk; `board: true` leaves them flat and full size, `hang: true` hangs a pile from branches, `around: true`
  * spreads it round the trunk at different heights. `trunkAt(tree, y)` gives { x, y, z, radius } at y metres above the foot.
  * Piles whose tree is still downloading are saved in `waiting` for another pass.
  */
@@ -106,60 +185,7 @@ export function pin(piles, { scale = 0.02, trunkAt = post, boughsOf, available, 
       poses.push(...hang({ ...pile, things: rest }, tree, { scale, boughsOf, trunk: stem(tree, trunkAt, PINNED + 1) }), ...around(pages, pile, tree, { scale, trunkAt }, PINNED));
       continue;
     }
-    if (pile.around) {
-      poses.push(...around(pile.things, pile, tree, { scale, trunkAt }));
-      continue;
-    }
-    const cells = pile.things.map(item => ({ item, ...cellOf(item, scale) }));
-    // Fill a column to the height limit, then start the next beside it.
-    const columns = [[]];
-    let height = 0;
-    for (const cell of cells) {
-      if (height + cell.height > TALLEST && columns.at(-1).length) {
-        columns.push([]);
-        height = 0;
-      }
-      columns.at(-1).push(cell);
-      height += cell.height + GAP;
-    }
-    // Columns are spaced round the trunk just far enough that the widest
-    // sheets, each flat against the bark, do not cross at their edges. On a
-    // trunk too slender for that (the columns would end up on its flanks,
-    // edge-on to the visitor) they stand side by side instead, all facing the
-    // same way, like notices on a board nailed to the tree.
-    const girth = trunkAt(tree, pile.start.y + 1).radius * PROUD.factor;
-    const widest = Math.max(...cells.map(cell => cell.width));
-    const step = 2 * Math.atan((widest / 2 + GAP / 2) / girth);
-    const board = step > BOARD;
-    const facing = (pile.facing * Math.PI) / 180;
-    columns.forEach((column, i) => {
-      const place = i - (columns.length - 1) / 2;
-      const angle = board ? facing : facing + place * step;
-      const aside = board ? place * (widest + GAP) : 0;
-      // A straight line from the trunk's centre at the column's foot to its
-      // centre at the top, standing off far enough to clear the trunk wherever
-      // it bows out toward the visitor between: the column leans with the tree but stays a ruled line, where following
-      // the bark sheet by sheet would stagger it.
-      const tall = column.reduce((sum, cell) => sum + cell.height + GAP, 0);
-      const slices = [0, 0.25, 0.5, 0.75, 1].map(t => ({ t, ...stem(tree, trunkAt, pile.start.y + t * tall) }));
-      const [low, high] = [slices[0], slices.at(-1)];
-      const out = PROUD.plus + Math.max(...slices.map(({ t, x, z, radius }) =>
-        radius * PROUD.factor
-          + (x - low.x - (high.x - low.x) * t) * Math.sin(angle)
-          + (z - low.z - (high.z - low.z) * t) * Math.cos(angle)));
-      let foot = 0;
-      for (const cell of column) {
-        const t = (foot + cell.height / 2) / tall;
-        poses.push({
-          item: cell.item, width: cell.width, cell, upright: true,
-          x: low.x + (high.x - low.x) * t + out * Math.sin(angle) + aside * Math.cos(angle),
-          y: low.y + (high.y - low.y) * t,
-          z: low.z + (high.z - low.z) * t + out * Math.cos(angle) - aside * Math.sin(angle),
-          pitch: Math.PI / 2, yaw: angle, roll: 0,
-        });
-        foot += cell.height + GAP;
-      }
-    });
+    poses.push(...(pile.around ? around(pile.things, pile, tree, { scale, trunkAt }) : (pile.board ? board : climb)(pile, tree, { scale, trunkAt })));
   }
   return poses;
 }

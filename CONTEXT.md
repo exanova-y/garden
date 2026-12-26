@@ -1,5 +1,75 @@
 # Context
 
+## Laptop landing, 2026-12-25
+
+- **Initial state** The pre-rendered view already deferred walking models. A 631 KB paper texture
+  and three 3072 px faces dominated the initial transfer. The air canvas scaled with the display.
+- **Goal state** Get the print and hit targets ready within 500 ms on the simulated laptop.
+- **Obstacle** Keep the projected paper dimensions constant as its source changes. Exact edges
+  also matter. With GPU acceleration disabled, Chromium lost large parts of a face at 10 of 11
+  tested angles with a one-pixel overlap. With matching edges all 11 were clear. Cap the moving
+  overlay at about 1.2 million pixels and 30 fps, and stop it while reading or hidden.
+- **Scale** Five cold Chromium loads per version at 1366 × 768, 1×, 3× CPU slowdown, GPU and WebGL
+  disabled, 10 Mbps, 60 ms latency and Brotli on text. Median print and target readiness fell
+  from 840 to 452 ms, measured by the first face request after both resolved. Median largest
+  contentful paint fell from 1,036 to 520 ms and completion of the three visible faces from
+  2,535 to 1,364 ms. These local simulations exclude the first walk and real hardware variation.
+
+## Gerstner waves and caustics, 2026-12-24
+
+- **Initial state** — A tiled height map lifted the mesh vertically. The gravel had steady light.
+- **Goal state** — Round the troughs, sharpen the crests and refract sunlight onto the bed.
+- **Obstacle** — The eye and the sun see the same gravel through different points on the water.
+  Trace from the bed toward the morning sun and sample the wave slope at that second point.
+- **Scale** — Three wavelengths from 2.2 to 4.8 m on a 25 cm grid. Caustics fade out by 16 m.
+
+## Pond surface and shallows, 2026-12-24
+
+- **Initial state** — The lake reflected a cached map of the banks through fixed noise.
+- **Goal state** — Move waves and cattails together and let the renderer sleep in a calm.
+- **Obstacle** — Fine waves would need a dense mesh over the whole lake. The near mesh
+  samples height while the shader samples slopes at three scales for the reflections.
+  The plants refresh their own local height map each time the ground cover is sown.
+- **Scale** — A 128 × 128 tile spans 16 m. The mesh flattens by 24 m.
+  Cattails grow from 32 cm below the waterline to 12 cm above it.
+
+## Columbia Lake terrain, 2026-12-24
+
+- **Initial state** — Low, nearly level ground and ground taps aimed at a horizontal plane.
+- **Goal state** — Recall the UW disc golf course through a rolling meadow, gravel,
+  sparse rocks and open water, with readable pages at the landing.
+- **Obstacle** — An independent mesh for the road would diverge from the floor at
+  changes in detail. The ground shader and vegetation sample the same distance
+  field. Water reflects a cached approximation of the banks and crowns, so it
+  needs no second scene render. Ripples stay fixed while the camera rests.
+- **Scale** — The 16 × 16 samples cover a 960 m period compressed into 384 m.
+  The major contours follow the 4 m outer grid. The road is about 3.4 m wide.
+
+## Columbia Lake vegetation, 2026-12-24
+
+- **Initial state** — The tree and grass distributions ignored elevation.
+- **Goal state** — Open the shoreline and keep the fixed grove intact.
+- **Obstacle** — The same canopy controls tree density and light for grass.
+  Blend the change in ground cover over two cells outside the grove, and
+  use the road distance and water level directly for tree placement.
+- **Scale** — The home grove is 64 m across. Checked over 5,000 trunks within
+  768 m of the origin for clearance from the water and gravel.
+
+## First walk compression, 2026-12-24
+
+- **Initial state** — Walking needed 7.40 MB of pine and aspen models before the
+  live camera could take over. Their vertices were already quantized.
+- **Goal state** — Shorten the wait after a movement request while preserving the
+  trees, their attached pages and the lightweight panorama.
+- **Obstacle** — Gzip alone gave 5.29 MB and Meshopt alone gave 5.38 MB.
+  Combining the existing Meshopt encoder with gzip gave 4.64 MB. Inflate while
+  Three.js downloads and keep the raw GLBs available for each fallback. The
+  index codec can rotate a triangle's corner order while keeping its winding.
+- **Scale** — Three alternating cold runs per version in local Chromium at
+  20 Mbps and 60 ms latency with Brotli on text gave a median of 4.68 s before
+  and 3.65 s after, from W to the end of the panorama fade. The packed models
+  preserve all 120,411 triangles and the six original texture images.
+
 ## Backlit grass and foxtails, 2026-12-24
 
 - **Initial state** — The foreground mesh repeated every triangle in reverse

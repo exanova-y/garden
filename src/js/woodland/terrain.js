@@ -10,11 +10,14 @@ import {
   LinearFilter,
   Mesh,
   MeshStandardMaterial,
+  RedFormat,
   RepeatWrapping,
   RGBAFormat,
   ShaderChunk,
 } from 'three'
-import { CELL, CLEARING, LAND, PERIOD } from '../grove/relief.js'
+import { CELL, CLEARING, LAND, PERIOD, SOIL } from '../grove/relief.js'
+import { RANGE, ROAD, VERGE, WATER } from '../grove/shore.js'
+import { lake } from './lake.js'
 import { falloffGlsl } from './falloff.js'
 import { N, pieces, placed } from './rings.js'
 import { AGES } from './tint.js'
@@ -36,7 +39,7 @@ function landMap() {
   for (let z = 0; z < PERIOD; z++)
     for (let x = 0; x < PERIOD; x++) {
       const slope = [at(x + 1, z) - at(x - 1, z), at(x, z + 1) - at(x, z - 1)]
-      const texel = [at(x, z), slope[0] / (2 * CELL), slope[1] / (2 * CELL), 1]
+      const texel = [at(x, z), slope[0] / (2 * CELL), slope[1] / (2 * CELL), SOIL[z * PERIOD + x]]
       texel.forEach((v, k) => (data[4 * (z * PERIOD + x) + k] = DataUtils.toHalfFloat(v)))
     }
   const map = new DataTexture(data, PERIOD, PERIOD, RGBAFormat, HalfFloatType)
@@ -51,6 +54,7 @@ const float = (n) => n.toFixed(6)
 // The clearing's levelling, as in grove/relief.js: its share of the height, and its change
 // per metre outward.
 const CLEAR = `uniform sampler2D land; varying vec2 landAt;
+  vec2 gravelAt(vec2 p) { return p / 3.4; }
   float risen(vec2 at) {
     float t = clamp((distance(at, vec2(${float(CLEARING.x)}, ${float(CLEARING.z)})) - ${float(CLEARING.level)}) / ${float(CLEARING.full - CLEARING.level)}, 0.0, 1.0);
     return t * t * (3.0 - 2.0 * t); }\n`
@@ -64,7 +68,8 @@ const HEIGHTS = `${CLEAR}
 // The photograph's bumps, fainter with distance, where they would only shimmer.
 const RELIEF = ShaderChunk.normal_fragment_maps.replace(
   'mapN.xy *= normalScale;',
-  `mapN.xy *= normalScale * ${falloffGlsl('distance(landAt, cameraPosition.xz)', BUMPS)};`,
+  `if (grit > 0.0) mapN = mix(mapN, texture2D(stones, gravelUV).xyz * 2.0 - 1.0, grit);
+   mapN.xy *= normalScale * ${falloffGlsl('distance(landAt, cameraPosition.xz)', BUMPS)};`,
 )
 
 // A point the coarser level lacks lies on one of its edges, between the two ends of it.
@@ -89,6 +94,7 @@ const UV = `#include <uv_vertex>
 
 // Read for each pixel, at the finest level's detail whatever the grid's.
 const LEAN = `${CLEAR}
+  uniform sampler2D road, gravel, stones;
   vec3 landNormal() {
     vec3 here = texture2D(land, (landAt / ${float(CELL)} + 0.5) / ${float(PERIOD)}).rgb;
     vec2 away = landAt - vec2(${float(CLEARING.x)}, ${float(CLEARING.z)});
@@ -102,16 +108,36 @@ const vec3 = (rgb) => `vec3(${rgb.map(float).join(', ')})`
 // tens of metres and a few metres across, from green through to straw.
 const GRASSED = `#include <map_fragment>
   float meadow = ${float(MEADOW.share)} * smoothstep(${float(MEADOW.from)}, ${float(MEADOW.to)}, distance(landAt, cameraPosition.xz));
-  float broad = texture2D(land, (landAt / ${float(CELL)} + 0.5) / ${float(PERIOD)}).r;
-  float fine = texture2D(land, (landAt.yx * 5.3 / ${float(CELL)} + 0.5) / ${float(PERIOD)}).r;
+  float broad = texture2D(land, (landAt / ${float(CELL)} + 0.5) / ${float(PERIOD)}).a;
+  float fine = texture2D(land, (landAt.yx * 5.3 / ${float(CELL)} + 0.5) / ${float(PERIOD)}).a;
   float aged = clamp(0.42 + 0.3 * broad + 0.45 * fine, 0.0, 1.0);
   vec3 grass = mix(${vec3(AGES[0])}, ${vec3(AGES[1])}, smoothstep(0.0, 0.55, aged));
   grass = mix(grass, ${vec3(AGES[2])}, smoothstep(0.55, 1.0, aged)) * (${float(MEADOW.shade)} + 0.12 * fine);
-  diffuseColor.rgb = mix(diffuseColor.rgb, grass, meadow);`
+  vec2 terrainUV = (landAt / ${float(CELL)} + 0.5) / ${float(PERIOD)};
+  float shore = texture2D(land, terrainUV).r * risen(landAt) - (${float(WATER)});
+  float track = texture2D(road, terrainUV).r * ${float(RANGE)};
+  float uneven = clamp(diffuseColor.g - 0.14, -0.1, 0.3);
+  float lane = 1.0 - smoothstep(1.23, ${float(VERGE + 0.3)}, track + uneven);
+  float beach = 1.0 - smoothstep(0.01, 0.26, shore + uneven * 0.35);
+  float grit = max(lane, beach);
+  vec2 gravelUV = gravelAt(landAt);
+  diffuseColor.rgb = mix(diffuseColor.rgb, grass, meadow);
+  if (grit > 0.0) {
+    vec3 stone = texture2D(gravel, gravelUV).rgb * vec3(0.53, 0.54, 0.51);
+    float wheel = 1.0 - smoothstep(0.05, 0.54, abs(track - 0.81 + uneven));
+    stone *= (0.82 + 0.18 * wheel) * mix(1.0, 0.55, beach);
+    diffuseColor.rgb = mix(diffuseColor.rgb, stone, grit);
+  }`
 
 export class Terrain {
-  constructor(scene, material) {
+  constructor(scene, material, gravel, stones) {
+    const road = new DataTexture(ROAD, PERIOD, PERIOD, RedFormat)
+    road.wrapS = road.wrapT = RepeatWrapping
+    road.minFilter = road.magFilter = LinearFilter
+    road.needsUpdate = true
     const land = { value: landMap() }
+    this.water = lake(land, gravel, CLEAR)
+    scene.add(this.water)
     // Also run on the plain material that stands in for the depth picture (occlusion.js).
     const shape = (material.userData.shape = (shader) => {
       shader.uniforms.land = land
@@ -122,6 +148,7 @@ export class Terrain {
     material.onBeforeCompile = (shader, renderer) => {
       MeshStandardMaterial.prototype.onBeforeCompile.call(material, shader, renderer)
       shape(shader)
+      Object.assign(shader.uniforms, { road: { value: road }, gravel: { value: gravel }, stones: { value: stones } })
       const normal = ShaderChunk.normal_fragment_begin.replace('normalize( vNormal )', 'landNormal()')
       shader.fragmentShader =
         LEAN +
@@ -149,6 +176,7 @@ export class Terrain {
 
   /** Lays the levels round the eye again; each moves only by two of its own cells. */
   follow(eye) {
+    this.water.position.set(Math.round(eye.x), WATER, Math.round(eye.z))
     let lean = null
     for (const { size, meshes } of this.levels) {
       const [x, z] = [placed(eye.x, size), placed(eye.z, size)]

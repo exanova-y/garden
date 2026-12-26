@@ -16,6 +16,7 @@ const SHAKE = 0.05 // metres a leaf moves on its twig
 const REACH = BANDS[0] // metres to a tree at which it is still: its model changes there
 
 const air = { value: new Vector2(0, 0) } // seconds, and strength from 0 (still) to 1
+export const windTime = { value: 0 } // seconds of grove motion, which slows and stops with the wind
 const held = { value: new Vector2(1e9, 1e9) } // foot of the tree whose low boughs carry things
 
 const f = (n) => n.toFixed(4)
@@ -114,6 +115,7 @@ export const hold = ({ x, z }) => held.value.set(x, z)
 export function wind(seconds, strength) {
   const now = air.value
   now.y = ease(now.y, strength, seconds)
+  windTime.value += seconds * Math.min(1, now.y)
   if (now.y > 0) now.x += seconds
   return now.y
 }

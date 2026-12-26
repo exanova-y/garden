@@ -8,6 +8,7 @@ import { heightAt } from '../grove/relief.js'
 const SUNK = 0.08 // metres a trunk is set into the ground, so its foot never shows on a slope
 const STEP = 0.01 // of the tree's height: the spacing of measured slices
 const TOP = 0.35 // of the tree's height: as far up as the trunk is measured
+const SECTORS = 24 // directions round the trunk in which its bark is measured, since no trunk is round
 const CLEAR = 0.8 // metres a bough point lies out from the trunk's centre line, at least
 const APART = 0.5 // metres between bough points, at least
 const MOST = 40 // bough points returned for one tree
@@ -57,7 +58,8 @@ function outlines(shape) {
 }
 
 /**
- * A shape's trunk as slices `[x, z, radius]` every STEP up to TOP, in the shape's
+ * A shape's trunk as slices `[x, z, radius, ...reach]` (`reach`: how far out the bark
+ * is in each of SECTORS directions) every STEP up to TOP, in the shape's
  * own units (1 tall). The centre is the middle of the outline's extent, indifferent
  * to how its points are spread; the radius is the outer one, all but the furthest
  * twentieth, since a leaning or flared trunk cuts as a wide ellipse and a sheet set
@@ -65,25 +67,34 @@ function outlines(shape) {
  * outline takes in the boughs, and both grow.
  */
 function measure(shape) {
-  let last = [0, 0, shape.trunk]
+  let last = [0, 0, ...Array(SECTORS + 1).fill(shape.trunk)]
   return outlines(shape).map((points) => {
     if (points.length < 3) return last // the bark does not cross here: as the slice below
     const middle = (values) => (rank(values, 0.05) + rank(values, 0.95)) / 2
     const x = middle(points.map((point) => point[0]))
     const z = middle(points.map((point) => point[1]))
     const radius = rank(points.map((point) => Math.hypot(point[0] - x, point[1] - z)), 0.95)
-    return (last = [x, z, radius])
+    const reach = Array(SECTORS).fill(0)
+    for (const [px, pz] of points) {
+      const sector = Math.floor((Math.atan2(px - x, pz - z) / (2 * Math.PI) + 1) * SECTORS) % SECTORS
+      reach[sector] = Math.max(reach[sector], Math.min(radius, Math.hypot(px - x, pz - z)))
+    }
+    return (last = [x, z, radius, ...reach.map((far) => far || radius)])
   })
 }
 
 /**
  * The trunk of `tree` (stand.js treeAt) at `y` metres above its foot: `{ x, y, z,
- * radius }` in the scene, metres. `shapes` are its species' (models.js loadTrees).
+ * radius, reach }` in the scene, metres; `reach(angle)` is how far out the bark is that
+ * way, 0 toward +z and a quarter turn toward +x. `shapes` are its species' (models.js loadTrees).
  */
 export function trunkAt(shapes, tree, y) {
   const shape = shapeOf(shapes, tree)
   const stem = (shape.stem ??= measure(shape))
-  const [sx, sz, radius] = stem[Math.min(stem.length - 1, Math.max(0, Math.round(y / tree.height / STEP)))]
+  // Between two slices, so that a sheet's upper and lower edges find the trunk's true lean.
+  const at = Math.min(stem.length - 1, Math.max(0, y / tree.height / STEP))
+  const above = stem[Math.ceil(at)]
+  const [sx, sz, radius, ...reach] = stem[Math.floor(at)].map((low, i) => low + (above[i] - low) * (at % 1))
   // As the census turns the model: a rotation of `turn` about the vertical.
   const [sin, cos] = [Math.sin(tree.turn), Math.cos(tree.turn)]
   return {
@@ -91,6 +102,10 @@ export function trunkAt(shapes, tree, y) {
     y: footAt(tree) + y,
     z: tree.z + (-sx * sin + sz * cos) * tree.height,
     radius: radius * tree.height,
+    reach(angle) {
+      const turns = (angle - tree.turn) / (2 * Math.PI)
+      return reach[Math.floor((turns - Math.floor(turns)) * SECTORS) % SECTORS] * tree.height
+    },
   }
 }
 

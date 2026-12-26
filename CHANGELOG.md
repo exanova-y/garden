@@ -1,6 +1,58 @@
 # Changelog
 
+## 2026-12-25 · Laptop landing
+
+- **Initial state** The landing requested the largest print and cube faces on every screen.
+- **Goal state** Make the papers usable sooner on a laptop with software rendering.
+- **Obstacle** Overlapping CSS planes dropped a face in Chromium. The planes now meet at their edges.
+  The viewer preloads its small modules, chooses images by screen density and defers the moving air.
+  A bounding sphere rejects most missed paper hits before the triangle tests.
+- **Scale** Rebuilt the panorama from the current sheets and added seven smaller images.
+  At 1366 × 768 the opening transfer fell from 2.54 MB to 1.18 MB.
+  [Software-rendered landing](examples/54-laptop-landing.jpg).
+
 ## 2026-12-24
+
+- The geese are heard near the lake (`honk.js`): three minutes of a recording, looped, silent past
+  82 m from the middle of the water and full at the near bank.
+
+- [Geese keep their shadows](examples/51-goose-shadows.jpg) when the visitor turns round to them
+  (each is culled by a ball of its own, `fauna.js`), the shadows follow their movements within
+  24 m, and a soft contact shade lies under each one ashore (`ANIMAL` in `umbra.js`).
+
+- Geese move in jumps and holds, rattle their feathers and wag their tails, timed from footage
+  (`saccade.js`), in place of drifting through their loops; [their eyes](examples/50-goose-eye.jpg)
+  mirror the sky (`eye.js`).
+
+- Three Gerstner waves move the pond surface sideways and vertically.
+  [Sunlight on the gravel](examples/49-pond-caustics.jpg) moves with the waves and dims under the reeds.
+
+- [Common reeds](examples/48-lake-reeds.jpg) stand along the lake between the cattails, clear of the
+  geese (`reeds.js`). The water reflects them. Built by `examples/scripts/woodland-reed.mjs`.
+
+- Geese at the lake: eight where the path first meets the water and three on the south bank,
+  on the grass and afloat (`FLOCK` in `habitat.js`). They are placed from the waterline, so
+  they keep to the shore if the basin changes. [Preview](examples/47-lake-geese.jpg)
+- The [pond and lake](examples/46-pond-cattails.jpg) ripple with the wind.
+  Gravel shows through the shallows, where cattails grow in patches and shade the water.
+
+- A [gravel road](examples/43-columbia-lake.jpg) winds around the lake and
+  [smaller pond](examples/45-pond.jpg). Columbia Lake elevations shape the hills.
+  Ground taps follow slopes, and walkers skirt large stones and stop in the shallows.
+
+- Outside the fixed grove, [lakeside grass and foxtails](examples/44-lakeside-grass.jpg)
+  follow the shoreline. Aspens and cedars gather along the banks, with pines
+  higher up. Trunks leave a 60 cm margin beside the gravel.
+
+- [Notes and pictures](examples/42-wrapped-notes.jpg) wrap round their trunks and lean with them (`bark.js`, `weather.js`); before, flat
+  sheets wider than the trunk stuck out into the air. Bookshelf and Tools stay flat (`board: true`).
+
+- Bark outlines trace trunks only, not boughs, and show only 6 to 9 m from the eye (`NEAR`, `REACH` in
+  `silhouette.glsl.js`): close up they stood off thin boughs and aspen trunks as loose strips.
+
+- The first walk fetches 4.64 MB of pine and aspen models, down from 7.40 MB.
+  Eleventy generates Meshopt and gzip copies. The original models remain available
+  if a browser cannot decode one. The panorama loads neither the models nor the decoder.
 
 - Tall grass and its seed heads glow gold against the sun, as the foxtails do: `backlit` in
   `SETTINGS` (`sward.js`), `BACKLIT` in `foliage.js`. [Before and after](examples/41-backlit-grass.jpg)

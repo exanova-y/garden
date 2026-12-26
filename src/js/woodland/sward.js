@@ -4,9 +4,12 @@
 // under closed canopy, ferns and deadwood the same in shade as in the open.
 import { Color, InstancedMesh, Object3D, Quaternion, Vector3 } from 'three'
 import { heightAt } from '../grove/relief.js'
+import { roadDistance, VERGE, WATER } from '../grove/shore.js'
 import { dissolving } from './dissolve.js'
 import { leafTint, litter } from './litter.js'
+import { outcrops } from './outcrops.js'
 import { PlacementCache } from './placement.js'
+import { cattail, reed } from './reeds.js'
 import { canopy, draw, drift, treesNear } from './stand.js'
 import { ripe, tint } from './tint.js'
 
@@ -35,11 +38,10 @@ function foxtails(x, z) {
 // carries its tip, as a share of its height (wind.js); `solid`, whether it casts a shadow;
 // `backlit`, how strongly it glows gold against the sun, as the foxtails' hairs do (foliage.js).
 const SETTINGS = {
+  cattail, reed,
   // Raised by a share of its height, clear of the floor; lies right up to the landing.
-  leaves: {
-    ...{ density: 4.8, reach: 31, size: 1.02, random: 0.2, sunk: -0.15, clear: 0, salt: 33 },
-    ...{ cover: (x, z) => litter(x, z).cover, flat: true, tinted: leafTint },
-  },
+  leaves: { density: 4.8, reach: 31, size: 1.02, random: 0.2, sunk: -0.15, clear: 0, salt: 33,
+    cover: (x, z) => litter(x, z).cover, flat: true, tinted: leafTint },
   grass: {
     density: 18, reach: 9, bend: 0.45, size: 0.87, spread: 2, random: 0.48, sunk: 0.06, bright: 1.35,
     cover: (x, z) => meadow(x, z) * (1 - 0.36 * canopy(x, z)), tinted: tint, salt: 31,
@@ -74,7 +76,7 @@ const SETTINGS = {
   // walker passes through them.
   rock: {
     ...{ density: 0.14, reach: 60, size: 0.45, random: 0.75, sunk: 0.2, bright: 1.7, solid: true, salt: 39 },
-    ...{ cover: (x, z) => 0.04 + 1.8 * Math.max(0, drift(x, z, 13, 61) - 0.5), flat: true },
+    ...{ cover: (x, z) => 0.01 + 0.45 * Math.max(0, drift(x, z, 13, 61) - 0.6), flat: true },
   },
 }
 // A winding tread between the aspen and the clearing. Thin both levels of grass
@@ -85,7 +87,6 @@ function verge(x, z) {
   const across = Math.abs(x - 0.76 * z - 0.36 * Math.sin(1.3 * z))
   return growth * Math.min(1, 0.04 + across ** 2 + Math.max(0, -12 - z))
 }
-
 const fresh = (x, z, lot, shade) => tint(x, z, lot, shade, -0.14)
 const LUSH = {
   ...SETTINGS,
@@ -123,6 +124,7 @@ export class Sward {
     this.settings = lush ? LUSH : SETTINGS
     this.at = {} // where the eye was when each setting was last sown
     this.kit = {}
+    this.rocks = []
     this.cache = {}
     for (const [setting, props] of Object.entries(kit)) {
       const spec = this.settings[setting]
@@ -179,9 +181,11 @@ export class Sward {
     const colour = new Color()
     const spec = this.settings[setting]
     const edge = margin(spec)
+    const { low = WATER + 0.03, high = Infinity } = spec
     const { density, reach, size, spread = 1, random, shade, sunk = 0, tinted, cover, flat, clear = CLEAR, salt } = spec
     const meshes = props.flatMap((prop) => prop.meshes)
     for (const mesh of meshes) mesh.count = 0
+    if (setting === 'rock') outcrops(eye, props, this.rocks)
     // One candidate a cell; cells are sized so a glade's density fills every one.
     const cell = 1 / Math.sqrt(density)
     const [x0, z0] = [eye.x, eye.z].map((at) => Math.floor((at - reach - edge) / cell))
@@ -202,7 +206,8 @@ export class Sward {
         else {
           const open = cover ? cover(x, z) : 1 - (1 - shade) * canopy(x, z)
           const lot = open > 0 ? luck / open : Infinity
-          if (lot > 1) {
+          const y = lot <= 1 ? heightAt(x, z) : -Infinity
+          if (y < low || y > high || roadDistance(x, z) < VERGE + 0.35 * (luck - 0.6)) {
             cache?.bare()
             continue
           }
@@ -211,13 +216,12 @@ export class Sward {
           if (distance > vanish + edge) continue
           const scale = typeof size === 'function' ? size(open) : size
           const tall = prop.height * scale * (1 - random * draw(ix, iz, salt + 50))
-          post.position.set(x, heightAt(x, z) - sunk * tall, z)
+          post.position.set(x, y - sunk * tall, z)
           post.rotation.set(0, draw(ix, iz, salt + 40) * Math.PI * 2, 0)
           if (flat) post.quaternion.premultiply(slope(x, z))
           post.scale.set(tall * spread, tall, tall * spread)
           post.updateMatrix()
-          if (tinted)
-            colour.setRGB(...tinted(x, z, draw(ix, iz, salt + 60), draw(ix, iz, salt + 70)))
+          if (tinted) colour.setRGB(...tinted(x, z, draw(ix, iz, salt + 60), draw(ix, iz, salt + 70)))
           cache?.save(vanish, post.matrix, colour)
         }
         for (const mesh of prop.meshes) {
@@ -227,6 +231,7 @@ export class Sward {
           mesh.setMatrixAt(mesh.count++, post.matrix)
         }
       }
+    spec.planted?.(meshes, eye)
     for (const mesh of meshes) {
       mesh.instanceMatrix.needsUpdate = mesh.userData.vanish.needsUpdate = true
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true

@@ -1,12 +1,13 @@
-// The lie of the land: the forest floor rolls in low hills. Heights come from a height map (originals/heightmap.png,
+// The lie of the land: the forest floor rises from a basin. Heights come from a height map (originals/heightmap.png,
 // encoded in heightmap.js) that repeats every SIDE pixels, so the ground has no
 // edge, and everything that stands on it can ask it the same question.
+import { COURSE } from "./columbia.js";
 import { GREY, SIDE } from "./heightmap.js";
 
 /** Metres between the ground's points where it is finest (level 0 of woodland/terrain.js). */
 export const CELL = 1;
 const PIXEL = 3; // metres between the height map's own points
-export const TALL = 1.5; // metres from level (128) to the map's white
+const DETAIL = 1.5; // metres from level (128) to the map's white
 // Unevenness finer than the map: [metres between bumps, their height in metres]. The
 // spacings divide the map's period, so it still meets itself.
 const ROUGH = [[6, 0.022], [3, 0.008]];
@@ -46,20 +47,58 @@ const cubic = t => [
   (-t * t + t * t * t) / 2,
 ];
 
-/**
- * One period of the ground at its finest, in metres, before the clearing is levelled: the
- * height map drawn out smoothly between its pixels, with the finer unevenness added.
- */
-export const LAND = Float32Array.from({ length: PERIOD * PERIOD }, (_, i) => {
-  const [x, z] = [(i % PERIOD) * CELL, Math.floor(i / PERIOD) * CELL];
-  const [ix, iz] = [Math.floor(x / PIXEL), Math.floor(z / PIXEL)];
-  const [across, down] = [cubic(x / PIXEL - ix), cubic(z / PIXEL - iz)];
-  let grey = 0;
+function sample(grid, side, x, z) {
+  const [ix, iz] = [Math.floor(x), Math.floor(z)];
+  const [across, down] = [cubic(x - ix), cubic(z - iz)];
+  let h = 0;
   for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) {
-    grey += down[j] * across[k] * (GREY[wrap(iz + j - 1, SIDE) * SIDE + wrap(ix + k - 1, SIDE)] - 128);
+    h += down[j] * across[k] * grid[wrap(iz + j - 1, side) * side + wrap(ix + k - 1, side)];
   }
-  return ROUGH.reduce((sum, [apart, tall], n) => sum + tall * bumps(x, z, apart, n + 1), (grey / 127) * TALL);
+  return h;
+}
+
+function triangle(corner, x, z) {
+  const [ix, iz] = [Math.floor(x), Math.floor(z)];
+  const [u, v] = [x - ix, z - iz];
+  if (u === 0 && v === 0) return corner(ix, iz);
+  const [east, south] = [corner(ix + 1, iz), corner(ix, iz + 1)];
+  if (u + v <= 1) {
+    const here = corner(ix, iz);
+    return here + (east - here) * u + (south - here) * v;
+  }
+  const far = corner(ix + 1, iz + 1);
+  return far + (south - far) * (1 - u) + (east - far) * (1 - v);
+}
+
+// Bend the ridge lines before sampling (GPU Gems 3, ch. 1). The outer skirt
+// returns to a common elevation so the east bank joins the western lowlands.
+const SPACING = 4; // metres, aligned with the coarsest clipmap
+const N = (PERIOD * CELL) / SPACING;
+const hills = Float32Array.from({ length: N * N }, (_, i) => {
+  const x = (wrap(i % N + N / 2, N) - N / 2) * SPACING;
+  const z = (wrap(Math.floor(i / N) + N / 2, N) - N / 2) * SPACING;
+  const edge = (at) => smooth(Math.min(1, (N / 2 * SPACING - Math.abs(at)) / 72));
+  const u = x + 8 * bumps(x, z, 48, 11);
+  const v = z + 9 * bumps(x, z, 48, 12);
+  const bank = sample(COURSE, 16, 8 + u / 24, 8 + v / 24);
+  // A low saddle separates the smaller pond at the far end of the lake.
+  const saddle = 1.35 * Math.exp(-(((x + 44) / 23) ** 2 + ((z + 86) / 9) ** 2));
+  return 3 + (bank - 3) * edge(x) * edge(z) + saddle;
 });
+const hill = (x, z) => hills[wrap(z, N) * N + wrap(x, N)];
+
+/** The original small undulations also tint the distant meadow. */
+export const SOIL = Float32Array.from({ length: PERIOD * PERIOD }, (_, i) => {
+  const [x, z] = [(i % PERIOD) * CELL, Math.floor(i / PERIOD) * CELL];
+  const h = (sample(GREY, SIDE, x / PIXEL, z / PIXEL) - 128) * DETAIL / 127;
+  return ROUGH.reduce((sum, [apart, tall], n) => sum + tall * bumps(x, z, apart, n + 1), h);
+});
+
+// Carry each coarse triangle into the finer grids so distant trees meet the same ground.
+export const LAND = SOIL.map((h, i) =>
+  h + triangle(hill, (i % PERIOD) * CELL / SPACING, Math.floor(i / PERIOD) * CELL / SPACING)
+);
+export const TALL = LAND.reduce((max, h) => Math.max(max, Math.abs(h)), 0);
 
 /** Height at a corner of the grid, counted in cells. */
 function corner(ix, iz) {
@@ -75,14 +114,5 @@ function corner(ix, iz) {
  * so nothing floats above the drawn floor or sinks into it.
  */
 export function heightAt(x, z) {
-  const [ix, iz] = [Math.floor(x / CELL), Math.floor(z / CELL)];
-  const [u, v] = [x / CELL - ix, z / CELL - iz];
-  if (u === 0 && v === 0) return corner(ix, iz);
-  const [east, south] = [corner(ix + 1, iz), corner(ix, iz + 1)];
-  if (u + v <= 1) {
-    const here = corner(ix, iz);
-    return here + (east - here) * u + (south - here) * v;
-  }
-  const far = corner(ix + 1, iz + 1);
-  return far + (south - far) * (1 - u) + (east - far) * (1 - v);
+  return triangle(corner, x / CELL, z / CELL);
 }

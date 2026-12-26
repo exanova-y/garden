@@ -12,6 +12,17 @@ const folder = new URL('../src/assets/woodland/panorama/', import.meta.url)
 const sheets = JSON.parse(readFileSync(new URL('sheets.json', folder)))
 const landing = sheets.filter((page) => ['tools', 'shelves'].includes(page.name))
 
+test('laptop sources preserve the paper framing and all six square faces', async () => {
+  const compact = new URL('compact/', folder)
+  const print = await sharp(readFileSync(new URL('print.webp', compact))).metadata()
+  assert.equal(print.width, 832)
+  assert.equal(print.width / print.height, detail.width / detail.height)
+  for (const { name } of faces) {
+    const face = await sharp(readFileSync(new URL(name + '.avif', compact))).metadata()
+    assert.deepEqual([face.width, face.height], [1792, 1792])
+  }
+})
+
 test('the landing defers the far side of the cube and every turn loads all visible faces', () => {
   for (const aspect of [390 / 844, 16 / 9, 844 / 390]) {
     const first = visibleFaces(startingView({})(aspect), aspect)

@@ -38,6 +38,8 @@ export function lay(scene, renderer, changed) {
       color: new Color().setRGB(0.95, 1.21, 1.06), // the scan is of damp soil, near black in shade
       roughness: 1,
     }),
+    texture('/assets/woodland/gravel.webp', renderer, changed, true),
+    texture('/assets/woodland/gravel-normal.webp', renderer, changed, false),
   )
   const dome = sky(changed)
   scene.add(dome)

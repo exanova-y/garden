@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
+import { compact } from './woodland-compact.mjs'
 import { detail, faces, faceSize } from '../../src/js/woodland/cube.js'
 import { size, across, tiles } from '../../src/js/woodland/tiles.js'
 
@@ -126,6 +127,7 @@ async function bake(browser) {
   await mkdir(output, { recursive: true })
   for (const file of ['sheets.json', 'preview.jpg', 'print.webp', ...tiles.map((t) => t.file), ...faces.map((face) => face.name + '.avif')])
     await copyFile(join(temp, file), join(output, file))
+  await compact(output)
 }
 
 try {

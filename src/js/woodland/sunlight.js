@@ -21,6 +21,8 @@ const DAPPLE = 0.4
 const STANDOFF = 130 // metres from the middle of a map to its light
 
 const NEAR = { radius: 24, texels: 2048, bias: -0.0004, normalBias: 0.03 }
+/** Metres from the eye within which shadows are sharp and follow what moves. */
+export const SHARP = NEAR.radius
 const WIDE = { radius: BANDS[1], texels: HANDHELD ? 2048 : 4096, bias: -0.0008, normalBias: 0.1 }
 
 // Independent update rates, after SpeedTree (GPU Gems 3 §4.3.2). Layer zero
@@ -114,7 +116,10 @@ export class Sunlight {
     this.near.shadow.needsUpdate = true
   }
 
-  /** Slow-moving paper crosses about one local shadow texel in an eighth of a second. */
+  /**
+   * Something near is moving. Slow paper crosses about one local shadow texel in an eighth
+   * of a second. `seconds` is any clock that runs on while it moves.
+   */
   swing(seconds) {
     if (!this.near.shadow.needsUpdate && seconds - this.lastSwing < 0.125) return
     this.lastSwing = seconds

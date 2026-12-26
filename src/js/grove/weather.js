@@ -12,12 +12,31 @@ const CURL = { lift: 0.12, reach: 0.36 }; // of the sheet's width a corner rises
 export const bow = x => -BOW * x * x;
 
 /**
+ * Takes a point of a unit sheet `width` metres wide, `x` across it and `off` metres
+ * proud, round a trunk of radius `bend`: `[x, y]`, still in widths across and metres out.
+ */
+function wrap(x, off, width, bend) {
+  const angle = (x * width) / bend;
+  return [((bend + off) * Math.sin(angle)) / width, (bend + off) * Math.cos(angle) - bend];
+}
+
+/** A plain unit sheet wrapped round a trunk, for pictures. */
+export function wrapped(THREE, width, bend) {
+  const sheet = new THREE.PlaneGeometry(1, 1, 24, 1).rotateX(-Math.PI / 2);
+  const p = sheet.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setXY(i, ...wrap(p.getX(i), 0, width, bend));
+  sheet.computeVertexNormals();
+  return sheet;
+}
+
+/**
  * A sheet that bows round its trunk, with corners curling toward the visitor:
  * the lower ones more, as they hang free; the upper right not at all where a
  * feather lies on it. Printed coordinates are kept, so a ray through a curled
- * corner still reaches the correct word.
+ * corner still reaches the correct word. With `bend` it is wrapped round a trunk
+ * of that radius rather than bowed.
  */
-export function wornSheet(THREE, { name, bookmark } = {}, width = 0.6) {
+export function wornSheet(THREE, { name, bookmark } = {}, width = 0.6, bend = 0) {
   const random = prng(seedOf(name));
   const between = (low, high) => low + (high - low) * random();
   const corners = [
@@ -32,13 +51,14 @@ export function wornSheet(THREE, { name, bookmark } = {}, width = 0.6) {
   for (let i = 0; i < p.count; i++) {
     const [x, z] = [p.getX(i), p.getZ(i)];
     // The free side edges buckle a little; the middle lies still.
-    let [px, y, pz] = [x, bow(x) + ripple * Math.abs(2 * x) ** 3 * Math.sin(9 * z + phase), z];
+    let [px, y, pz] = [x, (bend ? 0 : bow(x)) + ripple * Math.abs(2 * x) ** 3 * Math.sin(9 * z + phase), z];
     for (const [sx, sz, much] of corners) {
       const curl = Math.max(0, (sx * x + sz * z - (1 - CURL.reach)) / CURL.reach) ** 2 * much;
       px -= sx * 0.015 * curl;
       pz -= sz * 0.02 * curl;
-      y += CURL.lift * width * curl;
+      y += CURL.lift * (bend ? 0.5 : 1) * width * curl; // wrapped, a full curl would stick out past the trunk
     }
+    if (bend) [px, y] = wrap(px, y, width, bend);
     p.setXYZ(i, px, y, pz);
   }
   sheet.computeVertexNormals();
