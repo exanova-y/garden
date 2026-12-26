@@ -38,7 +38,7 @@ function ranges(text, links) {
   return spans;
 }
 
-export function sheetTexture(THREE, { name, text, width, height, links = [], bookmark }, paper) {
+export function sheetTexture(THREE, { name, text, width, height, links = [], bookmark, full }, paper) {
   const canvas = document.createElement("canvas");
   canvas.width = 640;
   canvas.height = Math.round((640 * height) / width);
@@ -48,8 +48,21 @@ export function sheetTexture(THREE, { name, text, width, height, links = [], boo
   pen.fillStyle = INK;
   const margin = bookmark ? 40 : 46;
   let y = margin + 26;
-  const body = `${bookmark ? 28 : 27}px ${SERIF}`;
-  pen.font = body;
+  const available = canvas.width - margin * 2;
+  const base = bookmark ? 28 : 27;
+  let size = base;
+  let lines, leading;
+  // Measure in the visitor's serif font. A long URL can be wider than a whole line.
+  for (; ; size--) {
+    pen.font = `${size}px ${SERIF}`;
+    lines = wrap(pen, text, available);
+    leading = bookmark && lines.length <= 9 ? 41 : 36;
+    if (!full) break;
+    leading = Math.round(leading * size / base);
+    const last = y + (bookmark ? 8 + 46 - leading : 0) + (lines.length - 1) * leading;
+    if (size === 1 || (last <= canvas.height - margin && lines.every(({ line }) => pen.measureText(line).width <= available))) break;
+  }
+  const body = pen.font;
   // Outlined as well as filled: the serif's hairlines otherwise blur into the
   // paper when the sheet is drawn small on screen.
   pen.strokeStyle = INK;
@@ -58,8 +71,6 @@ export function sheetTexture(THREE, { name, text, width, height, links = [], boo
   // so a tap on the sheet can find the link under it (piles.js linkAt).
   const spans = ranges(text, links);
   const spots = [];
-  const lines = wrap(pen, text, canvas.width - margin * 2);
-  const leading = bookmark && lines.length <= 9 ? 41 : 36;
   for (const { start, line } of lines) {
     const end = start + line.length;
     const title = bookmark && start === 0;
@@ -75,9 +86,10 @@ export function sheetTexture(THREE, { name, text, width, height, links = [], boo
       const left = margin + pen.measureText(line.slice(0, Math.max(0, span.start - start))).width;
       const right = margin + pen.measureText(line.slice(0, span.end - start)).width;
       pen.fillRect(left, y + 5, right - left, 2);
+      const top = y - Math.min(size, 27);
       spots.push({
         href: span.href, left: left / canvas.width, right: right / canvas.width,
-        top: (y - 27) / canvas.height, bottom: (y - 27 + leading) / canvas.height,
+        top: top / canvas.height, bottom: (top + leading) / canvas.height,
       });
     }
     if (title) pen.font = body;

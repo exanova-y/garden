@@ -1,4 +1,4 @@
-tree of links
+shelves
 - [Cathedral and the Bazaar](http://www.catb.org/~esr/writings/cathedral-bazaar/)
 - Reading: A Time of Gifts
 - Welcome, or No Trespassing (Добро пожаловать, или Посторонним вход воспрещён)

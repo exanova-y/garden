@@ -3,15 +3,14 @@
 import { read } from '../grove/reader.js'
 import { detail, direction, faces, faceSize, focal, sheetAt, visibleFaces } from './cube.js'
 import { DRAG, MAX_PITCH, PAN, TAP } from './controls.js'
-import { breathe, exploration } from './enter.js?v=2'
+import { breathe, exploration } from './enter.js'
 import { groundTiles } from './tiles.js'
-import { trail } from './trail.js'
 import { startingView } from './vantage.js'
 
 const base = '/assets/woodland/panorama/'
 const phone = matchMedia('(pointer: coarse)').matches
-const lake = new URLSearchParams(location.search).has('lake')
 document.documentElement.dataset.graphics = 'panorama'
+const lake = new URLSearchParams(location.search).get('lake') === '1'
 const pan = phone ? -PAN : -DRAG
 const start = startingView(Object.fromEntries(
   [...new URLSearchParams(location.search)].map(([key, value]) => [key, Number(value)]),
@@ -25,7 +24,6 @@ const cube = document.createElement('div')
 cube.className = 'woodland-cube'
 cube.style.setProperty('--radius', faceSize / 2 + 'px')
 viewport.append(cube)
-let active = cube
 canvas.inert = true
 canvas.after(viewport)
 
@@ -38,7 +36,7 @@ let retired = false
 let focused = false
 const prints = new Map()
 function develop() {
-  if (active !== cube || !prints.size) return []
+  if (!prints.size) return []
   const visible = visibleFaces(view, viewport.clientWidth / viewport.clientHeight)
   return visible.filter((face) => prints.has(face)).map((face) => {
     const load = prints.get(face)
@@ -49,9 +47,9 @@ function develop() {
 function turn() {
   const f = focal(viewport.clientHeight)
   if (focused && prints.size) Promise.allSettled(develop())
-  if (active === cube) sharpen?.(view, viewport.clientWidth / viewport.clientHeight)
+  sharpen?.(view, viewport.clientWidth / viewport.clientHeight)
   viewport.style.perspective = f + 'px'
-  active.style.transform = 'translateZ(' + f + 'px) rotateX(' + view.pitch + 'rad) rotateY(' + -view.yaw + 'rad)'
+  cube.style.transform = 'translateZ(' + f + 'px) rotateX(' + view.pitch + 'rad) rotateY(' + -view.yaw + 'rad)'
 }
 function fit() {
   if (!turned) view = start(viewport.clientWidth / viewport.clientHeight)
@@ -69,16 +67,6 @@ function rotate(dx, dy) {
 }
 
 const explore = exploration(canvas, viewport, {
-  panorama: phone || lake,
-  fallback: (status) => trail(cube, status, (next, stop) => {
-    active.replaceWith(next)
-    active = next
-    turned = Boolean(stop)
-    view = { ...stop }
-    document.documentElement.dataset.graphics = stop ? 'trail' : 'panorama'
-    if (!stop) prepare()
-    fit()
-  }),
   look: () => view,
   turn: rotate,
   busy: () => Boolean(drag),
@@ -96,7 +84,7 @@ function select(event, hover = false) {
   const box = viewport.getBoundingClientRect()
   const ray = direction(view, event.clientX - box.left - box.width / 2,
     event.clientY - box.top - box.height / 2, box.height)
-  const hit = active === cube && sheetAt(sheets, ray)
+  const hit = sheetAt(sheets, ray)
   if (hover) {
     viewport.style.cursor = hit ? 'pointer' : ''
     return
@@ -169,6 +157,12 @@ faces.forEach((lens, i) => {
   face.style.transform = orient({ pitch, yaw }) + ' translateZ(calc(-1 * var(--radius)))'
   face.style.backgroundPosition = 'center ' + (i * 100 / (faces.length - 1)) + '%'
   cube.append(face)
+  if (lake) {
+    face.style.backgroundImage = 'url("' + base + 'lake.avif")'
+    face.style.backgroundSize = '300% 200%'
+    face.style.backgroundPosition = (i % 3) * 50 + '% ' + Math.floor(i / 3) * 100 + '%'
+    return
+  }
   if (phone && name === 'down') {
     sharpen = groundTiles(face, base)
     sharpen(view, viewport.clientWidth / viewport.clientHeight)
@@ -183,17 +177,16 @@ faces.forEach((lens, i) => {
     if (!retired) face.prepend(image)
   })
 })
-let papers
-function prepare() {
-  return papers ??= Promise.allSettled([
-    fetch(base + 'sheets.json').then((response) => response.json())
-      .then((data) => { if (!retired) sheets = data }),
-    focus(),
-  ])
+if (lake) {
+  const image = new Image()
+  image.src = base + 'lake.avif'
+  await image.decode().catch(() => explore.walk())
+} else {
+  const pages = fetch(base + 'sheets.json').then((response) => response.json())
+    .then((data) => { if (!retired) sheets = data })
+  // Give the readable sheets the full connection before fetching the forest.
+  await Promise.allSettled([pages, focus()])
 }
-if (lake) await explore.lake()
-// Give the readable sheets the full connection before fetching the forest.
-if (active === cube) await prepare()
 if (!retired && canvas.inert) breathe(() => ({ ...view, y: 0 }))
 focused = true
 await Promise.allSettled(develop())

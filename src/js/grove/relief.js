@@ -3,9 +3,13 @@
 // edge, and everything that stands on it can ask it the same question.
 import { COURSE } from "./columbia.js";
 import { GREY, SIDE } from "./heightmap.js";
+import { survey } from "./roads.js";
 
 /** Metres between the ground's points where it is finest (level 0 of woodland/terrain.js). */
 export const CELL = 1;
+/** Height of the lake's surface, in metres. */
+export const WATER = -3.65;
+const BANK = 0.25; // metres a way stands above the water where it runs along the edge
 const PIXEL = 3; // metres between the height map's own points
 const DETAIL = 1.5; // metres from level (128) to the map's white
 // Unevenness finer than the map: [metres between bumps, their height in metres]. The
@@ -92,6 +96,16 @@ export const SOIL = Float32Array.from({ length: PERIOD * PERIOD }, (_, i) => {
   const [x, z] = [(i % PERIOD) * CELL, Math.floor(i / PERIOD) * CELL];
   const h = (sample(GREY, SIDE, x / PIXEL, z / PIXEL) - 128) * DETAIL / 127;
   return ROUGH.reduce((sum, [apart, tall], n) => sum + tall * bumps(x, z, apart, n + 1), h);
+});
+
+/** Distance to the gravel ways, a byte a point (roads.js). */
+export const ROAD = survey(PERIOD, CELL);
+
+// The real ways beside the lake run on raised banks. Raised here, on the points every level of
+// the drawn ground shares, or a bank would sink under the water in the distance.
+hills.forEach((h, i) => {
+  const point = (Math.floor(i / N) * PERIOD + (i % N)) * SPACING / CELL;
+  if (ROAD[point] < 255) hills[i] = Math.max(h, WATER + BANK - SOIL[point]);
 });
 
 // Carry each coarse triangle into the finer grids so distant trees meet the same ground.

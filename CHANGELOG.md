@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-26 · Opening pictures with the new links
+
+- **Initial state** The baked papers held an old Rate Your Music address and the views lacked the lidar trails.
+- **Goal state** The grove and lake pictures match the live forest, and each printed link opens its address.
+- **Obstacle** Links are baked with the pictures, so an edit to `tools.md` needs `pnpm bake:woodland`.
+- **Scale** 22 links on 14 sheets; the 12 on the two landing papers were clicked in a browser.
+
+## 2026-12-26 · Geese defend the bank
+
+- **Initial state** Geese at the lake looked up at a visitor and stayed where they were.
+- **Goal state** They stare, threaten and hiss; a bold one [charges](examples/59-goose-charge.mp4), stops short and walks home.
+- **Obstacle** The pack has no threat, hiss or bill bone. The threat is posed over its alert loop
+  (`saccade.js`), and its run and walk are made to go on the spot, played in step with the ground.
+- **Scale** Two bold birds, 4 m at most from home, one charge at a time. `goose.glb` grew 71 KB; the hiss is 18 KB.
+
+## 2026-12-26 · Gravel ways from lidar
+
+- **Initial state** One hand-drawn gravel loop, 3.4 m wide throughout.
+- **Goal state** The real trail, causeway, creek path, farm road and pond embankment, each at its own width.
+- **Obstacle** A road bed levelled at 1 m sank under the lake in the distance, where the ground is drawn
+  every 4 m. Banks are raised on the 4 m points that every level shares.
+- **Scale** 1.2 km of ways from 0.5 m lidar, 5 KB of centre lines. Same distance texture and shader as before.
+
+## 2026-12-25 · Continuous walking
+
+- **Initial state** The software fallback advanced through six fixed photographs.
+- **Goal state** Walk freely from the grove or lake with the original movement controls.
+- **Obstacle** Browsers without WebGL need their own drawing surface. Load it on the
+  first movement request and share the camera controls, footing and paper interaction.
+- **Scale** Removed five intermediate views and kept one preview at the lake. The CPU
+  renderer uses a 280,000 pixel movement budget and resolves up to 850,000 pixels at rest.
+
 ## 2026-12-25 · Lake trail
 
 - **Initial state** A failed graphics check left visitors at the papers with no way to see the geese.

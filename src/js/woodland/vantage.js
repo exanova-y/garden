@@ -7,7 +7,10 @@
 // which carries sheets. The view was chosen by walking in debug mode (vantage.js).
 const LANDING = { x: -8.76, z: -11.49, yaw: 3.652, pitch: 0.537 }
 
+export const shore = { x: -30, z: -4, yaw: 1.5, pitch: -0.4 }
+
 export function startingView(asked) {
+  if (asked.lake === 1) return () => ({ ...shore, ...asked })
   // Frame both grass samples alike, including on phones where the visitor stays put.
   const meadow = asked.lush === 0 || asked.lush === 1
   // The aspen stands 18° right of the gaze; on an upright screen, which is narrow,

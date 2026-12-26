@@ -6,7 +6,6 @@ import { PerspectiveCamera, Raycaster, Triangle, Vector2, Vector3 } from 'three'
 import grove from '../data/grove.js'
 import { detail, direction, faces, faceSize, sheetAt, visibleFaces } from '../src/js/woodland/cube.js'
 import { across, inView, size, tiles } from '../src/js/woodland/tiles.js'
-import { stops } from '../src/js/woodland/trail.js'
 import { startingView } from '../src/js/woodland/vantage.js'
 
 const folder = new URL('../src/assets/woodland/panorama/', import.meta.url)
@@ -95,13 +94,9 @@ test('the six panorama faces and foreground print match their display dimensions
   assert.equal(axes.size, 6)
 })
 
-test('each lake stop packs six square faces in one three by two image', async () => {
-  for (const i of stops.keys()) {
-    const path = new URL('trail/' + (i + 1) + '.avif', folder)
-    const { width, height } = await sharp(readFileSync(path)).metadata()
-    assert.equal(width / 3, height / 2)
-    assert.equal(width % 3, 0)
-  }
+test('the lake preview packs six square faces in one three by two image', async () => {
+  const { width, height } = await sharp(readFileSync(new URL('lake.avif', folder))).metadata()
+  assert.deepEqual([width, height], [3072, 2048])
 })
 
 test('both landing sheets fit the sharp crop', () => {

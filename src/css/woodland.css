@@ -52,7 +52,7 @@ canvas:active {
   color: #1a1508;
 }
 
-/* Phones get one still view (HANDHELD in bands.js), so they are told of the rest. */
+/* On touch screens the sign leaves when the walk starts. */
 .sign {
   display: none;
 }
@@ -139,37 +139,6 @@ canvas:active {
   pointer-events: none;
 }
 
-.woodland-trail {
-  position: absolute;
-  bottom: calc(env(safe-area-inset-bottom) + 1rem);
-  left: 50%;
-  translate: -50%;
-  display: flex;
-  background: #e6d9b8;
-  box-shadow: 0 0.2rem 0.6rem #0005;
-}
-
-.woodland-trail button {
-  min-height: 44px;
-  padding: 0 0.85rem;
-  border: none;
-  background: transparent;
-  color: #1a1508;
-  font: italic 1rem Georgia, serif;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.woodland-trail button:hover,
-.woodland-trail button:focus-visible {
-  background: #fff2d4;
-}
-
-.woodland-view:has(~ .woodland-trail) .woodland-status {
-  bottom: calc(env(safe-area-inset-bottom) + 4.5rem);
-  white-space: nowrap;
-}
-
-html[data-graphics="trail"] .sign {
+html[data-graphics="software"] .sign {
   display: none;
 }

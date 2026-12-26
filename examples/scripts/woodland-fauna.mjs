@@ -22,7 +22,8 @@ import { converted, grafted } from './woodland-fauna-clips.mjs'
 
 const FAUNA = {
   // A purchased pack: one model in bind pose, and 140 clips, each a file of the same
-  // skeleton without the mesh. Only the idles of a bird that stays where it is are kept.
+  // skeleton without the mesh. The idles of a bird that stays where it is are kept, and
+  // under `onward` a walk and a run, made to go on the spot.
   goose: {
     archive: 'anim_goose_duck_fbx.zip',
     model: 'anim-goose-duck_FBX/Model/Geese_Ducks.fbx',
@@ -38,6 +39,7 @@ const FAUNA = {
       'Goose_Bed_Sleep_Idle',
       'Goose_Detect',
     ],
+    onward: ['Goose_Fast_Walk_Forward', 'Goose_Run_Forward_01'],
     // The armature turns z up into y up and carries the exporter's hundredfold scale,
     // which the mesh's bind matrices undo only if it is kept. The model is a Canada
     // goose at about half its length; `size` brings a head held high to 0.96 m.
@@ -113,14 +115,18 @@ async function goose(dir, source) {
   const document = await converted(join(dir, source.model))
   const nodes = document.getRoot().listNodes()
   const armature = nodes.find((node) => node.getName() === source.armature)
-  for (const name of source.keep) {
+  for (const name of [...source.keep, ...source.onward]) {
+    const onward = source.onward.includes(name)
     const clip = await converted(join(dir, source.clips, `${name}.fbx`))
     const { missing, drift } = grafted(document, clip, name, {
       root: source.root,
       fixed: [source.armature],
+      onward,
     })
     if (missing.length) throw new Error(`${name}: no bone named ${missing.join(', ')}`)
-    if (drift.travel > 0.01) throw new Error(`${name}: travels ${drift.travel.toFixed(2)} m`)
+    // fauna.js moves the bird at this pace, or its feet would slide.
+    if (onward) console.log(`${name}: ${((drift.travel * source.size) / drift.seconds).toFixed(2)} m/s`)
+    else if (drift.travel > 0.01) throw new Error(`${name}: travels ${drift.travel.toFixed(2)} m`)
   }
   armature.setScale(armature.getScale().map((value) => (value / 100) * source.size))
   // Two of the feather materials come without their map, though their cards have

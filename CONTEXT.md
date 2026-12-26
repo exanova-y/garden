@@ -1,5 +1,15 @@
 # Context
 
+## Continuous walking without WebGL, 2026-12-25
+
+- **Initial state** The six-stop route forced the visitor's position and gaze at every step.
+- **Goal state** Keep the same motion, ground clicks, tree collisions and shoreline as the live scene.
+- **Obstacle** Software WebGL stalled on the full scene. The 2D canvas instead receives a
+  depth-tested image of the terrain and meshes. Trees, plants and birds use textured planes.
+- **Scale** Local Chromium at 1366 × 768 with GPU and WebGL disabled reached roughly 60 fps
+  over short walks at three starting angles. This was a development machine. Test physical
+  low-power laptops and phones before treating this as a consumer benchmark.
+
 ## Lake trail without WebGL, 2026-12-25
 
 - **Initial state** Chromium with GPU acceleration disabled reproduced the public walking error.

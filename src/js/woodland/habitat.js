@@ -25,12 +25,13 @@ const GEESE = [
 // east toward south; `ashore` is metres up the bank from the waterline, or out on the water
 // if negative; `facing` is the way it looks, from straight inland. The pack has no swimming
 // loop: one afloat plays a sitting one, legs under it, and is `calm` so it never stands up.
+// One that stands on the bank defends it (territory.js); a `bold` one also charges.
 /** The middle of the lake. */
 export const MIDDLE = { x: -95, z: -25 }
 const FLOAT = 0.1 // metres of a sitting bird under the surface
 const FLOCK = [
   // Where the path from the landing first meets the water.
-  { bearing: 16.5, ashore: 1.1, facing: 2.6, clip: 'Goose_Idle_02', from: 3 },
+  { bearing: 16.5, ashore: 1.1, facing: 2.6, clip: 'Goose_Idle_02', from: 3, bold: true },
   { bearing: 18.2, ashore: 2.4, facing: 0.5, clip: 'Goose_Bird_Feeding', from: 0 },
   { bearing: 19.4, ashore: 0.9, facing: -2.2, clip: 'Goose_Idle_Eat_02', from: 5 },
   { bearing: 20.8, ashore: 3.2, facing: 1.9, clip: 'Goose_Sit_Forward_Idle_02', from: 2, calm: true },
@@ -39,24 +40,25 @@ const FLOCK = [
   { bearing: 20.1, ashore: -6, facing: -1.9, clip: 'Goose_Sit_Forward_Idle_02', from: 4 },
   { bearing: 21.6, ashore: -4.2, facing: -2.6, clip: 'Goose_Sit_Idle', from: 8 },
   // The south bank, seen across the water from there.
-  { bearing: 68, ashore: 1.4, facing: 3, clip: 'Goose_Idle_03', from: 2 },
+  { bearing: 68, ashore: 1.4, facing: 3, clip: 'Goose_Idle_03', from: 2, bold: true },
   { bearing: 70.5, ashore: 0.8, facing: -1, clip: 'Goose_Idle_Eat_02', from: 9 },
   { bearing: 66, ashore: -5, facing: 0.4, clip: 'Goose_Sit_Idle', from: 6 },
 ]
 
-function lakeside({ bearing, ashore, facing, clip, from, calm = false }) {
+function lakeside({ bearing, ashore, facing, clip, from, calm = false, bold = false }) {
   const [dx, dz] = [Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)]
   let out = 0
   while (heightAt(MIDDLE.x + out * dx, MIDDLE.z + out * dz) < WATER && out < 400) out += 0.1
   const [x, z] = [MIDDLE.x + (out + ashore) * dx, MIDDLE.z + (out + ashore) * dz]
   const afloat = ashore < 0
   const y = afloat ? WATER - FLOAT : heightAt(x, z)
-  return { kind: 'goose', x, y, z, turn: Math.atan2(dx, dz) + facing, clip, from, calm: calm || afloat, afloat }
+  const guards = !calm && !afloat
+  return { kind: 'goose', x, y, z, turn: Math.atan2(dx, dz) + facing, clip, from, calm: !guards, afloat, guards, bold }
 }
 
 /**
- * Every animal as `{ kind, x, y, z, turn, clip, from, calm, afloat }` in the scene: metres,
- * radians about the vertical. One `afloat` sits at its own `y`, not on what is beneath it.
+ * Every animal as `{ kind, x, y, z, turn, clip, from, calm, afloat, guards, bold }` in the scene:
+ * metres, radians about the vertical. One `afloat` sits at its own `y`, not on what is beneath it.
  */
 export const HABITAT = GEESE.map(({ deck, y, turn, clip, from, calm = false }) => ({
   kind: 'goose',

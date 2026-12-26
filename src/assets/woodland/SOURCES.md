@@ -1,9 +1,10 @@
 # Woodland asset sources
 
-The elevations in `src/js/grove/columbia.js` contain information licensed under the
+The elevations in `src/js/grove/columbia.js` and the ways in `src/js/grove/trails.js` contain information licensed under the
 [Open Government Licence – Ontario](https://www.ontario.ca/page/open-government-licence-ontario).
 Source data from the [Ontario Digital Terrain Model (Lidar-Derived)](https://ws.geoservices.lrc.gov.on.ca/arcgis5/rest/services/Elevation/Ontario_DTM_LidarDerived/ImageServer)
-were averaged, rounded, compressed horizontally and reshaped for the garden.
+were averaged, rounded, compressed horizontally and reshaped for the garden; the ways were traced
+from its relief by `examples/scripts/columbia-trails.py`.
 
 | File | What | Source | Licence |
 | ---- | ---- | ------ | ------- |
@@ -26,7 +27,7 @@ were averaged, rounded, compressed horizontally and reshaped for the garden.
 | treehouse.glb | Tree house on eight trunks; backdrop and other trees left out, leaves recoloured for fall by `examples/scripts/woodland-treehouse.mjs` | "Tree House" by Grigorii Ischenko, https://sketchfab.com/3d-models/494788a17a7e4c6d9ea62b43e2730607 | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
 | sky.webp | Sky with cirrus, upper half; turned and stretched so its sun stands where the woodland's does; below it in the same file, where it glows and where it stands clear of the trees on its own horizon | Poly Haven "Limpopo Golf Course", https://polyhaven.com/a/limpopo_golf_course | CC0 1.0 |
 | litter.webp, litter-normal.webp (no longer used) | Fall leaf litter, colour and relief, 1024 px | Poly Haven "leaves_forest_ground", https://polyhaven.com/a/leaves_forest_ground | CC0 1.0 |
-| goose.glb | Canada goose (Branta canadensis), rigged, nine standing, feeding and sitting loops; drawn 1.9× the source's size, which was about half life size | "Geese & Ducks" animation pack (`anim_goose_duck_fbx.zip`) by Astra, as reported by the user who bought it; the download itself names no author or store | The store's standard licence, as reported by the user (2026-12-24), who takes it to allow use on the site. Not CC. The pack's own README ends "Personal library - for private use only."; the store's terms govern. Source files are not in the repo |
+| goose.glb | Canada goose (Branta canadensis), rigged, nine standing, feeding and sitting loops, a walk and a run made to go on the spot; drawn 1.9× the source's size, which was about half life size | "Geese & Ducks" animation pack (`anim_goose_duck_fbx.zip`) by Astra, as reported by the user who bought it; the download itself names no author or store | The store's standard licence, as reported by the user (2026-12-24), who takes it to allow use on the site. Not CC. The pack's own README ends "Personal library - for private use only."; the store's terms govern. Source files are not in the repo |
 | robin.glb | American robin (Turdus migratorius), perched, one 2.5 s head-turn loop | "American Robin" by osuecampus, https://sketchfab.com/3d-models/american-robin-fdf2bde2c7344787a7044a944ddc05a5 | CC BY 4.0 (credit required) |
 
 The CGTrader and Thuja archives hold no readme or licence text; the two Jagobo archives
@@ -87,6 +88,10 @@ four clumps of about 1,300 triangles, the stalks remade as plain tubes, the seed
 recoloured tan, and the map cut to 1024 px. Built by
 `node examples/scripts/woodland-reed.mjs [downloads folder] [scratch folder]`.
 
-`geese.mp3`: 12:21 to 15:21 of "Feeding Canada goose at local park swans muscle in", downloaded by
-the user; its author and licence are not recorded yet. Changed: the rumble below 220 Hz filtered
+`geese.mp3`: 12:21 to 15:21 of "Feeding Canada goose at local park swans muscle in", a public
+YouTube video; its author and licence are not recorded. Changed: the rumble below 220 Hz filtered
 out, made louder, faded at both ends, 96 kbit/s.
+
+`hiss.mp3`: "Waterfowl - White Chinese Goose; Hiss" by TheKingOfGeeks360
+(https://freesound.org/s/844558/), CC0 1.0. Changed: cut from the site's MP3 preview to 1.4 s, the
+rumble below 250 Hz filtered out, faded at both ends, 96 kbit/s.

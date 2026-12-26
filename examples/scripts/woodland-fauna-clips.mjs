@@ -38,18 +38,19 @@ const REST = { translation: 'getTranslation', rotation: 'getRotation', scale: 'g
 /**
  * Copies a clip document's one animation into `document` as `name`, each channel onto
  * the bone of the same name. `root` is the bone that carries root motion, in a frame
- * whose x and y are the ground: the clip is centred on the origin there and refused if
- * it travels, so a bird that idles stays where it is put. The few centimetres its
- * weight shifts over planted feet are kept; without them the feet would slide. `fixed` bones
+ * whose x and y are the ground: the clip is centred on the origin there and what it
+ * travels is reported, so a bird that idles stays where it is put. The few centimetres its
+ * weight shifts over planted feet are kept; without them the feet would slide. With `onward`,
+ * a clip that walks is made to walk on the spot: its even progress is taken out. `fixed` bones
  * (the armature, which only converts units and axes) take no channel. Returns the
  * names of bones the model lacks; there should be none.
  */
-export function grafted(document, clip, name, { root, fixed = [] }) {
+export function grafted(document, clip, name, { root, fixed = [], onward = false }) {
   const bones = new Map(document.getRoot().listNodes().map((node) => [node.getName(), node]))
   const buffer = document.getRoot().listBuffers()[0]
   const animation = document.createAnimation(name)
   const missing = new Set()
-  const drift = { sway: 0, travel: 0 }
+  const drift = { sway: 0, travel: 0, seconds: 0 }
   for (const channel of clip.getRoot().listAnimations()[0].listChannels()) {
     const bone = channel.getTargetNode().getName()
     const path = channel.getTargetPath()
@@ -64,10 +65,16 @@ export function grafted(document, clip, name, { root, fixed = [] }) {
     for (let i = 0; i < times.length; i++) times[i] -= start
     if (bone === root && path === 'translation') {
       const last = values.length - size
+      drift.travel = Math.hypot(values[last] - values[0], values[last + 1] - values[1])
+      drift.seconds = times[times.length - 1]
+      if (onward) {
+        const gone = [0, 1].map((k) => values[last + k] - values[k])
+        for (let i = 0; i < values.length; i++)
+          if (i % size < 2) values[i] -= (gone[i % size] * times[Math.floor(i / size)]) / drift.seconds
+      }
       const mean = [0, 1].map(
         (k) => values.reduce((sum, v, i) => sum + (i % size === k ? v : 0), 0) / times.length,
       )
-      drift.travel = Math.hypot(values[last] - values[0], values[last + 1] - values[1])
       for (let i = 0; i < values.length; i += size) {
         values[i] -= mean[0]
         values[i + 1] -= mean[1]

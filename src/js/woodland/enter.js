@@ -9,13 +9,14 @@ export function breathe(source) {
   import('./air.js').then((air) => air.breathe(source)).catch((error) => console.warn('Air unavailable', error))
 }
 
-export function exploration(canvas, viewport, { look, turn, busy, dispose, fallback, panorama }) {
+export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
   const events = new AbortController()
   const { signal } = events
   const held = new Set()
   let last = 0
   let frame = 0
   const quality = new URLSearchParams(location.search).get('quality')
+  let software = matchMedia('(pointer: coarse)').matches || ['panorama', 'software'].includes(quality)
   let loading = false
   let automatic = false
   let complete = false
@@ -27,20 +28,11 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose, fallb
   status.className = 'woodland-status'
   status.setAttribute('role', 'status')
   viewport.append(status)
-  let step
-  function useTrail() {
-    if (signal.aborted) return
-    walker = null
-    status.textContent = ''
-    step = fallback(status)
-    if (intent) step(intent)
-  }
-  if (panorama || quality === 'panorama') useTrail()
 
   function rotate(now) {
     frame = 0
     const axis = (a, b) => Number(held.has(a)) - Number(held.has(b))
-    const x = axis('ArrowLeft', 'ArrowRight') + (step ? axis('KeyA', 'KeyD') : 0)
+    const x = axis('ArrowLeft', 'ArrowRight')
     const y = axis('ArrowUp', 'ArrowDown')
     if ((!x && !y) || signal.aborted) return
     const radians = TURN * (last ? Math.min(0.1, (now - last) / 1000) : 1 / 60)
@@ -72,7 +64,6 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose, fallb
 
   async function request(next) {
     if (signal.aborted) return
-    if (step) return step(next)
     if (next) {
       intent = next
       status.textContent = 'Loading forest…'
@@ -81,9 +72,21 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose, fallb
     automatic = false
     loading = true
     try {
-      const graphics = await import('./graphics.js')
-      if (!graphics.selectGraphics(canvas, quality)) return useTrail()
-      tier = graphics.tier
+      if (!software) {
+        const graphics = await import('./graphics.js')
+        software = !graphics.selectGraphics(canvas, quality)
+        tier = graphics.tier
+      }
+      if (software) {
+        if (!intent) {
+          loading = false
+          return
+        }
+        const module = await import('./software.js')
+        ;({ step: walker, camera, canvas } = await module.software(canvas))
+        tier = 'software'
+        return enter()
+      }
       startTrees()
       const scene = await import('./scene.js')
       await scene.sheets
@@ -96,33 +99,38 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose, fallb
       enter()
     } catch (error) {
       console.warn('Cannot start the walk', error)
-      useTrail()
+      if (signal.aborted) return
+      loading = false
+      walker = null
+      if (!software) {
+        software = true
+        if (intent) return request(intent)
+      } else status.textContent = 'Could not load the forest. Press W or tap the ground to retry.'
     }
   }
 
   function upgrade() {
     const network = navigator.connection
-    if (step || loading || network?.saveData || /2g/.test(network?.effectiveType)) return
+    if (loading || software || network?.saveData || /2g/.test(network?.effectiveType)) return
     automatic = true
     requestAnimationFrame(enter)
   }
 
   addEventListener('keydown', (event) => {
     const code = physical(event)
-    if (code === 'Space' && event.target instanceof HTMLButtonElement) return
     if (!USED.test(code) || event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]')) return
     event.preventDefault()
     held.add(code)
-    if (code.startsWith('Arrow') || (step && (code === 'KeyA' || code === 'KeyD'))) {
+    if (code.startsWith('Arrow')) {
       if (!frame) {
         last = 0
         frame = requestAnimationFrame(rotate)
       }
-    } else if ((!event.repeat || step) && !code.startsWith('Shift')) request({ code, repeat: event.repeat })
+    } else if (!event.repeat && !code.startsWith('Shift')) request({ code })
   }, { signal })
   addEventListener('keyup', (event) => held.delete(physical(event)), { signal, capture: true })
   addEventListener('blur', () => held.clear(), { signal })
   document.addEventListener('visibilitychange', enter, { signal })
   document.addEventListener('close', enter, { signal, capture: true })
-  return { enter, upgrade, walk: (ray) => request({ ray }), lake: () => request({ lake: true }) }
+  return { enter, upgrade, walk: (ray) => request({ ray }) }
 }

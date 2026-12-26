@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
-import { stops } from '../../src/js/woodland/trail.js'
+import { shore } from '../../src/js/woodland/vantage.js'
 import { compact } from './woodland-compact.mjs'
 import { detail, faces, faceSize } from '../../src/js/woodland/cube.js'
 import { size, across, tiles } from '../../src/js/woodland/tiles.js'
@@ -100,27 +100,18 @@ async function viewpoint(browser, query) {
   return { page, errors }
 }
 
-async function trail(browser) {
+async function lake(browser) {
   const size = 1024
-  const files = []
-  for (const [index, stop] of stops.entries()) {
-    const { page, errors } = await viewpoint(browser, { ...stop, wind: 0 })
-    const layers = []
-    for (const [i, face] of faces.entries()) {
-      const input = Buffer.from(await page.evaluate(photograph, { ...face, size }), 'base64')
-      layers.push({ input, left: (i % 3) * size, top: Math.floor(i / 3) * size })
-    }
-    await page.close()
-    if (errors.length) throw new Error(errors.join('\n'))
-    const file = (index + 1) + '.avif'
-    const create = { width: 3 * size, height: 2 * size, channels: 3, background: 'black' }
-    const image = await sharp({ create }).composite(layers)
-      .avif({ quality: 49, effort: 4, chromaSubsampling: '4:2:0' }).toFile(join(temp, file))
-    console.log(file, image.size, 'bytes')
-    files.push(file)
+  const { page, errors } = await viewpoint(browser, { ...shore, wind: 0 })
+  const layers = []
+  for (const [i, face] of faces.entries()) {
+    const input = Buffer.from(await page.evaluate(photograph, { ...face, size }), 'base64')
+    layers.push({ input, left: (i % 3) * size, top: Math.floor(i / 3) * size })
   }
-  await mkdir(join(output, 'trail'), { recursive: true })
-  for (const file of files) await copyFile(join(temp, file), join(output, 'trail', file))
+  if (errors.length) throw new Error(errors.join('\n'))
+  const create = { width: 3 * size, height: 2 * size, channels: 3, background: 'black' }
+  await sharp({ create }).composite(layers)
+    .avif({ quality: 49, effort: 4, chromaSubsampling: '4:2:0' }).toFile(join(output, 'lake.avif'))
 }
 
 async function bake(browser) {
@@ -163,7 +154,7 @@ try {
   execFileSync('pnpm', ['exec', 'eleventy', '--quiet', '--output=' + site], { stdio: 'inherit' })
   const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=vulkan', '--ignore-gpu-blocklist'] })
   try {
-    if (process.argv.includes('--trail')) await trail(browser)
+    if (process.argv.includes('--lake')) await lake(browser)
     else await bake(browser)
   } finally {
     await browser.close()

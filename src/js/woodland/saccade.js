@@ -13,15 +13,22 @@ import { Quaternion, Vector3 } from 'three'
 const DEGREE = Math.PI / 180
 /**
  * Seconds a pose is held, least and most; degrees the head turns to either side, least and
- * most; and degrees the neck leans, from drawn up to thrust ahead.
+ * most; and degrees the neck leans, from drawn up to thrust ahead. In a threat the whole neck
+ * is laid forward by `low` degrees, a little more or less at each look, which pumps the head,
+ * and the wings stand `open` degrees off the body. One that `flows` follows its loop.
  */
 const MANNERS = {
   resting: { hold: [2, 11], gaze: [14, 68], lean: [-6, 34], shakes: true },
   busy: { hold: [0.3, 2.2], shakes: true }, // grazing and preening
-  asleep: null, // breathes on as the loop does
+  asleep: { flows: true }, // breathes on as the loop does
+  threatening: { hold: [0.35, 1.3], low: [52, 68], open: 20 },
+  // The run lays the neck out by itself, down to the grass: this brings it up again.
+  charging: { flows: true, low: [-16, -16], open: 42 },
+  walking: { flows: true },
 }
 // Seconds for the head to turn: `least`, and more the further it goes, at `speed` degrees a second.
 const HEAD = { least: 0.12, most: 0.38, speed: 420 }
+const FLOW = 0.25 // seconds to fall in with a loop from the pose held before it
 const BODY = 0.42 // seconds for the rest of the bird, which is heavier, to follow
 const BEAT = 7 // shakes a second
 const EVERY = [7, 24] // seconds between one rattle or wag and the next
@@ -29,14 +36,14 @@ const RATTLE = { seconds: 1.15, whole: 0.45 } // `whole`: the share that take th
 const WAG = 0.55 // seconds
 const NECK = /_(Neck\d?|Head|Ponytail1)$/
 // How far up the neck a glance and a lean have come by each of its bones: the lean bends the
-// neck low down and is undone above, so the head is carried level and only its place changes.
+// neck low down and is undone above, so the head is carried level and only its place changes; `low` lays it all out ahead.
 const CARRY = [
-  { part: /_Neck$/, gaze: 0, lean: 0.6 },
-  { part: /_Neck1$/, gaze: 0, lean: 1 },
-  { part: /_Neck2$/, gaze: 0.1, lean: 0.9 },
-  { part: /_Neck3$/, gaze: 0.35, lean: 0.5 },
-  { part: /_Neck4$/, gaze: 0.65, lean: 0.1 },
-  { part: /_Head$/, gaze: 1, lean: 0 },
+  { part: /_Neck$/, gaze: 0, lean: 0.6, low: 0.6 },
+  { part: /_Neck1$/, gaze: 0, lean: 1, low: 1 },
+  { part: /_Neck2$/, gaze: 0.1, lean: 0.9, low: 1 },
+  { part: /_Neck3$/, gaze: 0.35, lean: 0.5, low: 0.9 },
+  { part: /_Neck4$/, gaze: 0.65, lean: 0.1, low: 0.6 },
+  { part: /_Head$/, gaze: 1, lean: 0, low: 0.1 },
 ]
 
 const [ACROSS, UP, AHEAD] = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)]
@@ -90,6 +97,7 @@ export class Saccades {
       to: { turn: bone.quaternion.clone(), at: bone.position.clone() },
     }))
     this.gaze = 0
+    this.set = false // whether it has set out from the pose of the manner before
     this.unplayed = 0
     this.shake = null
     this.rest = between(EVERY, random())
@@ -97,7 +105,16 @@ export class Saccades {
     this.moved = BODY
     this.pose()
     // Birds that arrive together do not turn together.
-    this.wait = this.manner ? between(this.manner.hold, random()) : 0
+    this.wait = this.manner.flows ? 0 : between(this.manner.hold, random())
+  }
+
+  /** Takes up another manner (MANNERS), at once. */
+  behave(manner) {
+    if (this.manner === MANNERS[manner]) return
+    this.manner = MANNERS[manner]
+    this.shake = null
+    this.wait = 0
+    this.set = false
   }
 
   /** Looks at the loop and sets out for the pose there; `toward` is a way to look, radians from ahead. */
@@ -105,20 +122,25 @@ export class Saccades {
     this.play(this.unplayed)
     this.unplayed = 0
     this.ghost.updateMatrixWorld(true)
+    const { flows, low, open } = this.manner
     let lean = 0
+    const laid = low ? between(low, this.random()) : 0
     if (toward !== undefined) this.gaze = clamp(toward / DEGREE, -95, 95)
-    else if (this.manner?.gaze) {
+    else if (this.manner.gaze) {
       // To the other side as a rule: a small correction would read as the old drift.
       const side = (this.random() < 0.75 ? -1 : 1) * Math.sign(this.gaze || 1)
       this.gaze = side * between(this.manner.gaze, this.random())
       lean = between(this.manner.lean, this.random() ** 2)
     } else this.gaze = 0
     // The whole turn each neck bone has made, in the bird's frame.
-    const made = CARRY.map((share) => about(UP, share.gaze * this.gaze).multiply(about(ACROSS, share.lean * lean)))
+    const made = CARRY.map((share) => about(UP, share.gaze * this.gaze).multiply(about(ACROSS, share.lean * lean + share.low * laid)))
     let angle = 0
-    for (const { source, neck, carry, parent, from, now, to } of this.bones) {
-      from.turn.copy(now.turn)
-      from.at.copy(now.at)
+    const leaves = !flows || !this.set
+    for (const { source, neck, carry, swing, parent, from, now, to } of this.bones) {
+      if (leaves) {
+        from.turn.copy(now.turn)
+        from.at.copy(now.at)
+      }
       source.parent.getWorldQuaternion(parent)
       to.turn.copy(source.quaternion)
       to.at.copy(source.position)
@@ -127,20 +149,21 @@ export class Saccades {
         const own = carry ? made[carry - 1].clone().conjugate().multiply(made[carry]) : made[0]
         to.turn.premultiply(within(parent, own))
       }
+      if (open && swing?.open) to.turn.premultiply(within(parent, about(AHEAD, Math.sign(swing.open) * open)))
       if (neck) angle += from.turn.angleTo(to.turn)
     }
     this.turning = clamp(HEAD.least + angle / DEGREE / HEAD.speed, HEAD.least, HEAD.most)
-    this.moved = 0
-    this.wait = this.manner
-      ? this.turning + between(this.manner.hold, this.random() ** 1.6)
-      : 0
+    if (leaves) this.moved = 0
+    this.set = true
+    this.wait = flows ? 0 : this.turning + between(this.manner.hold, this.random() ** 1.6)
   }
 
   /** Puts the bones where they are by now, between the pose left and the pose taken. */
   pose() {
     const [head, rest] = [ease(this.moved / this.turning), ease(this.moved / BODY)]
+    const flow = ease(this.moved / FLOW)
     for (const { bone, neck, from, now, to } of this.bones) {
-      const along = !this.manner ? 1 : neck ? head : rest
+      const along = this.manner.flows ? flow : neck ? head : rest
       now.turn.slerpQuaternions(from.turn, to.turn, along)
       now.at.lerpVectors(from.at, to.at, along)
       bone.quaternion.copy(now.turn)
@@ -176,15 +199,15 @@ export class Saccades {
     this.wait -= seconds
     this.moved += seconds
     if (this.wait <= 0) this.take(toward?.())
-    if (this.manner?.shakes && !this.shake && (this.rest -= seconds) <= 0) {
+    if (this.manner.shakes && !this.shake && (this.rest -= seconds) <= 0) {
       this.rattle()
       this.rest = between(EVERY, this.random())
     }
     const shaking = this.shake
     if (shaking && (shaking.seconds += seconds) >= shaking.lasts) this.shake = null
     // Held still, it costs nothing.
-    if (this.moved - seconds < Math.max(BODY, this.turning) || shaking) this.pose()
+    if (this.manner.flows || this.moved - seconds < Math.max(BODY, this.turning) || shaking) this.pose()
     if (this.shake) this.swing(this.shake)
-    return Boolean(this.shake || (this.manner && this.moved < this.turning))
+    return Boolean(this.shake || (!this.manner.flows && this.moved < this.turning))
   }
 }

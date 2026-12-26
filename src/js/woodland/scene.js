@@ -8,7 +8,7 @@ import { cattails } from './cattails.js'
 import { Fauna } from './fauna.js'
 import { Footing } from './footing.js'
 import { blow, gale } from './gale.js'
-import { hear } from './honk.js'
+import { hear, hiss } from './honk.js'
 import { lay } from './ground.js'
 import { landing } from './loading.js'
 import { loadProps } from './models.js'
@@ -144,7 +144,7 @@ const residents = treehouse(footing)
     world.sunlight.recast(camera.position)
     invalidate()
     // The geese stand on its decks, so they wait for its planks to be known.
-    return Fauna.load(scene, STILL, (x, z, near) => footing.floorAt(x, z, near))
+    return Fauna.load(scene, STILL, (x, z, near) => footing.floorAt(x, z, near), hiss)
   })
   .then((animals) => {
     fauna = animals
@@ -187,6 +187,7 @@ function frame(now) {
   const elapsed = windTime.value
   const motion = blowing > 0 && piles?.update(elapsed, camera)
   const alive = Boolean(fauna?.update(seconds, camera))
+  if (alive && fauna.strayed) umbra.stand(fauna.animals.map(({ place }) => place))
   // Not the wind's clock: it stands still in a calm, and the geese do not.
   if (motion?.sway || (alive && fauna.stirring)) world.sunlight.swing(now / 1000)
   const busy = moved || planted || chores.length > 0 || Boolean(alive && fauna.quick)

@@ -27,11 +27,11 @@ const SHEETS = {
 // middling print.
 const ems = (length, fallback) => (/^[\d.]+em$/.test(length || "") ? parseFloat(length) : fallback);
 
-// A sheet in the scene is a small canvas, so it carries only its opening lines.
+// Most sheets in the scene are small canvases carrying only their opening lines.
 const plain = html =>
   html.replace(/<li>/g, "• ").replace(/<\/(p|li|h\d)>|<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "")
     .replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, "”").replace(/&[a-z]+;/g, " ")
-    .replace(/\n\s*\n+/g, "\n").trim().slice(0, 700);
+    .replace(/\n\s*\n+/g, "\n").trim();
 
 module.exports = function () {
   const { items } = desk();
@@ -61,19 +61,16 @@ module.exports = function () {
   }
   const things = ground.map(item => (places.ground[item.name] ? { ...item, at: places.ground[item.name] } : item));
   // A pile lists a thing by name, or as { name, ...} to give it another size
-  // in the forest than it has on the desk, or (`list`) to show it only as far
-  // as the end of its list, however long the list grows.
+  // in the forest than it has on the desk, or (full) to print the whole text.
   const named = entry => (typeof entry === "string" ? { name: entry } : entry);
-  const opening = ({ list, ...thing }) => {
-    if (!list) return thing;
-    const lines = thing.text.split("\n");
-    return { ...thing, text: lines.slice(0, lines.findLastIndex(line => line.startsWith("• ")) + 1).join("\n") };
-  };
+
   const piles = places.piles.map(pile => ({
     ...pile,
-    things: pile.things.map(named).flatMap(({ name, ...size }) => things.filter(thing => thing.name === name).map(thing => opening({ ...thing, ...size }))),
+    things: pile.things.map(named).flatMap(({ name, ...size }) => things.filter(thing => thing.name === name).map(thing => ({ ...thing, ...size }))),
   }));
   const listed = new Set(places.piles.flatMap(pile => pile.things.map(entry => named(entry).name)));
   piles.at(-1).things.push(...things.filter(thing => !listed.has(thing.name)));
+  for (const thing of piles.flatMap(pile => pile.things))
+    if (thing.kind === "paper" && !thing.full) thing.text = thing.text.slice(0, 700);
   return { lay: places.lay, piles };
 };

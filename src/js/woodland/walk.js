@@ -68,7 +68,7 @@ export function walker(camera, canvas, start, { footing, things = NOTHING, wake 
     Object.assign(drag, { x: event.clientX, y: event.clientY, moved: drag.moved + Math.hypot(dx, dy) })
     if (dx || dy) atStart = false
     // The head follows the pointer, as in a first-person game: drag right to look right.
-    const turn = rooted ? PAN : DRAG
+    const turn = rooted || event.pointerType === 'touch' ? PAN : DRAG
     view.yaw -= dx * turn
     view.pitch -= dy * turn
     stale = true

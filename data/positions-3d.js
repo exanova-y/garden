@@ -16,9 +16,9 @@
 //        set places from 0.25 to 1.5 m above `start.y`: the first thing in
 //        front at eye level, the second just above it, the seventh on the
 //        far side of the trunk, the rest below and round the sides.
-//        A thing is listed by name, or as { name, width, height, list } to
-//        give it another size (in desk em) here than on the desk, or to show
-//        it only as far as the end of its list.
+//        A thing is listed by name, or as { name, width, height, full } to
+//        give it another size (in desk em) here than on the desk, or to fit
+//        the whole text on its sheet.
 //        A bookmark names a cut-out to tuck into the top of a sheet.
 //        `hang: true` hangs the pile's things from the tree's branches instead,
 //        each on its own thread: `start.y` is then the height above the ground
@@ -39,18 +39,17 @@ module.exports = {
     },
     // The aspen seen looking up and sunward from under the pine's western
     // boughs (/?x=-8.76&z=-11.49&yaw=3.652&pitch=0.537): the bookshelf
-    // and, above it, the Tools sheet, showing the name and the list of links
-    // that open src/sections/tools.md and not the note on how the site is
-    // made. They start high, where that upward look finds the clean trunk.
+    // and, above it, the Tools sheet, showing all of src/sections/tools.md.
+    // They start high, where that upward look finds the clean trunk.
     {
       // Half again the size of the other pages, so their text reads from the
       // spawn, 2.5 m away; the top stays under the bough that leaves at 3.9 m.
       // To raise or lower them change y (metres up the trunk); x and z are the
       // foot of the tree and must stay on it.
-      start: { x: -8.27, y: 1.9, z: -9.04 }, facing: -169, board: true,
+      start: { x: -8.27, y: 1.78, z: -9.04 }, facing: -169, board: true,
       things: [
         { name: "shelves", width: 31, height: 24, bookmark: "feather-dark" },
-        { name: "tools", width: 31, height: 22, list: true, bookmark: "feather-red" },
+        { name: "tools", width: 31, height: 26, full: true, bookmark: "feather-red" },
       ],
     },
     {

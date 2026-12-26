@@ -1,8 +1,9 @@
 // The geese at the lake, heard near it: a recording that loops, louder toward the water.
-// It is fetched only once someone comes within earshot.
+// It is fetched only once someone comes within earshot. And the hiss of one that is crowded.
 import { MIDDLE } from './habitat.js'
 
 const RECORDING = '/assets/woodland/geese.mp3'
+const HISS = '/assets/woodland/hiss.mp3'
 // Metres from the middle of the lake: as loud as it gets, and out of earshot. The banks are
 // 45 to 77 m from the middle and nobody wades, so it is whole along the near shore; the
 // landing, at 87 m, is quiet.
@@ -36,4 +37,15 @@ export function hear(eye) {
   recording.volume = volume
   // Refused until the visitor has pressed something; the next step asks again.
   if (recording.paused && !document.hidden) recording.play().catch(() => {})
+}
+
+/** One goose, `away` metres from the ear, hisses. */
+export function hiss(away) {
+  if (document.hidden) return
+  const breath = new Audio(HISS)
+  breath.volume = Math.min(1, 1.6 / Math.max(away, 1)) * LOUDEST
+  // No two birds alike: a little higher or lower.
+  breath.preservesPitch = false
+  breath.playbackRate = 0.88 + 0.24 * Math.random()
+  breath.play().catch(() => {})
 }
