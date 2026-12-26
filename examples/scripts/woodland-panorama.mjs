@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
+import { stops } from '../../src/js/woodland/trail.js'
 import { compact } from './woodland-compact.mjs'
 import { detail, faces, faceSize } from '../../src/js/woodland/cube.js'
 import { size, across, tiles } from '../../src/js/woodland/tiles.js'
@@ -66,7 +67,7 @@ async function ground(data) {
   }
 }
 
-async function bake(browser) {
+async function viewpoint(browser, query) {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce',
   })
@@ -87,7 +88,7 @@ async function bake(browser) {
       await route.abort()
     }
   })
-  await page.goto('http://localhost/index.html?live=1')
+  await page.goto('http://localhost/index.html?' + new URLSearchParams(query))
   await page.evaluate(async () => {
     const forest = await import('/js/woodland/scene.js')
     await Promise.all([forest.contents, forest.residents, document.fonts.ready])
@@ -96,6 +97,34 @@ async function bake(browser) {
   await page.waitForLoadState('networkidle')
   await page.waitForFunction(() => document.documentElement.dataset.woodland === 'drawn')
   if (errors.length) throw new Error(errors.join('\n'))
+  return { page, errors }
+}
+
+async function trail(browser) {
+  const size = 1024
+  const files = []
+  for (const [index, stop] of stops.entries()) {
+    const { page, errors } = await viewpoint(browser, { ...stop, wind: 0 })
+    const layers = []
+    for (const [i, face] of faces.entries()) {
+      const input = Buffer.from(await page.evaluate(photograph, { ...face, size }), 'base64')
+      layers.push({ input, left: (i % 3) * size, top: Math.floor(i / 3) * size })
+    }
+    await page.close()
+    if (errors.length) throw new Error(errors.join('\n'))
+    const file = (index + 1) + '.avif'
+    const create = { width: 3 * size, height: 2 * size, channels: 3, background: 'black' }
+    const image = await sharp({ create }).composite(layers)
+      .avif({ quality: 49, effort: 4, chromaSubsampling: '4:2:0' }).toFile(join(temp, file))
+    console.log(file, image.size, 'bytes')
+    files.push(file)
+  }
+  await mkdir(join(output, 'trail'), { recursive: true })
+  for (const file of files) await copyFile(join(temp, file), join(output, 'trail', file))
+}
+
+async function bake(browser) {
+  const { page, errors } = await viewpoint(browser, { live: 1 })
   const pages = await page.evaluate(measure)
   if (!['tools', 'shelves'].every((name) => pages.some((p) => p.name === name)))
     throw new Error('Missing landing sheets')
@@ -134,7 +163,8 @@ try {
   execFileSync('pnpm', ['exec', 'eleventy', '--quiet', '--output=' + site], { stdio: 'inherit' })
   const browser = await chromium.launch({ args: ['--enable-gpu', '--use-angle=vulkan', '--ignore-gpu-blocklist'] })
   try {
-    await bake(browser)
+    if (process.argv.includes('--trail')) await trail(browser)
+    else await bake(browser)
   } finally {
     await browser.close()
   }

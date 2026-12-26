@@ -23,13 +23,25 @@ try {
   })
   await page.goto(url)
   await page.waitForFunction(() => document.documentElement.dataset.woodland === 'drawn')
-  await page.keyboard.press('w')
-  await page.waitForFunction(() => document.querySelector('.woodland-status')?.textContent.includes('unavailable'))
+  const stop = i => page.waitForSelector('.woodland-trail[data-stop="' + i + '"]')
+  await stop(0)
   assert.equal(await page.evaluate(() => document.documentElement.dataset.graphics), 'panorama')
   const sources = await page.evaluate(() => performance.getEntriesByType('resource').map(e => e.name))
   assert.equal(sources.filter(s => s.endsWith('/compact/print.webp')).length, 1)
   assert.equal(sources.filter(s => s.includes('/compact/') && s.endsWith('.avif')).length, 3)
-  assert.ok(!sources.some(s => /\.glb|\/three\/|\/scene\.js/.test(s)))
+  assert.ok(!sources.some(s => s.includes('/trail/')))
+
+  for (let i = 1; i <= 6; i++) {
+    await page.keyboard.press('w')
+    await stop(i)
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.graphics), 'trail')
+  await page.keyboard.press('s')
+  await stop(5)
+  await page.getByRole('button', { name: 'Grove' }).click()
+  await stop(0)
+  const requests = await page.evaluate(() => performance.getEntriesByType('resource').map(e => e.name))
+  assert.ok(!requests.some(s => /\.glb|\/three\/|\/scene\.js/.test(s)))
 
   // A title opens the sheet without following an external link.
   await page.mouse.click(749, 338)
@@ -40,6 +52,12 @@ try {
   assert.equal(await page.evaluate(() => window.paints), stopped)
   await page.keyboard.press('Escape')
   await page.waitForFunction(n => window.paints > n, stopped)
+
+  await page.goto(url + '?lake=1')
+  await stop(6)
+  const direct = await page.evaluate(() => performance.getEntriesByType('resource').map(e => e.name))
+  assert.deepEqual(direct.filter(s => s.endsWith('.avif')).map(s => s.split('/').pop()), ['6.avif'])
+  assert.ok(!direct.some(s => /print.webp|sheets.json|\.glb/.test(s)))
 
   for (const yaw of [3.652, 0, 1.3, 2.9, 4.54, 5.3]) {
     await page.goto(url + '?yaw=' + yaw)
@@ -52,7 +70,7 @@ try {
     assert.ok(blank < 100, 'Missing forest at yaw ' + yaw)
   }
   assert.deepEqual(errors, [])
-  console.log('Software rendering passed. Compact images, reading, idle suspension and six angles verified.')
+  console.log('Software rendering passed. Lake trail, direct link, reading, idle suspension and six angles verified.')
 } finally {
   await browser.close()
 }

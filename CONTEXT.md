@@ -1,5 +1,14 @@
 # Context
 
+## Lake trail without WebGL, 2026-12-25
+
+- **Initial state** Chromium with GPU acceleration disabled reproduced the public walking error.
+- **Goal state** Keep the lake accessible on the same devices that can display the landing.
+- **Obstacle** Free movement needs geometry. Six fixed viewpoints reuse the CSS cube, with
+  one image decoded before each swap. The direct lake link defers the papers until the return.
+- **Scale** Each 3072 × 2048 AVIF holds six 1024 px faces. The route totals 3.33 MB compressed.
+  Check both the software compositor and hardware walking after changes to the entry point.
+
 ## Desktop graphics selection, 2026-12-25
 
 - **Initial state** Pointer type distinguished the phone layout but said little about GPU speed.

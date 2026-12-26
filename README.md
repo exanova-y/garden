@@ -38,7 +38,11 @@ The [automatic view](http://localhost:3000/) opens on the panorama. After the vi
 faces decode, a desktop browser with hardware WebGL 2 can load the live forest behind it.
 The switch preserves the current gaze and waits for an open sheet or drag to finish.
 WASD, Space or a ground click can enter early. Data Saver and 2G connections wait for
-that input. Touch devices and software renderers stay in the panorama.
+that input. On touch devices and browsers without hardware WebGL, use **Walk**
+or W to advance through six panoramic stops. S goes back. Drag to look around.
+**Lake** jumps to [the geese](http://localhost:3000/?lake=1) and **Grove**
+returns to the papers. The [lake view](examples/55-lake-trail.jpg) is still.
+Run `pnpm bake:woodland --trail` to regenerate the six views after a scene change.
 
 Compare [full](http://localhost:3000/?quality=full), [balanced](http://localhost:3000/?quality=balanced)
 and [panorama](http://localhost:3000/?quality=panorama). Hardware limits still apply.
@@ -93,7 +97,7 @@ kept, as do the maple and aspen). To rebuild one:
   Custom positions and grass samples still use the renderer.
 - With `pnpm start` running, use `node examples/scripts/woodland-laptop.mjs` to check
   the landing with GPU acceleration and WebGL disabled. It checks the image requests,
-  opens a sheet, verifies that the air pauses and checks six views for missing faces.
+  visits the lake, opens a sheet, verifies that the air pauses and checks six views for missing faces.
   To regenerate just the smaller images, run `node examples/scripts/woodland-compact.mjs`.
 - After changing the forest, lighting, colour grade or sheets, run `pnpm bake:woodland`
   from the project root. If Chromium is missing, install it once with
@@ -178,7 +182,8 @@ src/
 ├── css/woodland.css
 ├── assets/woodland/       maple, pine, spruce, cedar, understory, treehouse (.glb), dirt*.webp, leaves/, SOURCES.md
 │   └── panorama/           Six AVIF faces, 16 ground tiles, preview.jpg, print.webp and sheets.json
-│       └── compact/        Smaller versions of the six faces and foreground print
+│       ├── compact/        Smaller versions of the six faces and foreground print
+│       └── trail/          One AVIF per stop on the way to the lake
 └── js/
     ├── vendor/three/      three.js 0.187 and its glTF loader (MIT)
     └── woodland/
@@ -221,7 +226,8 @@ src/
         ├── viewer.js      CSS panorama, gestures and sheet interaction
         ├── graphics.js    WebGL capability checks, rendering presets and frame timing
         ├── controls.js    Keys and turning rates shared with the walker
-        ├── enter.js       Desktop transition from the panorama to walking
+        ├── enter.js       Transition to live walking or the lake trail
+        ├── trail.js       Lake viewpoints and navigation between panoramas
         ├── tiles.js       Ground tile layout and visibility
         ├── cube.js        Face angles, camera projection and sheet hit testing
         ├── panorama.js    Offscreen views for live phone previews

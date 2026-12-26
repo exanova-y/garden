@@ -17,26 +17,28 @@ eleventyExcludeFromCollections: true
       const query = new URLSearchParams(location.search)
       // A different standpoint or vegetation sample needs the live forest.
       const live = ['live', 'debug', 'x', 'z', 'lush', 'glow', 'wind'].some(key => query.has(key))
-      const entry = live ? '/js/woodland/scene.js' : '/js/woodland/viewer.js'
+      const entry = live ? '/js/woodland/scene.js' : '/js/woodland/viewer.js?v=2'
       const moduleLink = document.createElement('link')
       Object.assign(moduleLink, { rel: 'modulepreload', href: entry })
       document.head.append(moduleLink)
       if (!live) {
         const base = '/assets/woodland/panorama/'
         // Fetch the small modules together so the cube doesn't wait for nested imports.
-        for (const file of ['cube', 'vantage', 'controls', 'enter', 'first', 'tiles', '../grove/reader']) {
+        for (const file of ['cube', 'vantage', 'controls', 'enter', 'first', 'tiles', 'trail', '../grove/reader']) {
           const link = document.createElement('link')
-          Object.assign(link, { rel: 'modulepreload', href: '/js/woodland/' + file + '.js' })
+          const suffix = file === 'enter' ? '.js?v=2' : '.js'
+          Object.assign(link, { rel: 'modulepreload', href: '/js/woodland/' + file + suffix })
           document.head.append(link)
         }
         const pages = document.createElement('link')
         Object.assign(pages, { rel: 'preload', as: 'fetch', crossOrigin: '', href: base + 'sheets.json' })
-        document.head.append(pages)
+        if (!query.has('lake')) document.head.append(pages)
         for (const file of ['preview.jpg', 'print.webp']) {
           const link = document.createElement('link')
           Object.assign(link, { rel: 'preload', as: 'image', href: base + file })
           if (file === 'print.webp') {
             link.id = 'print-preload'
+            if (query.has('lake')) link.media = 'not all'
             link.imageSizes = '(pointer: coarse) 1536px, 65vh'
             link.imageSrcset = base + 'compact/print.webp 832w, ' + base + 'print.webp 1536w'
           }
@@ -44,7 +46,7 @@ eleventyExcludeFromCollections: true
         }
       }
     </script>
-    <link rel="stylesheet" href="/css/woodland.css">
+    <link rel="stylesheet" href="/css/woodland.css?v=2">
   </head>
   <body>
     {#- For the keyboard, screen readers and search engines, which cannot walk. #}

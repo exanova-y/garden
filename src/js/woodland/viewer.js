@@ -3,12 +3,14 @@
 import { read } from '../grove/reader.js'
 import { detail, direction, faces, faceSize, focal, sheetAt, visibleFaces } from './cube.js'
 import { DRAG, MAX_PITCH, PAN, TAP } from './controls.js'
-import { breathe, exploration } from './enter.js'
+import { breathe, exploration } from './enter.js?v=2'
 import { groundTiles } from './tiles.js'
+import { trail } from './trail.js'
 import { startingView } from './vantage.js'
 
 const base = '/assets/woodland/panorama/'
 const phone = matchMedia('(pointer: coarse)').matches
+const lake = new URLSearchParams(location.search).has('lake')
 document.documentElement.dataset.graphics = 'panorama'
 const pan = phone ? -PAN : -DRAG
 const start = startingView(Object.fromEntries(
@@ -23,6 +25,7 @@ const cube = document.createElement('div')
 cube.className = 'woodland-cube'
 cube.style.setProperty('--radius', faceSize / 2 + 'px')
 viewport.append(cube)
+let active = cube
 canvas.inert = true
 canvas.after(viewport)
 
@@ -35,7 +38,7 @@ let retired = false
 let focused = false
 const prints = new Map()
 function develop() {
-  if (!prints.size) return []
+  if (active !== cube || !prints.size) return []
   const visible = visibleFaces(view, viewport.clientWidth / viewport.clientHeight)
   return visible.filter((face) => prints.has(face)).map((face) => {
     const load = prints.get(face)
@@ -46,9 +49,9 @@ function develop() {
 function turn() {
   const f = focal(viewport.clientHeight)
   if (focused && prints.size) Promise.allSettled(develop())
-  sharpen?.(view, viewport.clientWidth / viewport.clientHeight)
+  if (active === cube) sharpen?.(view, viewport.clientWidth / viewport.clientHeight)
   viewport.style.perspective = f + 'px'
-  cube.style.transform = 'translateZ(' + f + 'px) rotateX(' + view.pitch + 'rad) rotateY(' + -view.yaw + 'rad)'
+  active.style.transform = 'translateZ(' + f + 'px) rotateX(' + view.pitch + 'rad) rotateY(' + -view.yaw + 'rad)'
 }
 function fit() {
   if (!turned) view = start(viewport.clientWidth / viewport.clientHeight)
@@ -65,7 +68,17 @@ function rotate(dx, dy) {
   turn()
 }
 
-const explore = phone ? null : exploration(canvas, viewport, {
+const explore = exploration(canvas, viewport, {
+  panorama: phone || lake,
+  fallback: (status) => trail(cube, status, (next, stop) => {
+    active.replaceWith(next)
+    active = next
+    turned = Boolean(stop)
+    view = { ...stop }
+    document.documentElement.dataset.graphics = stop ? 'trail' : 'panorama'
+    if (!stop) prepare()
+    fit()
+  }),
   look: () => view,
   turn: rotate,
   busy: () => Boolean(drag),
@@ -83,7 +96,7 @@ function select(event, hover = false) {
   const box = viewport.getBoundingClientRect()
   const ray = direction(view, event.clientX - box.left - box.width / 2,
     event.clientY - box.top - box.height / 2, box.height)
-  const hit = sheetAt(sheets, ray)
+  const hit = active === cube && sheetAt(sheets, ray)
   if (hover) {
     viewport.style.cursor = hit ? 'pointer' : ''
     return
@@ -92,7 +105,7 @@ function select(event, hover = false) {
   else if (hit) read(hit.sheet)
   // From the landing the near bank reaches 8.3% above horizontal toward +z.
   // Leave the exact terrain query to the walker so the panorama needs no height map.
-  else if (ray[1] < 0.085 * Math.hypot(ray[0], ray[2])) explore?.walk(ray)
+  else if (ray[1] < 0.085 * Math.hypot(ray[0], ray[2])) explore.walk(ray)
 }
 
 viewport.addEventListener('pointerdown', (event) => {
@@ -118,11 +131,11 @@ viewport.addEventListener('pointermove', (event) => {
 viewport.addEventListener('pointerup', (event) => {
   if (drag && !drag.moved && event.isPrimary) select(event)
   drag = null
-  explore?.enter()
+  explore.enter()
 })
 viewport.addEventListener('pointercancel', () => {
   drag = null
-  explore?.enter()
+  explore.enter()
 })
 
 const orient = ({ yaw, pitch }) => `rotateY(${yaw}rad) rotateX(${-pitch}rad)`
@@ -170,14 +183,21 @@ faces.forEach((lens, i) => {
     if (!retired) face.prepend(image)
   })
 })
-const pages = fetch(base + 'sheets.json').then((response) => response.json())
-  .then((data) => { if (!retired) sheets = data })
+let papers
+function prepare() {
+  return papers ??= Promise.allSettled([
+    fetch(base + 'sheets.json').then((response) => response.json())
+      .then((data) => { if (!retired) sheets = data }),
+    focus(),
+  ])
+}
+if (lake) await explore.lake()
 // Give the readable sheets the full connection before fetching the forest.
-await Promise.allSettled([pages, focus()])
+if (active === cube) await prepare()
 if (!retired && canvas.inert) breathe(() => ({ ...view, y: 0 }))
 focused = true
 await Promise.allSettled(develop())
 if (!retired) {
   document.documentElement.dataset.woodland = 'drawn'
-  explore?.upgrade()
+  explore.upgrade()
 }

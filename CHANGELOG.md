@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-25 · Lake trail
+
+- **Initial state** A failed graphics check left visitors at the papers with no way to see the geese.
+- **Goal state** Reach the shore from the landing or open `/?lake=1` directly.
+- **Obstacle** Preserve the active view through a slow or failed image request, and restore the
+  interactive papers on return.
+- **Scale** Six on-demand panoramas. The shore image is 501 KB. Hardware walking remains available.
+
 ## 2026-12-25 · Adaptive graphics
 
 - **Initial state** Walking started the same live renderer on every desktop.
