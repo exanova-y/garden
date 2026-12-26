@@ -2,6 +2,7 @@
 // maples and white pines over dirt, grass and dandelions. No text is drawn.
 import * as THREE from 'three'
 import { HANDHELD } from './bands.js'
+import { Resolution, tier } from './graphics.js'
 import './grade.js'
 import { cattails } from './cattails.js'
 import { Fauna } from './fauna.js'
@@ -24,6 +25,7 @@ const canvas = document.querySelector('canvas')
 // Opaque, or the page would show through the edges of leaves (foliage.js).
 const context = canvas.getContext('webgl2', { alpha: false, antialias: true, stencil: false })
 const renderer = new THREE.WebGLRenderer({ canvas, context })
+const resolution = new Resolution(tier, canvas.inert)
 renderer.toneMapping = THREE.ACESFilmicToneMapping
 renderer.shadowMap.enabled = true
 const occlusion = new Occlusion(renderer)
@@ -56,7 +58,7 @@ const EASY = 1000 / 30 - 4 // milliseconds between frames while nothing but the 
 let drawn = 0
 
 function wake() {
-  if (ready && pending === null && !document.hidden && !context.isContextLost())
+  if (ready && pending === null && !canvas.inert && !document.hidden && !context.isContextLost())
     pending = requestAnimationFrame(frame)
 }
 
@@ -90,8 +92,7 @@ const world = lay(scene, renderer, invalidate)
 function fit() {
   const [width, height] = [canvas.clientWidth, canvas.clientHeight]
   if (!width || !height) return
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-  renderer.setSize(width, height, false)
+  renderer.setDrawingBufferSize(width, height, resolution.ratio(width, height, devicePixelRatio))
   camera.aspect = width / height
   camera.updateProjectionMatrix()
   redraw()
@@ -106,7 +107,7 @@ async function understory() {
   const files = ['understory', 'reed'].map((name) => loadProps(`/assets/woodland/${name}.glb`))
   const kit = Object.assign({}, ...(await Promise.all(files)))
   kit.cattail = cattails()
-  sward = new Sward(plants, kit, { lush: asked.lush, cache: !HANDHELD })
+  sward = new Sward(plants, kit, { lush: asked.lush ?? (tier === 'full'), cache: !HANDHELD })
   footing.rocks = sward.rocks
   // A phone's visitor never walks, so theirs is sown once, before the panorama is drawn.
   if (HANDHELD) sward.update(start(1))
@@ -164,6 +165,7 @@ function frame(now) {
   pending = null
   const seconds = last === null ? 1 / 60 : Math.min(0.1, (now - last) / 1000)
   const moved = step(seconds)
+  if (resolution.update(now, moved)) fit()
   if (moved) {
     if ('debug' in asked) record(camera)
     world.follow(camera.position)

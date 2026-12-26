@@ -34,16 +34,24 @@ Open [Woodland light](examples/53-woodland-light.html) directly in a browser or
 view the [four-page PDF](examples/53-woodland-light.pdf). Each pair shows the
 earlier view on the left and the lighting change on the right.
 
-On desktop, dragging, turning with the arrows and reading stay in the panorama.
-WASD, Space or a ground click starts the live forest at the current angle.
-To check progressive loading, throttle the network in DevTools, disable the cache
-and reload `/`. Model requests should begin only on movement. For the
-immediate renderer open [the live view](http://localhost:3000/?live=1).
+The [automatic view](http://localhost:3000/) opens on the panorama. After the visible
+faces decode, a desktop browser with hardware WebGL 2 can load the live forest behind it.
+The switch preserves the current gaze and waits for an open sheet or drag to finish.
+WASD, Space or a ground click can enter early. Data Saver and 2G connections wait for
+that input. Touch devices and software renderers stay in the panorama.
+
+Compare [full](http://localhost:3000/?quality=full), [balanced](http://localhost:3000/?quality=balanced)
+and [panorama](http://localhost:3000/?quality=panorama). Hardware limits still apply.
+Inspect `document.documentElement.dataset.graphics` for the active mode. Balanced mode
+uses lighter grass, a 2048 px wide shadow map and a 320 m tree range. Both live presets
+adjust resolution during movement. Run `node --test tests/graphics.test.mjs` to check selection and scaling.
+
+For the immediate renderer and fixed-resolution captures open [the live view](http://localhost:3000/?live=1).
 The pine, aspen and their sheets appear while the other species, ground plants and tree house load.
 [Compare the first sheets with the completed view](examples/29-progressive-loading.jpg).
 
 `pnpm build` and `pnpm start` pack the first two tree models with Meshopt and gzip.
-On the first walk, look for `pine.glb.gz`, `aspen.glb.gz` and `meshopt.js` in
+When the live forest starts loading, look for `pine.glb.gz`, `aspen.glb.gz` and `meshopt.js` in
 DevTools. The browser can fall back to each original GLB independently.
 Run `node --test tests/first-walk.test.mjs` to compare both detail levels and textures.
 
@@ -211,6 +219,7 @@ src/
         ├── grade.js       Colour balance over the lit scene
         ├── foliage.js     Light through leaves, grass blades and foxtail bristles
         ├── viewer.js      CSS panorama, gestures and sheet interaction
+        ├── graphics.js    WebGL capability checks, rendering presets and frame timing
         ├── controls.js    Keys and turning rates shared with the walker
         ├── enter.js       Desktop transition from the panorama to walking
         ├── tiles.js       Ground tile layout and visibility

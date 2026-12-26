@@ -5,6 +5,7 @@
 // all its cascades whenever the head turns, which this many leaves cannot afford.
 import { DirectionalLight, HemisphereLight, Matrix4, ShaderChunk, Vector3 } from 'three'
 import { BANDS, HANDHELD } from './bands.js'
+import { tier } from './graphics.js'
 import { SUNWARD } from './sun.js'
 
 const BEAM = {
@@ -23,7 +24,7 @@ const STANDOFF = 130 // metres from the middle of a map to its light
 const NEAR = { radius: 24, texels: 2048, bias: -0.0004, normalBias: 0.03 }
 /** Metres from the eye within which shadows are sharp and follow what moves. */
 export const SHARP = NEAR.radius
-const WIDE = { radius: BANDS[1], texels: HANDHELD ? 2048 : 4096, bias: -0.0008, normalBias: 0.1 }
+const WIDE = { radius: BANDS[1], texels: HANDHELD || tier === 'balanced' ? 2048 : 4096, bias: -0.0008, normalBias: 0.1 }
 
 // Independent update rates, after SpeedTree (GPU Gems 3 §4.3.2). Layer zero
 // remains the main view. Only the wide map includes the second band of trees.

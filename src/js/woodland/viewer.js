@@ -9,6 +9,7 @@ import { startingView } from './vantage.js'
 
 const base = '/assets/woodland/panorama/'
 const phone = matchMedia('(pointer: coarse)').matches
+document.documentElement.dataset.graphics = 'panorama'
 const pan = phone ? -PAN : -DRAG
 const start = startingView(Object.fromEntries(
   [...new URLSearchParams(location.search)].map(([key, value]) => [key, Number(value)]),
@@ -176,4 +177,7 @@ await Promise.allSettled([pages, focus()])
 if (!retired && canvas.inert) breathe(() => ({ ...view, y: 0 }))
 focused = true
 await Promise.allSettled(develop())
-if (!retired) document.documentElement.dataset.woodland = 'drawn'
+if (!retired) {
+  document.documentElement.dataset.woodland = 'drawn'
+  explore?.upgrade()
+}

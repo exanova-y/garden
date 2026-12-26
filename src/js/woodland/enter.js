@@ -15,7 +15,12 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
   const held = new Set()
   let last = 0
   let frame = 0
+  const quality = new URLSearchParams(location.search).get('quality')
+  let loading = false
+  let automatic = false
+  let complete = false
   let intent
+  let tier
   let walker
   let camera
   const status = document.createElement('span')
@@ -36,12 +41,15 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
   }
 
   function enter() {
-    if (!walker || signal.aborted || busy() || document.hidden || document.querySelector('dialog[open]')) return
+    if (signal.aborted || busy() || document.hidden || document.querySelector('dialog[open]')) return
+    if (automatic && !loading) return request()
+    if (!walker || (!complete && !intent)) return
     events.abort()
     cancelAnimationFrame(frame)
     status.remove()
     canvas.inert = false
-    walker.enter(look(), held, intent)
+    walker.enter(look(), held, intent ?? {})
+    document.documentElement.dataset.graphics = tier
     const { position, rotation } = camera
     breathe(() => ({ x: position.x, y: position.y, z: position.z, yaw: rotation.y, pitch: rotation.x }))
     viewport.style.pointerEvents = 'none'
@@ -54,22 +62,44 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
   }
 
   async function request(next) {
-    if (intent) {
+    if (signal.aborted) return
+    if (next) {
       intent = next
-      return
+      status.textContent = 'Loading forest…'
     }
-    intent = next
-    status.textContent = 'Loading forest…'
+    if (loading) return enter()
+    automatic = false
+    loading = true
     try {
+      const graphics = await import('./graphics.js')
+      if (!graphics.selectGraphics(canvas, quality)) {
+        loading = false
+        if (intent) status.textContent = 'Walking unavailable. You can still look around.'
+        return
+      }
+      tier = graphics.tier
       startTrees()
       const scene = await import('./scene.js')
       await scene.sheets
       ;({ step: walker, camera } = scene)
+      // A deliberate step can enter as soon as the papers work. For an automatic
+      // transition, keep the baked forest until the remaining species are present.
+      enter()
+      await Promise.all([scene.contents, scene.residents])
+      complete = true
       enter()
     } catch (error) {
       console.warn('Cannot start the walk', error)
-      status.textContent = 'Walking unavailable. You can still look around.'
+      loading = false
+      if (intent) status.textContent = 'Walking unavailable. You can still look around.'
     }
+  }
+
+  function upgrade() {
+    const network = navigator.connection
+    if (loading || quality === 'panorama' || network?.saveData || /2g/.test(network?.effectiveType)) return
+    automatic = true
+    requestAnimationFrame(enter)
   }
 
   addEventListener('keydown', (event) => {
@@ -88,5 +118,5 @@ export function exploration(canvas, viewport, { look, turn, busy, dispose }) {
   addEventListener('blur', () => held.clear(), { signal })
   document.addEventListener('visibilitychange', enter, { signal })
   document.addEventListener('close', enter, { signal, capture: true })
-  return { enter, walk: (ray) => request({ ray }) }
+  return { enter, upgrade, walk: (ray) => request({ ray }) }
 }

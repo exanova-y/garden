@@ -1,5 +1,16 @@
 # Context
 
+## Desktop graphics selection, 2026-12-25
+
+- **Initial state** Pointer type distinguished the phone layout but said little about GPU speed.
+- **Goal state** Select tree ranges, grass density and shadow sizes before constructing the scene,
+  then tune resolution from frame times without rebuilding geometry.
+- **Obstacle** Drivers can hide adapter names. Start conservatively when identification fails.
+  Exclude intentional idle frames, background gaps and isolated stalls from the timing signal.
+- **Scale** Use the median of 45 consecutive movement intervals and a 60% minimum linear scale.
+  Chromium on the GB10 selected full. Balanced mode was exercised by override on that same GPU.
+  A physical integrated laptop remains untested.
+
 ## Laptop landing, 2026-12-25
 
 - **Initial state** The pre-rendered view already deferred walking models. A 631 KB paper texture

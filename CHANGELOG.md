@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-25 · Adaptive graphics
+
+- **Initial state** Walking started the same live renderer on every desktop.
+- **Goal state** Keep the quick panorama and switch to live graphics where supported.
+- **Obstacle** Check the actual WebGL context before requesting models. Keep the view and
+  any held keys through the transition, including when a walk interrupts background loading.
+- **Scale** Full and balanced modes adjust pixel density during motion. Phones and software
+  renderers keep the interactive panorama. Automatic downloads respect Data Saver and 2G.
+
 ## 2026-12-25 · Laptop landing
 
 - **Initial state** The landing requested the largest print and cube faces on every screen.
